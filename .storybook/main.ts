@@ -5,8 +5,8 @@ process.env.STORYBOOK = "true";
 
 const tags: PresetValue<TagsOptions | undefined> = {
   "test-only": {
-    excludeFromDocsStories: true,
-    excludeFromSidebar: false
+    hideFromAutodocs: true,
+    hideFromSidebar: false
   }
 };
 
@@ -27,11 +27,8 @@ export default defineMain({
   },
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  storySorts: [{ order: ["Getting Started", ["Introduction"], "Components"] }],
   tags,
-  typescript: {
-    check: true,
-    reactDocgen: "react-docgen"
-  },
   viteFinal: async (config) => {
     const { mergeConfig } = await import("vite");
     const tailwindcss = (await import("@tailwindcss/vite")).default();

@@ -6,6 +6,13 @@ const meta = preview.meta({
   argTypes: {
     children: {
       control: "text"
+    },
+    disabled: {
+      control: "boolean"
+    },
+    type: {
+      control: "select",
+      options: ["button", "submit", "reset"]
     }
   },
   component: Button,

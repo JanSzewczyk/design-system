@@ -52,11 +52,6 @@ export default definePreview({
       controls: {
         sort: "requiredFirst"
       }
-    },
-    options: {
-      storySort: {
-        order: ["Getting Started", ["Introduction"], "Components"]
-      }
     }
   },
   tags: ["autodocs"]

@@ -18,7 +18,7 @@ and modular exports for optimal tree-shaking.
 - Biome for linting and formatting
 - Knip for unused files/exports/dependencies
 - Vitest + Playwright for testing
-- Storybook 10+ (CSF Next format) for documentation
+- Storybook 11+ (CSF Next format) for documentation
 - tsup for bundling (ESM + CJS)
 
 ## Essential Commands
@@ -207,7 +207,7 @@ After creating a component, add it to `src/components/index.tsx`.
 
 ## Storybook Stories (CSF Next Format)
 
-This project uses **Storybook 10+ with CSF Next** — `preview.meta()` / `meta.story()` factory functions. Do **not** use the CSF 3.0 pattern (`satisfies Meta<>`, `export default meta`, `type Story = StoryObj<>`).
+This project uses **Storybook 11+ with CSF Next** — `preview.meta()` / `meta.story()` factory functions. Do **not** use the CSF 3.0 pattern (`satisfies Meta<>`, `export default meta`, `type Story = StoryObj<>`).
 
 **`tags: ["autodocs"]` is set globally** in `.storybook/preview.tsx` — do not repeat it per-component. Only add meta-level tags for classification: `"new"`, `"beta"`, `"experimental"`.
 
