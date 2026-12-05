@@ -41,8 +41,7 @@ export default defineConfig({
             provider: playwright()
           },
           exclude: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
-          name: "storybook",
-          setupFiles: ["src/tests/integration/vitest.setup.ts"]
+          name: "storybook"
         }
       }
     ],
