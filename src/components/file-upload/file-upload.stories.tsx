@@ -53,8 +53,6 @@ const meta = preview.meta({
   title: "Components/File Upload"
 });
 
-export default meta;
-
 // ─── Shared inner components ─────────────────────────────────────────────────
 
 function DefaultFileList() {

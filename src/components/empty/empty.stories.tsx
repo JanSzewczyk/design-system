@@ -1,22 +1,18 @@
-import { type Meta, type StoryObj } from "@storybook/react-vite";
-
 import { ArrowUpRightIcon, BellIcon, CloudIcon, FolderIcon, RefreshCcwIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
 import { Avatar, AvatarFallback, AvatarImage, Button, Input } from "~/components";
 
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./index";
 
-const meta = {
+const meta = preview.meta({
   component: Empty,
   subcomponents: { EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle },
   tags: ["autodocs", "new"],
   title: "Components/Empty"
-} satisfies Meta<typeof Empty>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Example: Story = {
+export const Example = meta.story({
   play: async ({ canvas, canvasElement, step }) => {
     await step("Empty container is rendered", async () => {
       const empty = canvasElement.querySelector('[data-slot="empty"]');
@@ -57,9 +53,9 @@ export const Example: Story = {
       </Button>
     </Empty>
   )
-};
+});
 
-export const WithBorder: Story = {
+export const WithBorder = meta.story({
   play: async ({ canvasElement, step }) => {
     await step("Empty with border has border class", async () => {
       const empty = canvasElement.querySelector('[data-slot="empty"]');
@@ -83,9 +79,9 @@ export const WithBorder: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const WithDashedBorder: Story = {
+export const WithDashedBorder = meta.story({
   play: async ({ canvasElement, step }) => {
     await step("Empty with dashed border has both border classes", async () => {
       const empty = canvasElement.querySelector('[data-slot="empty"]');
@@ -109,9 +105,9 @@ export const WithDashedBorder: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const Background: Story = {
+export const Background = meta.story({
   render: () => (
     <Empty className="h-full bg-gradient-to-b from-30% from-muted/50 to-background">
       <EmptyHeader>
@@ -129,9 +125,9 @@ export const Background: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const EmptyAvatar: Story = {
+export const EmptyAvatar = meta.story({
   name: "Avatar",
   play: async ({ canvasElement, step }) => {
     await step("EmptyMedia with default variant has correct data attribute", async () => {
@@ -158,9 +154,9 @@ export const EmptyAvatar: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const SearchResults: Story = {
+export const SearchResults = meta.story({
   render: () => (
     <Empty>
       <EmptyHeader>
@@ -177,9 +173,9 @@ export const SearchResults: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const NoUsers: Story = {
+export const NoUsers = meta.story({
   render: () => (
     <Empty>
       <EmptyHeader>
@@ -194,9 +190,9 @@ export const NoUsers: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const EmptyInput: Story = {
+export const EmptyInput = meta.story({
   name: "Input",
   play: async ({ canvas, step }) => {
     await step("Input is rendered and visible", async () => {
@@ -226,10 +222,10 @@ export const EmptyInput: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
 // Test-only stories for comprehensive testing
-export const DataAttributesTest: Story = {
+export const DataAttributesTest = meta.story({
   play: async ({ canvas, canvasElement, step }) => {
     await step("Empty has correct data-slot attribute", async () => {
       const empty = canvasElement.querySelector('[data-slot="empty"]');
@@ -280,9 +276,9 @@ export const DataAttributesTest: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
 
-export const BorderVariantsTest: Story = {
+export const BorderVariantsTest = meta.story({
   play: async ({ canvasElement, step }) => {
     await step("Empty without border prop has no border class", async () => {
       const empty = canvasElement.querySelector('[data-testid="empty-no-border"]');
@@ -321,9 +317,9 @@ export const BorderVariantsTest: Story = {
       </Empty>
     </div>
   )
-};
+});
 
-export const MediaVariantsTest: Story = {
+export const MediaVariantsTest = meta.story({
   play: async ({ canvasElement, step }) => {
     await step("EmptyMedia with default variant has correct attributes", async () => {
       const media = canvasElement.querySelector('[data-testid="media-default"]');
@@ -357,9 +353,9 @@ export const MediaVariantsTest: Story = {
       </Empty>
     </div>
   )
-};
+});
 
-export const AllSubcomponentsTest: Story = {
+export const AllSubcomponentsTest = meta.story({
   play: async ({ canvas, canvasElement, step }) => {
     await step("All structural elements are present", async () => {
       await expect(canvasElement.querySelector('[data-slot="empty"]')).toBeInTheDocument();
@@ -411,4 +407,4 @@ export const AllSubcomponentsTest: Story = {
       </EmptyContent>
     </Empty>
   )
-};
+});
