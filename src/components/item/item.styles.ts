@@ -9,7 +9,7 @@ export const itemVariants = cva(
     },
     variants: {
       size: {
-        default: "gap-4 p-4 ",
+        default: "gap-4 p-4",
         sm: "gap-2.5 px-4 py-3"
       },
       variant: {

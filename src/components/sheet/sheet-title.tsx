@@ -8,7 +8,7 @@ export type SheetTitleProps = React.ComponentProps<typeof SheetPrimitive.Title>;
 export function SheetTitle({ className, ...props }: SheetTitleProps) {
   return (
     <SheetPrimitive.Title
-      className={cn("font-medium text-base text-foreground", className)}
+      className={cn("text-foreground text-base font-medium", className)}
       data-slot="sheet-title"
       {...props}
     />

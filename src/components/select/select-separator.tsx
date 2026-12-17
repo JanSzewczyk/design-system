@@ -8,7 +8,7 @@ export type SelectSeparatorProps = React.ComponentProps<typeof SelectPrimitive.S
 export function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
+      className={cn("bg-border pointer-events-none -mx-1 my-1 h-px", className)}
       data-slot="select-separator"
       {...props}
     />

@@ -8,7 +8,7 @@ export type DropdownMenuSeparatorProps = React.ComponentProps<typeof DropdownMen
 export function DropdownMenuSeparator({ className, ...props }: DropdownMenuSeparatorProps) {
   return (
     <DropdownMenuPrimitive.Separator
-      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      className={cn("bg-border -mx-1 my-1 h-px", className)}
       data-slot="dropdown-menu-separator"
       {...props}
     />

@@ -65,7 +65,7 @@ export function SidebarProvider({
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
-        className={cn("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar", className)}
+        className={cn("group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full", className)}
         data-slot="sidebar-wrapper"
         style={
           {

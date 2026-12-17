@@ -301,19 +301,19 @@ export const Custom = meta.story({
           variant="outline"
         >
           <ToggleGroupItem aria-label="Font weight light" className="h-auto flex-col px-4 py-2" value="light">
-            <span className="font-light text-2xl">Aa</span>
+            <span className="text-2xl font-light">Aa</span>
             <span className="text-xs">Light</span>
           </ToggleGroupItem>
           <ToggleGroupItem aria-label="Font weight normal" className="h-auto flex-col px-4 py-2" value="normal">
-            <span className="font-normal text-2xl">Aa</span>
+            <span className="text-2xl font-normal">Aa</span>
             <span className="text-xs">Normal</span>
           </ToggleGroupItem>
           <ToggleGroupItem aria-label="Font weight medium" className="h-auto flex-col px-4 py-2" value="medium">
-            <span className="font-medium text-2xl">Aa</span>
+            <span className="text-2xl font-medium">Aa</span>
             <span className="text-xs">Medium</span>
           </ToggleGroupItem>
           <ToggleGroupItem aria-label="Font weight bold" className="h-auto flex-col px-4 py-2" value="bold">
-            <span className="font-bold text-2xl">Aa</span>
+            <span className="text-2xl font-bold">Aa</span>
             <span className="text-xs">Bold</span>
           </ToggleGroupItem>
         </ToggleGroup>

@@ -25,8 +25,8 @@ export const TabsStory = meta.story({
         </TabsList>
         <TabsContent value="overview">
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold text-lg">Overview</h3>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <h3 className="text-lg font-semibold">Overview</h3>
+            <p className="text-muted-foreground mt-2 text-sm">
               View your key metrics and recent project activity. Track progress across all your active projects.
             </p>
             <p className="mt-2 text-sm">You have 12 active projects and 3 pending tasks.</p>
@@ -34,8 +34,8 @@ export const TabsStory = meta.story({
         </TabsContent>
         <TabsContent value="analytics">
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold text-lg">Analytics</h3>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <h3 className="text-lg font-semibold">Analytics</h3>
+            <p className="text-muted-foreground mt-2 text-sm">
               Track performance and user engagement metrics. Monitor trends and identify growth opportunities.
             </p>
             <p className="mt-2 text-sm">Page views are up 25% compared to last month.</p>
@@ -43,8 +43,8 @@ export const TabsStory = meta.story({
         </TabsContent>
         <TabsContent value="reports">
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold text-lg">Reports</h3>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <h3 className="text-lg font-semibold">Reports</h3>
+            <p className="text-muted-foreground mt-2 text-sm">
               Generate and download your detailed reports. Export data in multiple formats for analysis.
             </p>
             <p className="mt-2 text-sm">You have 5 reports ready and available to export.</p>
@@ -52,8 +52,8 @@ export const TabsStory = meta.story({
         </TabsContent>
         <TabsContent value="settings">
           <div className="rounded-lg border p-4">
-            <h3 className="font-semibold text-lg">Settings</h3>
-            <p className="mt-2 text-muted-foreground text-sm">
+            <h3 className="text-lg font-semibold">Settings</h3>
+            <p className="text-muted-foreground mt-2 text-sm">
               Manage your account preferences and options. Customize your experience to fit your needs.
             </p>
             <p className="mt-2 text-sm">Configure notifications, security, and themes.</p>

@@ -8,6 +8,6 @@ export function TimelineTitle({ asChild = false, className, ...props }: Timeline
   const TitlePrimitive = asChild ? Slot : "div";
 
   return (
-    <TitlePrimitive className={cn("font-semibold leading-none", className)} data-slot="timeline-title" {...props} />
+    <TitlePrimitive className={cn("leading-none font-semibold", className)} data-slot="timeline-title" {...props} />
   );
 }

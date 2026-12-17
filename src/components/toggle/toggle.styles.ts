@@ -23,7 +23,7 @@ export const toggleVariants = cva(
       },
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-muted"
+        outline: "border-input hover:bg-muted border bg-transparent"
       }
     }
   }

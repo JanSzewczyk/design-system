@@ -7,7 +7,7 @@ export type AccordionContentProps = React.ComponentProps<typeof AccordionPrimiti
 export function AccordionContent({ className, children, ...props }: AccordionContentProps) {
   return (
     <AccordionPrimitive.Content
-      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm"
       data-slot="accordion-content"
       {...props}
     >

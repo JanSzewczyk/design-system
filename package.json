@@ -131,7 +131,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.15",
+    "@biomejs/biome": "^2.6.11",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@storybook-community/storybook-dark-mode": "^8.0.0",
@@ -155,7 +155,7 @@
     "cross-env": "^10.1.0",
     "embla-carousel-autoplay": "^8.6.0",
     "happy-dom": "^20.14.6",
-    "knip": "^6.41.0",
+    "knip": "^6.56.2",
     "playwright": "^1.64.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

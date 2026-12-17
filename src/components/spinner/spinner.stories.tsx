@@ -49,19 +49,19 @@ export const Sizes = meta.story({
     <div className="flex items-center gap-8">
       <div className="flex flex-col items-center gap-2">
         <Spinner className="size-4" />
-        <span className="text-gray-300 text-xs">Small (16px)</span>
+        <span className="text-xs text-gray-300">Small (16px)</span>
       </div>
       <div className="flex flex-col items-center gap-2">
         <Spinner className="size-6" />
-        <span className="text-gray-300 text-xs">Medium (24px)</span>
+        <span className="text-xs text-gray-300">Medium (24px)</span>
       </div>
       <div className="flex flex-col items-center gap-2">
         <Spinner className="size-8" />
-        <span className="text-gray-300 text-xs">Large (32px)</span>
+        <span className="text-xs text-gray-300">Large (32px)</span>
       </div>
       <div className="flex flex-col items-center gap-2">
         <Spinner className="size-12" />
-        <span className="text-gray-300 text-xs">Extra Large (48px)</span>
+        <span className="text-xs text-gray-300">Extra Large (48px)</span>
       </div>
     </div>
   )
@@ -90,23 +90,23 @@ export const Colors = meta.story({
     <div className="flex items-center gap-8">
       <div className="flex flex-col items-center gap-2">
         <Spinner className="size-8 text-gray-100" />
-        <span className="text-gray-100 text-xs">Default</span>
+        <span className="text-xs text-gray-100">Default</span>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <Spinner className="size-8 text-primary-500" />
-        <span className="text-gray-100 text-xs">Primary</span>
+        <Spinner className="text-primary-500 size-8" />
+        <span className="text-xs text-gray-100">Primary</span>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <Spinner className="size-8 text-success-500" />
-        <span className="text-gray-100 text-xs">Success</span>
+        <Spinner className="text-success-500 size-8" />
+        <span className="text-xs text-gray-100">Success</span>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <Spinner className="size-8 text-warning-500" />
-        <span className="text-gray-100 text-xs">Warning</span>
+        <Spinner className="text-warning-500 size-8" />
+        <span className="text-xs text-gray-100">Warning</span>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <Spinner className="size-8 text-error-500" />
-        <span className="text-gray-100 text-xs">Error</span>
+        <Spinner className="text-error-500 size-8" />
+        <span className="text-xs text-gray-100">Error</span>
       </div>
     </div>
   )
@@ -155,7 +155,7 @@ export const InButton = meta.story({
   },
   render: () => (
     <button
-      className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-primary-foreground"
+      className="bg-primary text-primary-foreground inline-flex items-center gap-2 rounded-md px-4 py-2"
       disabled
       type="button"
     >
@@ -175,7 +175,7 @@ export const CenteredInCard = meta.story({
     await expect(spinner).toHaveClass("animate-spin");
   },
   render: () => (
-    <div className="flex h-48 w-64 items-center justify-center rounded-lg border border-gray-800 bg-app-foreground p-6 shadow-sm">
+    <div className="bg-app-foreground flex h-48 w-64 items-center justify-center rounded-lg border border-gray-800 p-6 shadow-sm">
       <Spinner className="size-8" />
     </div>
   )

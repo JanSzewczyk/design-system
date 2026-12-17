@@ -352,15 +352,15 @@ export const WithCustomContent = meta.story({
         </PopoverHeader>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="font-medium text-sm">Email notifications</span>
+            <span className="text-sm font-medium">Email notifications</span>
             <input aria-label="Toggle email notifications" defaultChecked type="checkbox" />
           </div>
           <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="font-medium text-sm">Push notifications</span>
+            <span className="text-sm font-medium">Push notifications</span>
             <input aria-label="Toggle push notifications" type="checkbox" />
           </div>
           <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="font-medium text-sm">SMS notifications</span>
+            <span className="text-sm font-medium">SMS notifications</span>
             <input aria-label="Toggle SMS notifications" type="checkbox" />
           </div>
         </div>

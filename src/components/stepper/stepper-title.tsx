@@ -20,7 +20,7 @@ export function StepperTitle({ className, asChild = false, ...props }: StepperTi
 
   return (
     <TitlePrimitive
-      className={cn("font-medium text-sm leading-none", className)}
+      className={cn("text-sm leading-none font-medium", className)}
       data-slot="stepper-title"
       dir={context.dir}
       id={titleId}

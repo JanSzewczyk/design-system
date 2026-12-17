@@ -90,20 +90,20 @@ export const CustomRange = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="w-24 text-gray-400 text-sm">0 → 50:</span>
-        <CountingNumber className="font-bold text-2xl" duration={1.5} from={0} startOnView={false} to={50} />
+        <span className="w-24 text-sm text-gray-400">0 → 50:</span>
+        <CountingNumber className="text-2xl font-bold" duration={1.5} from={0} startOnView={false} to={50} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-24 text-gray-400 text-sm">100 → 0:</span>
-        <CountingNumber className="font-bold text-2xl" duration={1.5} from={100} startOnView={false} to={0} />
+        <span className="w-24 text-sm text-gray-400">100 → 0:</span>
+        <CountingNumber className="text-2xl font-bold" duration={1.5} from={100} startOnView={false} to={0} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-24 text-gray-400 text-sm">-50 → 50:</span>
-        <CountingNumber className="font-bold text-2xl" duration={1.5} from={-50} startOnView={false} to={50} />
+        <span className="w-24 text-sm text-gray-400">-50 → 50:</span>
+        <CountingNumber className="text-2xl font-bold" duration={1.5} from={-50} startOnView={false} to={50} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-24 text-gray-400 text-sm">0 → 1000:</span>
-        <CountingNumber className="font-bold text-2xl" duration={2} from={0} startOnView={false} to={1000} />
+        <span className="w-24 text-sm text-gray-400">0 → 1000:</span>
+        <CountingNumber className="text-2xl font-bold" duration={2} from={0} startOnView={false} to={1000} />
       </div>
     </div>
   )
@@ -117,16 +117,16 @@ export const Durations = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">0.5s (fast):</span>
-        <CountingNumber className="font-semibold text-xl" duration={0.5} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">0.5s (fast):</span>
+        <CountingNumber className="text-xl font-semibold" duration={0.5} startOnView={false} to={100} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">2s (default):</span>
-        <CountingNumber className="font-semibold text-xl" duration={2} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">2s (default):</span>
+        <CountingNumber className="text-xl font-semibold" duration={2} startOnView={false} to={100} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">5s (slow):</span>
-        <CountingNumber className="font-semibold text-xl" duration={5} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">5s (slow):</span>
+        <CountingNumber className="text-xl font-semibold" duration={5} startOnView={false} to={100} />
       </div>
     </div>
   )
@@ -140,16 +140,16 @@ export const WithDelay = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">No delay:</span>
-        <CountingNumber className="font-semibold text-xl" delay={0} duration={1} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">No delay:</span>
+        <CountingNumber className="text-xl font-semibold" delay={0} duration={1} startOnView={false} to={100} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">500ms delay:</span>
-        <CountingNumber className="font-semibold text-xl" delay={500} duration={1} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">500ms delay:</span>
+        <CountingNumber className="text-xl font-semibold" delay={500} duration={1} startOnView={false} to={100} />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">1000ms delay:</span>
-        <CountingNumber className="font-semibold text-xl" delay={1000} duration={1} startOnView={false} to={100} />
+        <span className="w-32 text-sm text-gray-400">1000ms delay:</span>
+        <CountingNumber className="text-xl font-semibold" delay={1000} duration={1} startOnView={false} to={100} />
       </div>
     </div>
   )
@@ -169,9 +169,9 @@ export const WithFormatting = meta.story({
   render: () => (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">Currency:</span>
+        <span className="w-32 text-sm text-gray-400">Currency:</span>
         <CountingNumber
-          className="font-bold text-2xl text-green-500"
+          className="text-2xl font-bold text-green-500"
           duration={2}
           format={(value) =>
             `$${value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
@@ -181,9 +181,9 @@ export const WithFormatting = meta.story({
         />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">Percentage:</span>
+        <span className="w-32 text-sm text-gray-400">Percentage:</span>
         <CountingNumber
-          className="font-bold text-2xl text-blue-500"
+          className="text-2xl font-bold text-blue-500"
           duration={2}
           format={(value) => `${value.toFixed(1)}%`}
           startOnView={false}
@@ -191,9 +191,9 @@ export const WithFormatting = meta.story({
         />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">With suffix:</span>
+        <span className="w-32 text-sm text-gray-400">With suffix:</span>
         <CountingNumber
-          className="font-bold text-2xl text-purple-500"
+          className="text-2xl font-bold text-purple-500"
           duration={2}
           format={(value) => `${Math.round(value)}+ users`}
           startOnView={false}
@@ -201,9 +201,9 @@ export const WithFormatting = meta.story({
         />
       </div>
       <div className="flex items-center gap-4">
-        <span className="w-32 text-gray-400 text-sm">Compact:</span>
+        <span className="w-32 text-sm text-gray-400">Compact:</span>
         <CountingNumber
-          className="font-bold text-2xl text-orange-500"
+          className="text-2xl font-bold text-orange-500"
           duration={2}
           format={(value) => {
             if (value >= 1000) {
@@ -230,21 +230,21 @@ export const Styling = meta.story({
   },
   render: () => (
     <div className="flex flex-col gap-6">
-      <CountingNumber className="font-black text-4xl text-primary" duration={1.5} startOnView={false} to={100} />
+      <CountingNumber className="text-primary text-4xl font-black" duration={1.5} startOnView={false} to={100} />
       <CountingNumber
-        className="font-light text-3xl text-gray-400 italic"
+        className="text-3xl font-light text-gray-400 italic"
         duration={1.5}
         startOnView={false}
         to={100}
       />
       <CountingNumber
-        className="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text font-extrabold text-5xl text-transparent"
+        className="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-5xl font-extrabold text-transparent"
         duration={1.5}
         startOnView={false}
         to={100}
       />
       <CountingNumber
-        className="rounded-lg bg-success px-4 py-2 font-bold text-2xl text-success-foreground"
+        className="bg-success text-success-foreground rounded-lg px-4 py-2 text-2xl font-bold"
         duration={1.5}
         startOnView={false}
         to={100}
@@ -270,13 +270,13 @@ export const OnCompleteCallback = meta.story({
     return (
       <div className="flex flex-col gap-4">
         <CountingNumber
-          className="font-bold text-3xl"
+          className="text-3xl font-bold"
           duration={1}
           onComplete={() => setCompleted(true)}
           startOnView={false}
           to={100}
         />
-        <p className="text-gray-400 text-sm" data-testid="completion-status">
+        <p className="text-sm text-gray-400" data-testid="completion-status">
           Status: {completed ? "Animation completed!" : "Animating..."}
         </p>
       </div>
@@ -292,35 +292,35 @@ export const StatisticsCard = meta.story({
   },
   render: () => (
     <div className="grid grid-cols-3 gap-4">
-      <div className="flex flex-col items-center rounded-lg border border-gray-800 bg-app-foreground p-6">
+      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
         <CountingNumber
-          className="font-bold text-4xl text-primary"
+          className="text-primary text-4xl font-bold"
           duration={2}
           format={(v) => Math.round(v).toLocaleString()}
           startOnView={false}
           to={1234}
         />
-        <span className="mt-2 text-gray-400 text-sm">Total Users</span>
+        <span className="mt-2 text-sm text-gray-400">Total Users</span>
       </div>
-      <div className="flex flex-col items-center rounded-lg border border-gray-800 bg-app-foreground p-6">
+      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
         <CountingNumber
-          className="font-bold text-4xl text-success"
+          className="text-success text-4xl font-bold"
           duration={2}
           format={(v) => `${v.toFixed(1)}%`}
           startOnView={false}
           to={98.7}
         />
-        <span className="mt-2 text-gray-400 text-sm">Success Rate</span>
+        <span className="mt-2 text-sm text-gray-400">Success Rate</span>
       </div>
-      <div className="flex flex-col items-center rounded-lg border border-gray-800 bg-app-foreground p-6">
+      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
         <CountingNumber
-          className="font-bold text-4xl text-warning"
+          className="text-warning text-4xl font-bold"
           duration={2}
           format={(v) => `${Math.round(v)}ms`}
           startOnView={false}
           to={42}
         />
-        <span className="mt-2 text-gray-400 text-sm">Avg. Response</span>
+        <span className="mt-2 text-sm text-gray-400">Avg. Response</span>
       </div>
     </div>
   )

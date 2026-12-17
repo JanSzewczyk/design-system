@@ -90,7 +90,7 @@ const meta = preview.meta({
         <SidebarInset>
           <header className="flex h-14 items-center gap-2 border-b px-4">
             <SidebarTrigger />
-            <span className="font-medium text-sm">Main Content</span>
+            <span className="text-sm font-medium">Main Content</span>
           </header>
           <div className="flex flex-1 flex-col gap-4 p-6">
             <p className="text-muted-foreground text-sm">Select an item from the sidebar to get started.</p>
@@ -292,7 +292,7 @@ export const WithGroups = meta.story({
               <SidebarMenuButton asChild>
                 <a href="#">
                   <HammerIcon className="size-5!" />
-                  <span className="font-semibold text-base">Acme Inc.</span>
+                  <span className="text-base font-semibold">Acme Inc.</span>
                 </a>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -304,7 +304,7 @@ export const WithGroups = meta.story({
               <SidebarMenu>
                 <SidebarMenuItem className="flex items-center gap-2">
                   <SidebarMenuButton
-                    className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
                     tooltip="Quick Create"
                   >
                     <PlusCircleIcon />
@@ -412,7 +412,7 @@ export const WithGroups = meta.story({
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-medium">{data.user.name}</span>
-                      <span className="truncate text-muted-foreground text-xs">{data.user.email}</span>
+                      <span className="text-muted-foreground truncate text-xs">{data.user.email}</span>
                     </div>
                     <OptionIcon className="ml-auto size-4" />
                   </SidebarMenuButton>
@@ -430,8 +430,8 @@ export const WithGroups = meta.story({
                         <AvatarFallback>CN</AvatarFallback>
                       </Avatar>
                       <div className="grid flex-1 text-left text-sm leading-tight">
-                        <span className="truncate font-medium text-foreground">{data.user.name}</span>
-                        <span className="truncate text-muted-foreground text-xs">{data.user.email}</span>
+                        <span className="text-foreground truncate font-medium">{data.user.name}</span>
+                        <span className="text-muted-foreground truncate text-xs">{data.user.email}</span>
                       </div>
                     </div>
                   </DropdownMenuLabel>
@@ -616,7 +616,7 @@ export const WithSubmenus = meta.story({
             <SidebarMenuItem>
               <SidebarMenuButton asChild size="lg">
                 <a href="#">
-                  <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
                     <GalleryVerticalEnd className="size-4" />
                   </div>
                   <div className="flex flex-col gap-0.5 leading-none">
@@ -807,7 +807,7 @@ export const WithCollapsibleSumMenus = meta.story({
                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                     size="lg"
                   >
-                    <div className="flex aspect-square size-8 items-center justify-center rounded bg-sidebar-primary text-sidebar-primary-foreground">
+                    <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded">
                       <activeTeam.logo className="size-4" />
                     </div>
                     <div className="grid flex-1 text-left text-sm leading-tight">
@@ -838,7 +838,7 @@ export const WithCollapsibleSumMenus = meta.story({
                     <div className="flex size-6 items-center justify-center rounded border bg-transparent">
                       <PlusIcon className="size-4" />
                     </div>
-                    <div className="font-medium text-muted-foreground">Add team</div>
+                    <div className="text-muted-foreground font-medium">Add team</div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
