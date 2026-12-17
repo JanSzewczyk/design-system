@@ -542,7 +542,7 @@ export const CodeEditorTextarea = meta.story({
         </InputGroupButton>
       </InputGroupAddon>
       <InputGroupAddon align="block-start" className="border-b">
-        <InputGroupText className="font-medium font-mono">script.js</InputGroupText>
+        <InputGroupText className="font-mono font-medium">script.js</InputGroupText>
         <InputGroupButton aria-label="Refresh" className="ml-auto" size="icon-xs">
           <RefreshCwIcon />
         </InputGroupButton>

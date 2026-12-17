@@ -66,15 +66,15 @@ const meta = preview.meta({
 
 const ReviewCard = ({ img, name, username, body }: { img: string; name: string; username: string; body: string }) => {
   return (
-    <figure className="relative w-64 cursor-pointer overflow-hidden rounded-xl border border-gray-800 bg-app-foreground p-4">
+    <figure className="bg-app-foreground relative w-64 cursor-pointer overflow-hidden rounded-xl border border-gray-800 p-4">
       <div className="flex flex-row items-center gap-2">
         <img alt={name} className="rounded-full" height="32" src={img} width="32" />
         <div className="flex flex-col">
-          <figcaption className="font-medium text-gray-100 text-sm">{name}</figcaption>
-          <p className="font-medium text-gray-400 text-xs">{username}</p>
+          <figcaption className="text-sm font-medium text-gray-100">{name}</figcaption>
+          <p className="text-xs font-medium text-gray-400">{username}</p>
         </div>
       </div>
-      <blockquote className="mt-2 text-gray-300 text-sm">{body}</blockquote>
+      <blockquote className="mt-2 text-sm text-gray-300">{body}</blockquote>
     </figure>
   );
 };
@@ -211,7 +211,7 @@ export const SimpleText = meta.story({
     await expect(canvas.getAllByText("Built with React & Tailwind").length).toBeGreaterThan(0);
   },
   render: () => (
-    <Marquee className="font-semibold text-gray-100 text-xl [--duration:30s] [--gap:2rem]">
+    <Marquee className="text-xl font-semibold text-gray-100 [--duration:30s] [--gap:2rem]">
       <span>Welcome to our design system</span>
       <span className="text-primary">Built with React & Tailwind</span>
       <span>Beautiful components</span>
@@ -235,14 +235,14 @@ export const LogoCloud = meta.story({
     await expect(canvas.getAllByText("TypeScript").length).toBeGreaterThan(0);
   },
   render: () => (
-    <div className="rounded-lg border border-gray-800 bg-app py-8">
+    <div className="bg-app rounded-lg border border-gray-800 py-8">
       <Marquee className="[--duration:25s]" pauseOnHover>
         {logos.map((logo) => (
           <div
             className="flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-900 px-6 py-3"
             key={logo.name}
           >
-            <span className={`font-bold text-lg ${logo.color}`}>{logo.name}</span>
+            <span className={`text-lg font-bold ${logo.color}`}>{logo.name}</span>
           </div>
         ))}
       </Marquee>
@@ -259,7 +259,7 @@ export const CustomSpeed = meta.story({
   render: () => (
     <div className="space-y-8">
       <div>
-        <p className="mb-2 text-gray-400 text-sm">Fast (10s)</p>
+        <p className="mb-2 text-sm text-gray-400">Fast (10s)</p>
         <Marquee className="[--duration:10s]">
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />
@@ -267,7 +267,7 @@ export const CustomSpeed = meta.story({
         </Marquee>
       </div>
       <div>
-        <p className="mb-2 text-gray-400 text-sm">Normal (20s)</p>
+        <p className="mb-2 text-sm text-gray-400">Normal (20s)</p>
         <Marquee className="[--duration:20s]">
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />
@@ -275,7 +275,7 @@ export const CustomSpeed = meta.story({
         </Marquee>
       </div>
       <div>
-        <p className="mb-2 text-gray-400 text-sm">Slow (40s)</p>
+        <p className="mb-2 text-sm text-gray-400">Slow (40s)</p>
         <Marquee className="[--duration:40s]">
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />
@@ -294,7 +294,7 @@ export const CustomGap = meta.story({
   render: () => (
     <div className="space-y-8">
       <div>
-        <p className="mb-2 text-gray-400 text-sm">Small gap (0.5rem)</p>
+        <p className="mb-2 text-sm text-gray-400">Small gap (0.5rem)</p>
         <Marquee className="[--duration:20s] [--gap:0.5rem]">
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />
@@ -302,7 +302,7 @@ export const CustomGap = meta.story({
         </Marquee>
       </div>
       <div>
-        <p className="mb-2 text-gray-400 text-sm">Large gap (3rem)</p>
+        <p className="mb-2 text-sm text-gray-400">Large gap (3rem)</p>
         <Marquee className="[--duration:20s] [--gap:3rem]">
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />
@@ -352,7 +352,7 @@ export const PauseOnHover = meta.story({
   },
   render: () => (
     <div>
-      <p className="mb-4 text-center text-gray-400 text-sm">Hover over to marquee to pause</p>
+      <p className="mb-4 text-center text-sm text-gray-400">Hover over to marquee to pause</p>
       <Marquee className="[--duration:15s]" pauseOnHover>
         {firstRow.map((review) => (
           <ReviewCard key={review.username} {...review} />
@@ -403,8 +403,8 @@ export const ThreeDEffect = meta.story({
     await expect(marquees).toHaveLength(3);
   },
   render: () => (
-    <div className="perspective-near relative flex h-125 w-full flex-row items-center justify-center gap-4 overflow-hidden">
-      <div className="transform-[rotateX(10deg)] flex flex-row gap-4">
+    <div className="relative flex h-125 w-full flex-row items-center justify-center gap-4 overflow-hidden perspective-near">
+      <div className="flex transform-[rotateX(10deg)] flex-row gap-4">
         <Marquee className="[--duration:20s]" pauseOnHover vertical>
           {firstRow.map((review) => (
             <ReviewCard key={review.username} {...review} />

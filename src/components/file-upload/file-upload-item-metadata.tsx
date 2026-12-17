@@ -32,13 +32,13 @@ export function FileUploadItemMetadata(props: FileUploadItemMetadataProps) {
       {children ?? (
         <>
           <span
-            className={cn("truncate font-medium text-sm", size === "sm" && "font-normal text-[13px] leading-snug")}
+            className={cn("truncate text-sm font-medium", size === "sm" && "text-[13px] leading-snug font-normal")}
             id={itemContext.nameId}
           >
             {itemContext.fileState.file.name}
           </span>
           <span
-            className={cn("truncate text-muted-foreground text-xs", size === "sm" && "text-[11px] leading-snug")}
+            className={cn("text-muted-foreground truncate text-xs", size === "sm" && "text-[11px] leading-snug")}
             id={itemContext.sizeId}
           >
             {formatBytes(itemContext.fileState.file.size)}

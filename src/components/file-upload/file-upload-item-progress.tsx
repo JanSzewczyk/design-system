@@ -80,7 +80,7 @@ export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           data-slot="file-upload-progress"
           role="progressbar"
           {...progressProps}
-          className={cn("absolute inset-0 bg-primary/50 transition-[clip-path] duration-300 ease-linear", className)}
+          className={cn("bg-primary/50 absolute inset-0 transition-[clip-path] duration-300 ease-linear", className)}
           style={{
             clipPath: `inset(${topInset}% 0% 0% 0%)`
           }}
@@ -99,10 +99,10 @@ export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           data-slot="file-upload-progress"
           role="progressbar"
           {...progressProps}
-          className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-primary/20", className)}
+          className={cn("bg-primary/20 relative h-1.5 w-full overflow-hidden rounded-full", className)}
         >
           <div
-            className="h-full w-full flex-1 bg-primary transition-transform duration-300 ease-linear"
+            className="bg-primary h-full w-full flex-1 transition-transform duration-300 ease-linear"
             style={{
               transform: `translateX(-${100 - itemContext.fileState.progress}%)`
             }}

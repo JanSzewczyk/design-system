@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -111,13 +111,9 @@
       "nursery": {
         "noFloatingPromises": "error",
         "noMisusedPromises": "error",
-        "useSortedClasses": {
+        "useTailwindSortedClasses": {
           "fix": "safe",
-          "level": "warn",
-          "options": {
-            "attributes": ["class", "className"],
-            "functions": ["classNames", "clsx", "cn"]
-          }
+          "level": "warn"
         }
       },
       "preset": "none",
@@ -219,6 +215,10 @@
     }
   ],
   "root": true,
+  "tailwind": {
+    "attributes": ["class", "className"],
+    "mergeFunctions": ["classNames", "clsx", "cn"]
+  },
   "vcs": {
     "clientKind": "git",
     "enabled": true,

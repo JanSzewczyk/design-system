@@ -10,6 +10,6 @@ export function BreadcrumbLink({ asChild, className, ...props }: BreadcrumbLinkP
   const Comp = asChild ? Slot : "a";
 
   return (
-    <Comp className={cn("transition-colors hover:text-foreground", className)} data-slot="breadcrumb-link" {...props} />
+    <Comp className={cn("hover:text-foreground transition-colors", className)} data-slot="breadcrumb-link" {...props} />
   );
 }

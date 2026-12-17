@@ -96,7 +96,7 @@ export const BasicDropzone = meta.story({
       >
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="font-medium text-sm">Drop files here or click to browse</p>
+            <p className="text-sm font-medium">Drop files here or click to browse</p>
             <p className="text-muted-foreground text-xs">Any file type accepted</p>
           </div>
         </FileUploadDropzone>
@@ -182,7 +182,7 @@ export const WithProgress = meta.story({
       <FileUpload className="w-full max-w-md" multiple onUpload={onUpload}>
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="font-medium text-sm">Drop files to start uploading</p>
+            <p className="text-sm font-medium">Drop files to start uploading</p>
             <p className="text-muted-foreground text-xs">Progress will animate automatically</p>
           </div>
         </FileUploadDropzone>
@@ -212,7 +212,7 @@ function LogoUploadInner() {
           <FileUploadItemDelete asChild>
             <button
               aria-label="Remove logo"
-              className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded border bg-background/80 text-xs"
+              className="bg-background/80 absolute right-0 bottom-0 flex size-6 items-center justify-center rounded border text-xs"
             >
               ✕
             </button>
@@ -292,7 +292,7 @@ export const MultipleFiles = meta.story({
       >
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="font-medium text-sm">Upload up to 3 files</p>
+            <p className="text-sm font-medium">Upload up to 3 files</p>
             <p className="text-muted-foreground text-xs">4th file will be rejected</p>
           </div>
         </FileUploadDropzone>
@@ -333,7 +333,7 @@ function ControlledFileList({ files }: { files: File[] }) {
         ))}
       </FileUploadList>
       <div className="text-muted-foreground text-sm">
-        <span className="font-medium text-foreground">Files in state:</span>{" "}
+        <span className="text-foreground font-medium">Files in state:</span>{" "}
         {files.length === 0 ? "none" : files.map((f) => f.name).join(", ")}
       </div>
     </>
@@ -350,7 +350,7 @@ export const ControlledState = meta.story({
         <FileUpload className="w-full" multiple onValueChange={setFiles} value={files}>
           <FileUploadDropzone>
             <div className="flex flex-col items-center gap-1 text-center">
-              <p className="font-medium text-sm">Controlled file upload</p>
+              <p className="text-sm font-medium">Controlled file upload</p>
               <p className="text-muted-foreground text-xs">State managed externally</p>
             </div>
           </FileUploadDropzone>
@@ -422,9 +422,9 @@ export const WithValidation = meta.story({
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center justify-center rounded-full border p-2.5">
-              <Upload className="size-6 text-muted-foreground" />
+              <Upload className="text-muted-foreground size-6" />
             </div>
-            <p className="font-medium text-sm">Drag & drop files here</p>
+            <p className="text-sm font-medium">Drag & drop files here</p>
             <p className="text-muted-foreground text-xs">Or click to browse (max 2 files)</p>
           </div>
           <FileUploadTrigger asChild>
@@ -511,9 +511,9 @@ export const DirectUpload = meta.story({
         <FileUploadDropzone>
           <div className="flex flex-col items-center gap-1 text-center">
             <div className="flex items-center justify-center rounded-full border p-2.5">
-              <UploadIcon className="size-6 text-muted-foreground" />
+              <UploadIcon className="text-muted-foreground size-6" />
             </div>
-            <p className="font-medium text-sm">Drag & drop files here</p>
+            <p className="text-sm font-medium">Drag & drop files here</p>
             <p className="text-muted-foreground text-xs">Or click to browse (max 2 files)</p>
           </div>
           <FileUploadTrigger asChild>
@@ -618,9 +618,9 @@ export const CircularProgress = meta.story({
           <FileUploadDropzone>
             <div className="flex flex-col items-center gap-1 text-center">
               <div className="flex items-center justify-center rounded-full border p-2.5">
-                <UploadIcon className="size-6 text-muted-foreground" />
+                <UploadIcon className="text-muted-foreground size-6" />
               </div>
-              <p className="font-medium text-sm">Drag & drop files here</p>
+              <p className="text-sm font-medium">Drag & drop files here</p>
               <p className="text-muted-foreground text-xs">Or click to browse (max 10 files, up to 5MB each)</p>
             </div>
             <FileUploadTrigger asChild>
@@ -726,9 +726,9 @@ export const FillProgress = meta.story({
           <FileUploadDropzone>
             <div className="flex flex-col items-center gap-1 text-center">
               <div className="flex items-center justify-center rounded-full border p-2.5">
-                <UploadIcon className="size-6 text-muted-foreground" />
+                <UploadIcon className="text-muted-foreground size-6" />
               </div>
-              <p className="font-medium text-sm">Drag & drop files here</p>
+              <p className="text-sm font-medium">Drag & drop files here</p>
               <p className="text-muted-foreground text-xs">Or click to browse (max 10 files, up to 5MB each)</p>
             </div>
             <FileUploadTrigger asChild>

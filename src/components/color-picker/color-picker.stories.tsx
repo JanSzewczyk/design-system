@@ -64,7 +64,7 @@ export const InlineColorPicker = meta.story({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <ColorPickerSwatch className="size-8" />
-            <span className="font-medium text-sm">Selected Color</span>
+            <span className="text-sm font-medium">Selected Color</span>
           </div>
           <div className="flex flex-col gap-4 rounded border p-4">
             <ColorPickerArea />
@@ -190,12 +190,12 @@ export const ControlledState = meta.story({
         </div>
 
         <div className="flex flex-col gap-2">
-          <h4 className="font-medium text-sm">Preset Colors</h4>
+          <h4 className="text-sm font-medium">Preset Colors</h4>
           <div className="flex flex-wrap gap-2">
             {presetColors.map((presetColor) => (
               <button
                 aria-label={`Select color ${presetColor}`}
-                className="size-8 rounded border-2 border-transparent hover:border-border focus:border-ring focus:outline-none"
+                className="hover:border-border focus:border-ring size-8 rounded border-2 border-transparent focus:outline-none"
                 key={presetColor}
                 onClick={() => onPresetSelect(presetColor)}
                 style={{ backgroundColor: presetColor }}

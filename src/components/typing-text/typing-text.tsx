@@ -193,7 +193,7 @@ export function TypingText({
         {showCursor && (
           <motion.span
             animate="blinking"
-            className={cn("ms-1 inline-block w-px select-none font-normal text-foreground", cursorClassName)}
+            className={cn("text-foreground ms-1 inline-block w-px font-normal select-none", cursorClassName)}
             variants={cursorVariants}
           >
             {cursor}

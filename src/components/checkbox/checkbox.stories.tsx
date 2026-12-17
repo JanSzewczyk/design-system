@@ -212,7 +212,7 @@ export const MultipleCheckboxes = meta.story({
   },
   render: () => (
     <div className="flex flex-col gap-3">
-      <p className="font-medium text-sm">Select your interests:</p>
+      <p className="text-sm font-medium">Select your interests:</p>
       <div className="flex flex-col gap-2">
         {["Technology", "Design", "Science", "Sports", "Music"].map((interest) => (
           <div className="flex items-center gap-2" key={interest}>
@@ -273,7 +273,7 @@ export const Indeterminate = meta.story({
             id="select-all"
             onCheckedChange={handleSelectAll}
           />
-          <label className="cursor-pointer font-medium text-sm" htmlFor="select-all">
+          <label className="cursor-pointer text-sm font-medium" htmlFor="select-all">
             Select All
           </label>
         </div>

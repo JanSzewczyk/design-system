@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 export const sheetContentStyles = cva(
   [
-    "bg-background text-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed z-50 flex flex-col gap-4 bg-clip-padding shadow-lg transition duration-200 ease-in-out",
+    "bg-background data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed z-50 flex flex-col gap-4 bg-clip-padding text-sm shadow-lg transition duration-200 ease-in-out",
     "data-[state=open]:slide-in data-[state=closed]:slide-out"
   ],
   {

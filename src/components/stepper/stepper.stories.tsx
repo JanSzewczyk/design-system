@@ -72,7 +72,7 @@ export const Default = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1: Basic Information</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1: Basic Information</h3>
               <p className="mb-4 text-gray-600">Enter your basic information to get started.</p>
               <StepperNextTrigger asChild>
                 <Button>Next</Button>
@@ -82,7 +82,7 @@ export const Default = meta.story({
 
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2: Details</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2: Details</h3>
               <p className="mb-4 text-gray-600">Provide additional details about yourself.</p>
               <div className="flex gap-2">
                 <StepperPrevTrigger asChild>
@@ -97,7 +97,7 @@ export const Default = meta.story({
 
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3: Review</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3: Review</h3>
               <p className="mb-4 text-gray-600">Review your information and submit.</p>
               <div className="flex gap-2">
                 <StepperPrevTrigger asChild>
@@ -152,7 +152,7 @@ export const VerticalOrientation = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1: Basic Information</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1: Basic Information</h3>
               <p className="mb-4 text-gray-600">Enter your basic information.</p>
               <StepperNextTrigger asChild>
                 <Button>Next</Button>
@@ -162,7 +162,7 @@ export const VerticalOrientation = meta.story({
 
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2: Details</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2: Details</h3>
               <p className="mb-4 text-gray-600">Provide additional details.</p>
               <div className="flex gap-2">
                 <StepperPrevTrigger asChild>
@@ -177,7 +177,7 @@ export const VerticalOrientation = meta.story({
 
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3: Review</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3: Review</h3>
               <p className="mb-4 text-gray-600">Review and submit.</p>
               <div className="flex gap-2">
                 <StepperPrevTrigger asChild>
@@ -232,17 +232,17 @@ export const WithCompletedSteps = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3 Content</h3>
             </div>
           </StepperContent>
         </StepperPanel>
@@ -290,7 +290,7 @@ export const WithDisabledSteps = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Only Step 1 is Available</h3>
+              <h3 className="mb-4 text-lg font-semibold">Only Step 1 is Available</h3>
               <p className="text-gray-600">Other steps are disabled.</p>
             </div>
           </StepperContent>
@@ -339,18 +339,18 @@ export const WithLoadingState = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2 is Loading</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2 is Loading</h3>
               <p className="text-gray-600">Please wait...</p>
             </div>
           </StepperContent>
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3 Content</h3>
             </div>
           </StepperContent>
         </StepperPanel>
@@ -398,7 +398,7 @@ export const ManualActivation = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Manual Activation Mode</h3>
+              <h3 className="mb-4 text-lg font-semibold">Manual Activation Mode</h3>
               <p className="mb-4 text-gray-600">
                 Navigate with arrow keys, then press Enter or Space to activate a step.
               </p>
@@ -406,12 +406,12 @@ export const ManualActivation = meta.story({
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3 Content</h3>
             </div>
           </StepperContent>
         </StepperPanel>
@@ -467,17 +467,17 @@ export const WithCustomIndicators = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2 Content</h3>
             </div>
           </StepperContent>
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3 Content</h3>
             </div>
           </StepperContent>
         </StepperPanel>
@@ -527,7 +527,7 @@ export const WithValidation = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Validation Example</h3>
+              <h3 className="mb-4 text-lg font-semibold">Validation Example</h3>
               <label className="mb-4 flex items-center gap-2">
                 <input checked={formValid} onChange={(e) => setFormValid(e.target.checked)} type="checkbox" />
                 <span>Check this to enable next step</span>
@@ -539,7 +539,7 @@ export const WithValidation = meta.story({
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2 Content</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2 Content</h3>
               <p className="text-gray-600">You successfully validated form!</p>
             </div>
           </StepperContent>
@@ -599,21 +599,21 @@ export const InteractiveNavigation = meta.story({
         <StepperPanel>
           <StepperContent value="step1">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 1: Interactive Navigation</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 1: Interactive Navigation</h3>
               <p className="mb-4 text-gray-600">Click on any step above to navigate directly.</p>
               <p className="mb-4 text-gray-600">Current step: {step}</p>
             </div>
           </StepperContent>
           <StepperContent value="step2">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 2: Interactive Navigation</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 2: Interactive Navigation</h3>
               <p className="mb-4 text-gray-600">Click on any step above to navigate directly.</p>
               <p className="mb-4 text-gray-600">Current step: {step}</p>
             </div>
           </StepperContent>
           <StepperContent value="step3">
             <div className="rounded-lg border p-6">
-              <h3 className="mb-4 font-semibold text-lg">Step 3: Interactive Navigation</h3>
+              <h3 className="mb-4 text-lg font-semibold">Step 3: Interactive Navigation</h3>
               <p className="mb-4 text-gray-600">Click on any step above to navigate directly.</p>
               <p className="mb-4 text-gray-600">Current step: {step}</p>
             </div>

@@ -255,9 +255,9 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
       //   className
       // )}
       className={cn(
-        "inline-flex w-full cursor-pointer items-center gap-3 rounded text-left outline-none transition-colors duration-500",
+        "inline-flex w-full cursor-pointer items-center gap-3 rounded text-left transition-colors duration-500 outline-none",
         "disabled:pointer-events-none",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
         className
       )}
       data-disabled={isDisabled ? "" : undefined}

@@ -120,15 +120,15 @@ export const CustomSpeed = meta.story({
   render: () => (
     <div className="space-y-4">
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Fast (50ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Fast (50ms)</p>
         <TypingText speed={50} startOnView={false} text="This types really fast!" />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Normal (100ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Normal (100ms)</p>
         <TypingText speed={100} startOnView={false} text="This types at normal speed." />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Slow (200ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Slow (200ms)</p>
         <TypingText speed={200} startOnView={false} text="This types slowly..." />
       </div>
     </div>
@@ -211,7 +211,7 @@ export const LoopingText = meta.story({
     );
   },
   render: () => (
-    <div className="font-bold text-2xl">
+    <div className="text-2xl font-bold">
       <span>I am a </span>
       <TypingText
         className="text-primary"
@@ -251,11 +251,11 @@ export const OnCompleteCallback = meta.story({
 
 export const HeroSection = meta.story({
   render: () => (
-    <div className="flex min-h-64 flex-col items-center justify-center rounded-lg bg-app-background p-8">
-      <h1 className="mb-4 font-bold text-4xl">
+    <div className="bg-app-background flex min-h-64 flex-col items-center justify-center rounded-lg p-8">
+      <h1 className="mb-4 text-4xl font-bold">
         <TypingText speed={80} startOnView={false} text="Build something amazing" />
       </h1>
-      <p className="text-lg text-muted-foreground">
+      <p className="text-muted-foreground text-lg">
         <TypingText
           delay={2500}
           speed={40}
@@ -318,7 +318,7 @@ export const ChatMessage = meta.story({
   render: () => (
     <div className="max-w-md space-y-4">
       <div className="rounded-lg bg-gray-800 p-3">
-        <p className="mb-1 text-muted-foreground text-xs">AI Assistant</p>
+        <p className="text-muted-foreground mb-1 text-xs">AI Assistant</p>
         <TypingText
           showCursor={false}
           speed={30}
@@ -363,32 +363,32 @@ export const AnimationVariants = meta.story({
   render: () => (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="mb-6 font-medium text-muted-foreground text-sm uppercase tracking-wider">
+        <h2 className="text-muted-foreground mb-6 text-sm font-medium tracking-wider uppercase">
           Available Animation Variants
         </h2>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">fadeIn (default)</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">fadeIn (default)</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="fadeIn" speed={60} startOnView={false} text="Fade in animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">blurIn</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">blurIn</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="blurIn" delay={500} speed={60} startOnView={false} text="Blur in animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">blurInUp</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">blurInUp</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="blurInUp" delay={1000} speed={60} startOnView={false} text="Blur in up animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">blurInDown</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">blurInDown</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText
               animation="blurInDown"
               delay={1500}
@@ -399,26 +399,26 @@ export const AnimationVariants = meta.story({
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">slideUp</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">slideUp</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="slideUp" delay={2000} speed={60} startOnView={false} text="Slide up animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">slideDown</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">slideDown</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="slideDown" delay={2500} speed={60} startOnView={false} text="Slide down animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">slideLeft</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">slideLeft</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="slideLeft" delay={3000} speed={60} startOnView={false} text="Slide left animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">slideRight</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">slideRight</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText
               animation="slideRight"
               delay={3500}
@@ -429,14 +429,14 @@ export const AnimationVariants = meta.story({
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">scaleUp</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">scaleUp</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="scaleUp" delay={4000} speed={60} startOnView={false} text="Scale up animation" />
           </div>
         </div>
         <div className="space-y-2">
-          <p className="font-medium text-muted-foreground text-sm">scaleDown</p>
-          <div className="rounded-lg bg-app-background p-4">
+          <p className="text-muted-foreground text-sm font-medium">scaleDown</p>
+          <div className="bg-app-background rounded-lg p-4">
             <TypingText animation="scaleDown" delay={4500} speed={60} startOnView={false} text="Scale down animation" />
           </div>
         </div>

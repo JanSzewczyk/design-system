@@ -113,14 +113,14 @@ export const List = meta.story({
         >
           {items.map((item) => (
             <SortableItem key={item.id} value={item.id}>
-              <div className="flex items-center gap-3 rounded border bg-background p-3 transition-colors">
+              <div className="bg-background flex items-center gap-3 rounded border p-3 transition-colors">
                 <SortableItemHandle className="text-muted-foreground hover:text-foreground">
                   <GripVerticalIcon className="size-4" />
                 </SortableItemHandle>
-                <div className="flex items-center gap-2 text-muted-foreground">{getTypeIcon(item.type)}</div>
+                <div className="text-muted-foreground flex items-center gap-2">{getTypeIcon(item.type)}</div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="truncate font-medium text-sm">{item.title}</h4>
-                  <p className="truncate text-muted-foreground text-xs">{item.description}</p>
+                  <h4 className="truncate text-sm font-medium">{item.title}</h4>
+                  <p className="text-muted-foreground truncate text-xs">{item.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={getTypeColor(item.type)}>{item.type}</Badge>
@@ -289,18 +289,18 @@ export const Grid = meta.story({
             <SortableItem key={item.id} value={item.id}>
               <div
                 className={cn(
-                  "group relative cursor-pointer rounded-md border bg-background p-3 transition-colors hover:bg-accent/50",
+                  "group bg-background hover:bg-accent/50 relative cursor-pointer rounded-md border p-3 transition-colors",
                   getItemSize(item.type),
                   "flex min-h-25 flex-col"
                 )}
                 onClick={() => {}}
               >
-                <SortableItemHandle className="absolute inset-e-1.5 top-2.5 z-10 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100">
+                <SortableItemHandle className="text-muted-foreground hover:text-foreground absolute inset-e-1.5 top-2.5 z-10 opacity-0 transition-opacity group-hover:opacity-100">
                   <GripVerticalIcon className="h-3.5 w-3.5" />
                 </SortableItemHandle>
                 <div className="min-w-0 flex-1">
-                  <h4 className="truncate font-medium text-sm">{item.title}</h4>
-                  <p className="mt-0.5 truncate text-muted-foreground text-xs">{item.description}</p>
+                  <h4 className="truncate text-sm font-medium">{item.title}</h4>
+                  <p className="text-muted-foreground mt-0.5 truncate text-xs">{item.description}</p>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <Badge variant={getTypeColor(item.type)}>{item.type}</Badge>
@@ -423,10 +423,10 @@ export const Nested = meta.story({
                 <CardContent className="p-0">
                   {/* Group Header */}
                   <div className="mb-2 flex items-center gap-2">
-                    <SortableItemHandle className="cursor-grab text-muted-foreground hover:text-foreground">
+                    <SortableItemHandle className="text-muted-foreground hover:text-foreground cursor-grab">
                       <GripVerticalIcon className="h-4 w-4" />
                     </SortableItemHandle>
-                    <h3 className="font-semibold text-sm">{group.name}</h3>
+                    <h3 className="text-sm font-semibold">{group.name}</h3>
                   </div>
                   {/* Option Values - Child Level */}
                   <Sortable
@@ -438,8 +438,8 @@ export const Nested = meta.story({
                   >
                     {group.values.map((value) => (
                       <SortableItem key={value.id} value={value.id}>
-                        <div className="flex items-center gap-2 rounded-md border border-border p-1.5">
-                          <SortableItemHandle className="cursor-grab text-muted-foreground hover:text-foreground">
+                        <div className="border-border flex items-center gap-2 rounded-md border p-1.5">
+                          <SortableItemHandle className="text-muted-foreground hover:text-foreground cursor-grab">
                             <GripVerticalIcon className="h-4 w-4" />
                           </SortableItemHandle>
                           <span className="flex-1 text-sm">{value.value}</span>

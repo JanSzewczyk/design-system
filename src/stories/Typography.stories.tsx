@@ -14,8 +14,8 @@ function TypographyStories({ classes, text = SampleText }: { classes: string[]; 
         <React.Fragment key={className}>
           <div className="flex items-center">
             <div>
-              <div className="font-semibold text-body-lg">Class Name:</div>
-              <code className="whitespace-nowrap text-code">{className}</code>
+              <div className="text-body-lg font-semibold">Class Name:</div>
+              <code className="text-code whitespace-nowrap">{className}</code>
             </div>
           </div>
           <div className="flex items-start justify-start">

@@ -113,7 +113,7 @@ function HexInput(props: FormatInputProps) {
         aria-label="Hex color value"
         position="first"
         {...inputProps}
-        className="flex-1 font-code"
+        className="font-code flex-1"
         disabled={context.disabled}
         onChange={onHexChange}
         placeholder="#000000"

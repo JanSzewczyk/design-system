@@ -241,7 +241,7 @@ export const SheetWithoutCloseButton = meta.story({
         </SheetHeader>
         <div className="py-4">
           <p>You can close this sheet using:</p>
-          <ul className="mt-2 list-inside list-disc space-y-1 text-muted-foreground text-sm">
+          <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1 text-sm">
             <li>The Cancel button below</li>
             <li>The Escape key</li>
             <li>Clicking outside sheet</li>

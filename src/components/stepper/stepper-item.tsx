@@ -76,7 +76,7 @@ export function StepperItem({
         {children}
         <div
           className={cn(
-            "h-1 w-full bg-border transition-colors duration-500",
+            "bg-border h-1 w-full transition-colors duration-500",
             "data-[state=active]:bg-primary data-[state=completed]:bg-success"
           )}
           data-state={dataState}

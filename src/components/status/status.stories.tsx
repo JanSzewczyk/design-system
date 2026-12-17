@@ -197,11 +197,11 @@ export const UserStatus = meta.story({
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-full bg-primary font-medium text-sm text-white">
+        <div className="bg-primary flex size-10 items-center justify-center rounded-full text-sm font-medium text-white">
           JD
         </div>
         <div className="flex flex-col gap-1">
-          <span className="font-medium text-gray-100 text-sm">John Doe</span>
+          <span className="text-sm font-medium text-gray-100">John Doe</span>
           <Status variant="success">
             <StatusIndicator />
             <StatusLabel>Online</StatusLabel>
@@ -209,11 +209,11 @@ export const UserStatus = meta.story({
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-full bg-purple-500 font-medium text-sm text-white">
+        <div className="flex size-10 items-center justify-center rounded-full bg-purple-500 text-sm font-medium text-white">
           AS
         </div>
         <div className="flex flex-col gap-1">
-          <span className="font-medium text-gray-100 text-sm">Alice Smith</span>
+          <span className="text-sm font-medium text-gray-100">Alice Smith</span>
           <Status variant="warning">
             <StatusIndicator />
             <StatusLabel>Away</StatusLabel>
@@ -221,11 +221,11 @@ export const UserStatus = meta.story({
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-full bg-gray-500 font-medium text-sm text-white">
+        <div className="flex size-10 items-center justify-center rounded-full bg-gray-500 text-sm font-medium text-white">
           BW
         </div>
         <div className="flex flex-col gap-1">
-          <span className="font-medium text-gray-100 text-sm">Bob Wilson</span>
+          <span className="text-sm font-medium text-gray-100">Bob Wilson</span>
           <Status variant="error">
             <StatusIndicator />
             <StatusLabel>Offline</StatusLabel>
@@ -245,32 +245,32 @@ export const ServiceHealth = meta.story({
     await expect(canvas.getByText("Outage")).toBeVisible();
   },
   render: () => (
-    <div className="rounded-lg border border-gray-800 bg-app-foreground p-4">
-      <h3 className="mb-4 font-semibold text-gray-100 text-sm">Service Health</h3>
+    <div className="bg-app-foreground rounded-lg border border-gray-800 p-4">
+      <h3 className="mb-4 text-sm font-semibold text-gray-100">Service Health</h3>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="text-gray-300 text-sm">API Server</span>
+          <span className="text-sm text-gray-300">API Server</span>
           <Status variant="success">
             <StatusIndicator />
             <StatusLabel>Operational</StatusLabel>
           </Status>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-300 text-sm">Database</span>
+          <span className="text-sm text-gray-300">Database</span>
           <Status variant="success">
             <StatusIndicator />
             <StatusLabel>Operational</StatusLabel>
           </Status>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-300 text-sm">CDN</span>
+          <span className="text-sm text-gray-300">CDN</span>
           <Status variant="warning">
             <StatusIndicator />
             <StatusLabel>Degraded</StatusLabel>
           </Status>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-300 text-sm">Email Service</span>
+          <span className="text-sm text-gray-300">Email Service</span>
           <Status variant="error">
             <StatusIndicator />
             <StatusLabel>Outage</StatusLabel>
@@ -290,39 +290,39 @@ export const OrderStatus = meta.story({
   },
   render: () => (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-app-foreground p-3">
+      <div className="bg-app-foreground flex items-center justify-between rounded-lg border border-gray-800 p-3">
         <div className="flex flex-col">
-          <span className="font-medium text-gray-100 text-sm">Order #12345</span>
-          <span className="text-gray-400 text-xs">Placed on Jan 15, 2024</span>
+          <span className="text-sm font-medium text-gray-100">Order #12345</span>
+          <span className="text-xs text-gray-400">Placed on Jan 15, 2024</span>
         </div>
         <Status variant="success">
           <StatusLabel>Delivered</StatusLabel>
         </Status>
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-app-foreground p-3">
+      <div className="bg-app-foreground flex items-center justify-between rounded-lg border border-gray-800 p-3">
         <div className="flex flex-col">
-          <span className="font-medium text-gray-100 text-sm">Order #12346</span>
-          <span className="text-gray-400 text-xs">Placed on Jan 18, 2024</span>
+          <span className="text-sm font-medium text-gray-100">Order #12346</span>
+          <span className="text-xs text-gray-400">Placed on Jan 18, 2024</span>
         </div>
         <Status variant="primary">
           <StatusIndicator />
           <StatusLabel>In Transit</StatusLabel>
         </Status>
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-app-foreground p-3">
+      <div className="bg-app-foreground flex items-center justify-between rounded-lg border border-gray-800 p-3">
         <div className="flex flex-col">
-          <span className="font-medium text-gray-100 text-sm">Order #12347</span>
-          <span className="text-gray-400 text-xs">Placed on Jan 19, 2024</span>
+          <span className="text-sm font-medium text-gray-100">Order #12347</span>
+          <span className="text-xs text-gray-400">Placed on Jan 19, 2024</span>
         </div>
         <Status variant="warning">
           <StatusIndicator />
           <StatusLabel>Processing</StatusLabel>
         </Status>
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-gray-800 bg-app-foreground p-3">
+      <div className="bg-app-foreground flex items-center justify-between rounded-lg border border-gray-800 p-3">
         <div className="flex flex-col">
-          <span className="font-medium text-gray-100 text-sm">Order #12348</span>
-          <span className="text-gray-400 text-xs">Placed on Jan 10, 2024</span>
+          <span className="text-sm font-medium text-gray-100">Order #12348</span>
+          <span className="text-xs text-gray-400">Placed on Jan 10, 2024</span>
         </div>
         <Status variant="error">
           <StatusLabel>Cancelled</StatusLabel>

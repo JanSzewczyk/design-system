@@ -8,7 +8,7 @@ export type AvatarFallbackProps = React.ComponentProps<typeof AvatarPrimitive.Fa
 export function AvatarFallback({ className, ...props }: AvatarFallbackProps) {
   return (
     <AvatarPrimitive.Fallback
-      className={cn("flex size-full items-center justify-center rounded bg-muted", className)}
+      className={cn("bg-muted flex size-full items-center justify-center rounded", className)}
       data-slot="avatar-fallback"
       {...props}
     />

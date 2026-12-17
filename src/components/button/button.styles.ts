@@ -3,10 +3,10 @@ import { cva } from "class-variance-authority";
 export const buttonVariants = cva(
   [
     "group/button inline-flex shrink-0 items-center justify-center rounded border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none",
-    "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+    "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3",
     "disabled:pointer-events-none disabled:opacity-50",
     "active:not-aria-[haspopup]:translate-y-px",
-    "aria-invalid:border-error aria-invalid:ring-3 aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40",
+    "aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:border-error/50 dark:aria-invalid:ring-error/40 aria-invalid:ring-3",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
   ],
   {

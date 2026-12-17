@@ -136,23 +136,23 @@ export const timelineContentVariants = cva("flex-1", {
 });
 
 export const timelineDotVariants = cva(
-  "relative z-10 flex size-(--timeline-dot-size) shrink-0 items-center justify-center rounded-full border-2 bg-background",
+  "bg-background relative z-10 flex size-(--timeline-dot-size) shrink-0 items-center justify-center rounded-full border-2",
   {
     compoundVariants: [
       {
-        class: "absolute -right-[calc(var(--timeline-dot-size)/2-var(--timeline-connector-thickness)/2)] bg-background",
+        class: "bg-background absolute -right-[calc(var(--timeline-dot-size)/2-var(--timeline-connector-thickness)/2)]",
         isAlternateRight: false,
         orientation: "vertical",
         variant: "alternate"
       },
       {
-        class: "absolute -left-[calc(var(--timeline-dot-size)/2-var(--timeline-connector-thickness)/2)] bg-background",
+        class: "bg-background absolute -left-[calc(var(--timeline-dot-size)/2-var(--timeline-connector-thickness)/2)]",
         isAlternateRight: true,
         orientation: "vertical",
         variant: "alternate"
       },
       {
-        class: "row-start-2 bg-background",
+        class: "bg-background row-start-2",
         orientation: "horizontal",
         variant: "alternate"
       },

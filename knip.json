@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/components/*/index.tsx"],
-  "ignoreDependencies": ["tailwindcss", "tailwindcss-animate"],
+  "ignoreDependencies": ["conventional-changelog-conventionalcommits", "tailwindcss", "tailwindcss-animate"],
   "project": ["src/**/*.{ts,tsx}"]
 }

@@ -109,7 +109,7 @@ export const WithDashedBorder = meta.story({
 
 export const Background = meta.story({
   render: () => (
-    <Empty className="h-full bg-gradient-to-b from-30% from-muted/50 to-background">
+    <Empty className="from-muted/50 to-background h-full bg-gradient-to-b from-30%">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <BellIcon />
@@ -338,7 +338,7 @@ export const MediaVariantsTest = meta.story({
       <Empty>
         <EmptyHeader>
           <EmptyMedia data-testid="media-default" variant="default">
-            <FolderIcon className="size-16 text-muted-foreground" />
+            <FolderIcon className="text-muted-foreground size-16" />
           </EmptyMedia>
           <EmptyTitle>Default Media Variant</EmptyTitle>
         </EmptyHeader>

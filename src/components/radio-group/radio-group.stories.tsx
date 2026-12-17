@@ -138,7 +138,7 @@ export const Disabled = meta.story({
   render: () => (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="mb-3 text-muted-foreground text-sm">Entire group disabled:</p>
+        <p className="text-muted-foreground mb-3 text-sm">Entire group disabled:</p>
         <RadioGroup defaultValue="option-1" disabled>
           <div className="flex items-center gap-3">
             <RadioGroupItem id="disabled-group-1" value="option-1" />
@@ -156,7 +156,7 @@ export const Disabled = meta.story({
       </div>
 
       <div>
-        <p className="mb-3 text-muted-foreground text-sm">Individual item disabled:</p>
+        <p className="text-muted-foreground mb-3 text-sm">Individual item disabled:</p>
         <RadioGroup defaultValue="option-1">
           <div className="flex items-center gap-3">
             <RadioGroupItem id="disabled-item-1" value="option-1" />
@@ -334,7 +334,7 @@ export const WithForm = meta.story({
     return (
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <div>
-          <p className="mb-3 font-medium text-sm">Select your size:</p>
+          <p className="mb-3 text-sm font-medium">Select your size:</p>
           <RadioGroup defaultValue="medium" name="size" required>
             <div className="flex items-center gap-3">
               <RadioGroupItem id="size-small" value="small" />
@@ -381,7 +381,7 @@ export const MultipleGroups = meta.story({
   render: () => (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="mb-3 font-medium text-sm">Notification frequency:</p>
+        <p className="mb-3 text-sm font-medium">Notification frequency:</p>
         <RadioGroup defaultValue="daily" name="frequency">
           <div className="flex items-center gap-3">
             <RadioGroupItem id="freq-realtime" value="realtime" />
@@ -399,7 +399,7 @@ export const MultipleGroups = meta.story({
       </div>
 
       <div>
-        <p className="mb-3 font-medium text-sm">Notification method:</p>
+        <p className="mb-3 text-sm font-medium">Notification method:</p>
         <RadioGroup defaultValue="email" name="method">
           <div className="flex items-center gap-3">
             <RadioGroupItem id="method-email" value="email" />

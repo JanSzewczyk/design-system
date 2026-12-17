@@ -8,13 +8,13 @@ export type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root>;
 export function Progress({ className, value, ...props }: ProgressProps) {
   return (
     <ProgressPrimitive.Root
-      className={cn("relative h-2 w-full overflow-hidden rounded bg-primary/20", className)}
+      className={cn("bg-primary/20 relative h-2 w-full overflow-hidden rounded", className)}
       data-slot="progress"
       value={value}
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="size-full flex-1 bg-primary transition-all duration-500 ease-in-out"
+        className="bg-primary size-full flex-1 transition-all duration-500 ease-in-out"
         data-slot="progress-indicator"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />

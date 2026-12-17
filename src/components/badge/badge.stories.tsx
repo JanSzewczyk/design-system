@@ -163,7 +163,7 @@ export const CustomStyles = meta.story({
       <Badge className="h-5 min-w-5 rounded-full px-1 font-mono tabular-nums" variant="outline">
         20+
       </Badge>
-      <Badge className="rounded-sm uppercase tracking-wider" variant="outline">
+      <Badge className="rounded-sm tracking-wider uppercase" variant="outline">
         New
       </Badge>
     </div>
@@ -174,11 +174,11 @@ export const NotificationBadges = meta.story({
   render: () => (
     <div className="flex flex-wrap items-center gap-8">
       <div className="relative">
-        <button className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">Messages</button>
+        <button className="bg-primary text-primary-foreground rounded-lg px-4 py-2">Messages</button>
         <Badge className="absolute -top-2 -right-2 h-5 min-w-5 rounded-full px-1 font-mono tabular-nums">3</Badge>
       </div>
       <div className="relative">
-        <button className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">Notifications</button>
+        <button className="bg-primary text-primary-foreground rounded-lg px-4 py-2">Notifications</button>
         <Badge
           className="absolute -top-2 -right-2 h-5 min-w-5 rounded-full px-1 font-mono tabular-nums"
           variant="error"
@@ -187,8 +187,8 @@ export const NotificationBadges = meta.story({
         </Badge>
       </div>
       <div className="relative">
-        <button className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">Updates</button>
-        <Badge className="absolute -top-1 -right-1 size-2 rounded-full border-2 border-background p-0" />
+        <button className="bg-primary text-primary-foreground rounded-lg px-4 py-2">Updates</button>
+        <Badge className="border-background absolute -top-1 -right-1 size-2 rounded-full border-2 p-0" />
       </div>
     </div>
   )

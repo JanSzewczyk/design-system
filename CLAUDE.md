@@ -96,6 +96,7 @@ For components with shared state, also create `component-name.context.tsx` (and 
 ### Key Implementation Patterns
 
 **Component props type** — defined inline in the `.tsx` file, not in `.types.ts`:
+
 ```typescript
 // component-name.tsx
 export type ButtonProps = React.ComponentProps<"button"> & {
@@ -106,6 +107,7 @@ export type ButtonProps = React.ComponentProps<"button"> & {
 ```
 
 **`.types.ts`** — holds only CVA-derived variant types and const enums:
+
 ```typescript
 import { type VariantProps } from "class-variance-authority";
 import { type buttonVariants } from "./button.styles";
@@ -116,6 +118,7 @@ export type ButtonSizeType = NonNullable<ButtonCvaProps["size"]>;
 ```
 
 **CVA styles** — use array format for base classes:
+
 ```typescript
 export const buttonVariants = cva(
   [
@@ -131,6 +134,7 @@ export const buttonVariants = cva(
 ```
 
 **Component implementation:**
+
 ```typescript
 import * as React from "react";           // always namespace import
 import { cn } from "~/utils";             // always ~/utils not @/lib/utils
@@ -148,18 +152,21 @@ export function Button({ variant, size, className, ...props }: ButtonProps) {
 ```
 
 **`asChild` / Slot pattern** — use `Slot` from `@radix-ui/react-slot` when root element could be swapped:
+
 ```typescript
 const Comp = asChild ? Slot : "button";
 return <Comp data-slot="button" {...props} />;
 ```
 
 **Context pattern** — context provides parent props to children (variant, size, spacing, orientation):
+
 ```typescript
 // Export hook by name from index.tsx, never via export *
 export { useToggleGroupContext } from "./toggle-group.context";
 ```
 
 **Barrel `index.tsx`:**
+
 ```typescript
 export * from "./component-name";
 export * from "./component-name.types";
@@ -172,10 +179,17 @@ export { useComponentContext } from "./component-name.context";
 **Color tokens** (`src/tailwind/palette.css`) use OKLCH. Always use semantic CSS custom property tokens in Tailwind classes (e.g., `bg-primary`, `text-muted-foreground`) — never raw `oklch(...)` literals.
 
 When adding new colors, add to both `:root` and `.dark`, then register in `@theme inline`:
+
 ```css
-:root { --new-color: oklch(0.5 0.15 250); }
-.dark { --new-color: oklch(0.6 0.2 255); }
-@theme inline { --color-new-color: var(--new-color); }
+:root {
+  --new-color: oklch(0.5 0.15 250);
+}
+.dark {
+  --new-color: oklch(0.6 0.2 255);
+}
+@theme inline {
+  --color-new-color: var(--new-color);
+}
 ```
 
 **Data attribute selectors** in Tailwind — use `data-[state=on]:bg-accent`, `data-[orientation=vertical]:flex-col` (not `data-vertical:flex-col`). For group-based selectors use the named group pattern: `group/toggle-group` on root, `group-data-[orientation=horizontal]/toggle-group:` on items.
@@ -246,6 +260,7 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 ```
 
 **Critical rules:**
+
 - `userEvent` — always destructure from test parameters, **never** import from `storybook/test`
 - Story names — descriptive state names (`OutlineVariant`, `AllDisabled`), **not** `Default`, `Basic`, `Example`
 - `step()` — only for dependent sequential flows; independent assertions go in separate `.test()` calls

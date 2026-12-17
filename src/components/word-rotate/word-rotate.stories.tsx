@@ -80,23 +80,23 @@ export const AnimationStyles = meta.story({
   render: () => (
     <div className="space-y-6">
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Fade (default)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Fade (default)</p>
         <WordRotate animationStyle="fade" startOnView={false} words={["Fade", "Animation", "Style"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Slide Up</p>
+        <p className="text-muted-foreground mb-2 text-sm">Slide Up</p>
         <WordRotate animationStyle="slide-up" startOnView={false} words={["Slide", "Up", "Animation"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Slide Down</p>
+        <p className="text-muted-foreground mb-2 text-sm">Slide Down</p>
         <WordRotate animationStyle="slide-down" startOnView={false} words={["Slide", "Down", "Animation"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Scale</p>
+        <p className="text-muted-foreground mb-2 text-sm">Scale</p>
         <WordRotate animationStyle="scale" startOnView={false} words={["Scale", "Animation", "Effect"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Flip</p>
+        <p className="text-muted-foreground mb-2 text-sm">Flip</p>
         <WordRotate animationStyle="flip" startOnView={false} words={["Flip", "Animation", "3D"]} />
       </div>
     </div>
@@ -107,15 +107,15 @@ export const CustomDuration = meta.story({
   render: () => (
     <div className="space-y-6">
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Fast (500ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Fast (500ms)</p>
         <WordRotate duration={500} pauseDuration={100} startOnView={false} words={["Fast", "Quick", "Rapid"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Normal (1500ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Normal (1500ms)</p>
         <WordRotate duration={1500} startOnView={false} words={["Normal", "Standard", "Default"]} />
       </div>
       <div>
-        <p className="mb-2 text-muted-foreground text-sm">Slow (3000ms)</p>
+        <p className="text-muted-foreground mb-2 text-sm">Slow (3000ms)</p>
         <WordRotate duration={3000} startOnView={false} words={["Slow", "Relaxed", "Calm"]} />
       </div>
     </div>
@@ -133,8 +133,8 @@ export const NoLoop = meta.story({
 
 export const HeroSection = meta.story({
   render: () => (
-    <div className="flex min-h-64 flex-col items-center justify-center rounded-lg bg-app-background p-8">
-      <h1 className="font-bold text-4xl">
+    <div className="bg-app-background flex min-h-64 flex-col items-center justify-center rounded-lg p-8">
+      <h1 className="text-4xl font-bold">
         <span>Build </span>
         <WordRotate
           animationStyle="slide-up"
@@ -158,7 +158,7 @@ export const RoleRotator = meta.story({
     );
   },
   render: () => (
-    <div className="font-bold text-2xl">
+    <div className="text-2xl font-bold">
       <span>I am a </span>
       <WordRotate
         animationStyle="flip"
@@ -175,7 +175,7 @@ export const TechStack = meta.story({
   render: () => (
     <div className="flex flex-col items-center gap-4">
       <p className="text-muted-foreground text-sm">Built with</p>
-      <div className="font-bold text-3xl">
+      <div className="text-3xl font-bold">
         <WordRotate
           animationStyle="scale"
           duration={1500}
@@ -189,7 +189,7 @@ export const TechStack = meta.story({
 
 export const GradientText = meta.story({
   render: () => (
-    <div className="font-bold text-4xl">
+    <div className="text-4xl font-bold">
       <WordRotate
         animationStyle="fade"
         className="bg-linear-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent"
@@ -202,8 +202,8 @@ export const GradientText = meta.story({
 
 export const CallToAction = meta.story({
   render: () => (
-    <div className="rounded-lg bg-app-background p-8 text-center">
-      <h2 className="mb-4 font-bold text-3xl">
+    <div className="bg-app-background rounded-lg p-8 text-center">
+      <h2 className="mb-4 text-3xl font-bold">
         <WordRotate animationStyle="slide-up" startOnView={false} words={["Start", "Create", "Build", "Launch"]} />
         <span> your project today</span>
       </h2>
