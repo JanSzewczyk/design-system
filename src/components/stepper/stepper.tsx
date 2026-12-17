@@ -1,5 +1,4 @@
-import { useDirection } from "@radix-ui/react-direction";
-import { Slot } from "@radix-ui/react-slot";
+import { Direction, Slot } from "radix-ui";
 import * as React from "react";
 import { useIsomorphicLayoutEffect, useLazyRef } from "~/hooks";
 import { cn } from "~/utils";
@@ -73,7 +72,7 @@ export function Stepper({
     }
   }, [value]);
 
-  const dir = useDirection(dirProp);
+  const dir = Direction.useDirection(dirProp);
 
   const contextValue = React.useMemo<StepperContextValue>(
     () => ({
@@ -89,7 +88,7 @@ export function Stepper({
     [rootId, dir, orientation, activationMode, disabled, nonInteractive, loop, indicators]
   );
 
-  const RootPrimitive = asChild ? Slot : "div";
+  const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <StepperStoreContext.Provider value={store}>

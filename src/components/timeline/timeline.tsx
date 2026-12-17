@@ -1,5 +1,4 @@
-import { useDirection } from "@radix-ui/react-direction";
-import { Slot } from "@radix-ui/react-slot";
+import { Direction, Slot } from "radix-ui";
 import * as React from "react";
 import { type TimelineStore, TimelineStoreContext } from "~/components/timeline/timeline.store";
 import { getItemStatus, getSortedEntries } from "~/components/timeline/timeline.utils";
@@ -33,7 +32,7 @@ export function Timeline({
   className,
   ...props
 }: TimelineProps) {
-  const dir = useDirection(dirProp);
+  const dir = Direction.useDirection(dirProp);
 
   const listenersRef = useLazyRef(() => new Set<() => void>());
   const stateRef = useLazyRef<{ items: Map<string, React.RefObject<TimelineItemElement | null>> }>(() => ({
@@ -90,7 +89,7 @@ export function Timeline({
     [dir, orientation, variant, activeIndex]
   );
 
-  const RootPrimitive = asChild ? Slot : "div";
+  const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <TimelineStoreContext.Provider value={store}>

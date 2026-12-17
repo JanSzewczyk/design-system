@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 
@@ -12,7 +12,7 @@ export type ItemProps = React.ComponentProps<"div"> & {
 };
 
 export function Item({ className, variant = "default", size = "default", asChild = false, ...props }: ItemProps) {
-  const Comp = asChild ? Slot : "div";
+  const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
       className={cn(itemVariants({ className, size, variant }))}

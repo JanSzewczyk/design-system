@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { type MasonryItemElement } from "~/components/masonry/masonry-item";
 import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
@@ -226,7 +226,7 @@ export function Masonry(props: MasonryProps) {
     [positioner, resizeObserver, onItemRegister, scrollTop, size.height, itemHeight, overscan, fallback, isScrolling]
   );
 
-  const RootPrimitive = asChild ? Slot : "div";
+  const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <MasonryContext.Provider value={contextValue}>

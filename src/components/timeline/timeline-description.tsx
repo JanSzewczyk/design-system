@@ -1,11 +1,11 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 
 export type TimelineDescriptionProps = React.ComponentProps<"div"> & { asChild?: boolean };
 
 export function TimelineDescription({ asChild = false, className, ...props }: TimelineDescriptionProps) {
-  const DescriptionPrimitive = asChild ? Slot : "div";
+  const DescriptionPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <DescriptionPrimitive

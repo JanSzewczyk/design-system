@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { statusVariants } from "~/components/status/status.styles";
 import { type StatusVariant } from "~/components/status/status.types";
@@ -10,7 +10,7 @@ export type StatusProps = React.ComponentProps<"div"> & {
 };
 
 export function Status({ className, variant = "default", asChild, ...rootProps }: StatusProps) {
-  const RootPrimitive = asChild ? Slot : "div";
+  const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <RootPrimitive

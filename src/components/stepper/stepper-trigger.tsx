@@ -1,7 +1,6 @@
-import { useComposedRefs } from "@radix-ui/react-compose-refs";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
-import { useIsomorphicLayoutEffect } from "~/hooks";
+import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
 import { STEPPER_ARROW_KEYS, STEPPER_TRIGGER_NAME } from "./stepper.constants";
 import { useStepperContext } from "./stepper.context";
@@ -239,7 +238,7 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
     [focusContext, triggerId, isDisabled, triggerProps.onMouseDown]
   );
 
-  const TriggerPrimitive = asChild ? Slot : "button";
+  const TriggerPrimitive = asChild ? Slot.Root : "button";
 
   return (
     <TriggerPrimitive
