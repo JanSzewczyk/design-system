@@ -76,6 +76,7 @@ export function CountingNumber({
   // Should start animation?
   const shouldStart = !startOnView || (isInView && (!once || !hasAnimated));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onComplete must not restart the animation, and `from` resets it on purpose
   React.useEffect(
     function () {
       if (!shouldStart) {

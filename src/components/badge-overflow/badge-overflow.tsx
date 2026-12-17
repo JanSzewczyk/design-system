@@ -170,6 +170,7 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
     <React.Fragment>
       <div className="pointer-events-none invisible absolute flex flex-wrap" ref={measureRef} style={{ gap: badgeGap }}>
         {items.map((item, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: items are arbitrary values without a stable id
           <React.Fragment key={index}>{renderBadge(item, getBadgeLabel(item))}</React.Fragment>
         ))}
         {renderOverflow ? (
@@ -192,6 +193,7 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
           }}
         >
           {visibleItems.map((item, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: items are arbitrary values without a stable id
             <React.Fragment key={index}>{renderBadge(item, getBadgeLabel(item))}</React.Fragment>
           ))}
           {hiddenCount > 0 &&
@@ -216,6 +218,7 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
           }}
         >
           {items.slice(0, Math.min(items.length, lineCount * 3 - (lineCount > 1 ? 1 : 0))).map((item, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: items are arbitrary values without a stable id
             <React.Fragment key={index}>{renderBadge(item, getBadgeLabel(item))}</React.Fragment>
           ))}
         </Component>

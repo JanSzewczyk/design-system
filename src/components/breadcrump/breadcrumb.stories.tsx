@@ -137,7 +137,7 @@ export const WithDropdown = meta.story({
         <BreadcrumbItem>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-1">
+              <button className="flex items-center gap-1" type="button">
                 Components
                 <ChevronDownIcon className="size-3.5" />
               </button>

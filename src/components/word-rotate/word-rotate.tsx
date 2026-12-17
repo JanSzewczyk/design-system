@@ -153,6 +153,7 @@ export function WordRotate({
   // Determine if we should start animation
   const shouldStart = !startOnView || (isInView && (!once || !hasAnimated));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `once` and `hasAnimated` restart the rotation timer on purpose
   React.useEffect(() => {
     if (!shouldStart) return;
     if (words.length === 0) return;

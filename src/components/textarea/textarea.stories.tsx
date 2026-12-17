@@ -180,7 +180,7 @@ export const KeyboardNavigation = meta.story({
     <div className="space-y-4">
       <input placeholder="Previous element" />
       <Textarea placeholder="Textarea for keyboard test" />
-      <button>Next element</button>
+      <button type="button">Next element</button>
     </div>
   )
 });

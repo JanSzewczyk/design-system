@@ -73,6 +73,8 @@ const getTypeIcon = (type: SortableItem["type"]) => {
       return <MusicIcon className="h-4 w-4" />;
     case "video":
       return <VideoIcon className="h-4 w-4" />;
+    default:
+      return null;
   }
 };
 const getTypeColor = (type: SortableItem["type"]): BadgeVariant => {
@@ -85,6 +87,8 @@ const getTypeColor = (type: SortableItem["type"]): BadgeVariant => {
       return "error";
     case "video":
       return "secondary";
+    default:
+      return "primary";
   }
 };
 
@@ -293,7 +297,6 @@ export const Grid = meta.story({
                   getItemSize(item.type),
                   "flex min-h-25 flex-col"
                 )}
-                onClick={() => {}}
               >
                 <SortableItemHandle className="text-muted-foreground hover:text-foreground absolute inset-e-1.5 top-2.5 z-10 opacity-0 transition-opacity group-hover:opacity-100">
                   <GripVerticalIcon className="h-3.5 w-3.5" />

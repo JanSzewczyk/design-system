@@ -263,7 +263,7 @@ exports.Button = void 0;`;
       await updateFilesWithText([filePath], '"use client";\n\n');
 
       // Assert
-      expect(fs.writeFile).toHaveBeenCalledWith(filePath, '"use client";\n\n' + largeContent, "utf8");
+      expect(fs.writeFile).toHaveBeenCalledWith(filePath, `"use client";\n\n${largeContent}`, "utf8");
     });
 
     test("should handle files with special characters", async () => {
