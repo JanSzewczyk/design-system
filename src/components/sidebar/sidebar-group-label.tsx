@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 
@@ -7,7 +7,7 @@ export type SidebarGroupLabelProps = React.ComponentProps<"div"> & {
 };
 
 export function SidebarGroupLabel({ className, asChild = false, ...props }: SidebarGroupLabelProps) {
-  const Comp = asChild ? Slot : "div";
+  const Comp = asChild ? Slot.Root : "div";
 
   return (
     <Comp

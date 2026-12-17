@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 import { STEPPER_DESCRIPTION_NAME } from "./stepper.constants";
@@ -16,7 +16,7 @@ export function StepperDescription({ className, asChild, ...props }: StepperDesc
 
   const descriptionId = getId(context.id, "description", itemContext.value);
 
-  const StepperDescriptionPrimitive = asChild ? Slot : "span";
+  const StepperDescriptionPrimitive = asChild ? Slot.Root : "span";
 
   return (
     <StepperDescriptionPrimitive

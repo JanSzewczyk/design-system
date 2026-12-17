@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { useTimelineItemContext } from "~/components/timeline/timeline-item.context";
 import { cn } from "~/utils";
@@ -13,7 +13,7 @@ export function TimelineDot({ asChild = false, className, ...props }: TimelineDo
   const { orientation, variant } = useTimelineContext(TIMELINE_DOT_NAME);
   const { status, isAlternateRight } = useTimelineItemContext(TIMELINE_DOT_NAME);
 
-  const DotPrimitive = asChild ? Slot : "div";
+  const DotPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <DotPrimitive

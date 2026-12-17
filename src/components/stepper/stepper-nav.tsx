@@ -1,6 +1,6 @@
-import { useComposedRefs } from "@radix-ui/react-compose-refs";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
+import { useComposedRefs } from "~/hooks";
 import { cn } from "~/utils";
 import { STEPPER_ENTRY_FOCUS, STEPPER_EVENT_OPTIONS, STEPPER_NAV_NAME } from "./stepper.constants";
 import { useStepperContext } from "./stepper.context";
@@ -141,7 +141,7 @@ export function StepperNav({ className, children, asChild, ref, ...listProps }: 
     ]
   );
 
-  const StepperNavPrimitive = asChild ? Slot : "nav";
+  const StepperNavPrimitive = asChild ? Slot.Root : "nav";
 
   // TODO add data-state={state}
   return (

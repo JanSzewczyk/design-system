@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import React from "react";
 import { cn } from "~/utils";
 
@@ -11,7 +11,7 @@ export type StepperPanelProps = React.ComponentProps<"div"> & {
 export function StepperPanel({ children, asChild = false, className, ...props }: StepperPanelProps) {
   const currentValue = useStepperStore((state) => state.value);
 
-  const StepperPanelPrimitive = asChild ? Slot : "div";
+  const StepperPanelPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <StepperPanelPrimitive

@@ -151,10 +151,10 @@ export function Button({ variant, size, className, ...props }: ButtonProps) {
 }
 ```
 
-**`asChild` / Slot pattern** — use `Slot` from `@radix-ui/react-slot` when root element could be swapped:
+**`asChild` / Slot pattern** — use `Slot` from `radix-ui` (`Slot.Root`) when root element could be swapped:
 
 ```typescript
-const Comp = asChild ? Slot : "button";
+const Comp = asChild ? Slot.Root : "button";
 return <Comp data-slot="button" {...props} />;
 ```
 

@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 
@@ -7,7 +7,7 @@ export type SidebarGroupActionProps = React.ComponentProps<"button"> & {
 };
 
 export function SidebarGroupAction({ className, asChild = false, ...props }: SidebarGroupActionProps) {
-  const Comp = asChild ? Slot : "button";
+  const Comp = asChild ? Slot.Root : "button";
 
   return (
     <Comp

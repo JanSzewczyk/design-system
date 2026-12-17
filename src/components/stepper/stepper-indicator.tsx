@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { cn } from "~/utils";
 import { STEPPER_INDICATOR_NAME } from "./stepper.constants";
@@ -25,7 +25,7 @@ export function StepperIndicator({ className, children, asChild, ref, ...props }
 
   const dataState = getDataState(value, itemValue, stepState, steps);
 
-  const StepperIndicatorPrimitive = asChild ? Slot : "div";
+  const StepperIndicatorPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <StepperIndicatorPrimitive

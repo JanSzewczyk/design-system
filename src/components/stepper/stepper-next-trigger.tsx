@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { STEPPER_NEXT_TRIGGER_NAME } from "./stepper.constants";
@@ -35,7 +35,7 @@ export function StepperNextTrigger({ asChild = false, onClick, disabled, ...prop
     [onClick, isDisabled, currentIndex, stepKeys, store]
   );
 
-  const StepperNextTriggerPrimitive = asChild ? Slot : "button";
+  const StepperNextTriggerPrimitive = asChild ? Slot.Root : "button";
 
   return (
     <StepperNextTriggerPrimitive

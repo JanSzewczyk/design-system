@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
@@ -55,7 +55,7 @@ export function StepperItem({
     [itemValue, stepState]
   );
 
-  const StepperItemPrimitive = asChild ? Slot : "div";
+  const StepperItemPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <StepperItemContext.Provider value={itemContextValue}>

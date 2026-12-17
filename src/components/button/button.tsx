@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { Spinner } from "~/components/spinner";
 import { cn } from "~/utils";
@@ -58,7 +58,7 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  const Comp = asChild ? Slot : "button";
+  const Comp = asChild ? Slot.Root : "button";
 
   const isDisabled = disabled || loading;
   const loadingPosition = size?.startsWith("icon") ? "center" : loadingPositionProp;

@@ -1,4 +1,4 @@
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { useTimelineStore } from "~/components/timeline/timeline.store";
 import { useTimelineItemContext } from "~/components/timeline/timeline-item.context";
@@ -25,7 +25,7 @@ export function TimelineConnector({ asChild = false, forceMount, className, ...p
 
   const isConnectorCompleted = nextItemStatus === "completed" || nextItemStatus === "active";
 
-  const ConnectorPrimitive = asChild ? Slot : "div";
+  const ConnectorPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <ConnectorPrimitive

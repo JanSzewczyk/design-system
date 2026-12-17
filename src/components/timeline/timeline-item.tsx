@@ -1,10 +1,9 @@
-import { useComposedRefs } from "@radix-ui/react-compose-refs";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot } from "radix-ui";
 import * as React from "react";
 import { useTimelineStore, useTimelineStoreContext } from "~/components/timeline/timeline.store";
 import { getItemStatus } from "~/components/timeline/timeline.utils";
 import { TimelineItemContext, type TimelineItemContextValue } from "~/components/timeline/timeline-item.context";
-import { useIsomorphicLayoutEffect } from "~/hooks";
+import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
 
 import { TIMELINE_ITEM_NAME } from "./timeline.constants";
@@ -48,7 +47,7 @@ export function TimelineItem({ asChild = false, className, id, ref, ...props }: 
     [itemId, status, isAlternateRight]
   );
 
-  const ItemPrimitive = asChild ? Slot : "div";
+  const ItemPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <TimelineItemContext.Provider value={itemContextValue}>
