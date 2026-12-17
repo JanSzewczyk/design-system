@@ -284,7 +284,7 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 **PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests, Storybook tests, Storybook build, library build, dependency review.
 
-**Publishing:** semantic-release on main branch, version bumps from conventional commits.
+**Publishing:** semantic-release on main branch, version bumps from conventional commits. Release tags must be reachable from `main`: semantic-release derives the last version from tags in `main`'s history, and a tag on a diverged commit makes every release fail with "tag already exists".
 
 ## Consumer Usage
 
