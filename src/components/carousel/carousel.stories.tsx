@@ -9,6 +9,8 @@ import { CarouselItem } from "./carousel-item";
 import { CarouselNext } from "./carousel-next";
 import { CarouselPrevious } from "./carousel-previous";
 
+const SLIDE_NUMBERS = [1, 2, 3, 4, 5];
+
 const meta = preview.meta({
   argTypes: {
     orientation: {
@@ -26,11 +28,11 @@ export const Horizontal = meta.story({
     <div className="flex justify-center px-12">
       <Carousel {...args} className="w-full max-w-xs">
         <CarouselContent>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem key={index}>
+          {SLIDE_NUMBERS.map((slideNumber) => (
+            <CarouselItem key={slideNumber}>
               <div className="p-1">
                 <Card className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-4xl font-semibold">{index + 1}</span>
+                  <span className="text-4xl font-semibold">{slideNumber}</span>
                 </Card>
               </div>
             </CarouselItem>
@@ -57,11 +59,11 @@ export const Vertical = meta.story({
         }}
       >
         <CarouselContent className="-mt-1 h-[200px]">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem className="basis-1/2 pt-1" key={index}>
+          {SLIDE_NUMBERS.map((slideNumber) => (
+            <CarouselItem className="basis-1/2 pt-1" key={slideNumber}>
               <div className="p-1">
                 <Card className="flex h-[100px] items-center justify-center p-6">
-                  <span className="text-3xl font-semibold">{index + 1}</span>
+                  <span className="text-3xl font-semibold">{slideNumber}</span>
                 </Card>
               </div>
             </CarouselItem>
@@ -84,11 +86,11 @@ export const Sizes = meta.story({
     <div className="flex justify-center px-12">
       <Carousel {...args} className="w-full max-w-48 sm:max-w-xs md:max-w-sm">
         <CarouselContent>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem className="basis-1/2 lg:basis-1/3" key={index}>
+          {SLIDE_NUMBERS.map((slideNumber) => (
+            <CarouselItem className="basis-1/2 lg:basis-1/3" key={slideNumber}>
               <div className="p-1">
                 <Card className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-3xl font-semibold">{index + 1}</span>
+                  <span className="text-3xl font-semibold">{slideNumber}</span>
                 </Card>
               </div>
             </CarouselItem>
@@ -106,11 +108,11 @@ export const Spacing = meta.story({
     <div className="flex justify-center px-12">
       <Carousel {...args} className="w-full max-w-48 sm:max-w-xs md:max-w-sm">
         <CarouselContent className="-ml-1">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem className="basis-1/2 pl-1 lg:basis-1/3" key={index}>
+          {SLIDE_NUMBERS.map((slideNumber) => (
+            <CarouselItem className="basis-1/2 pl-1 lg:basis-1/3" key={slideNumber}>
               <div className="p-1">
                 <Card className="flex aspect-square items-center justify-center p-6">
-                  <span className="text-2xl font-semibold">{index + 1}</span>
+                  <span className="text-2xl font-semibold">{slideNumber}</span>
                 </Card>
               </div>
             </CarouselItem>
@@ -146,10 +148,10 @@ export const Api = meta.story({
       <div className="mx-auto max-w-40 sm:max-w-xs">
         <Carousel {...args} className="w-full max-w-xs" setApi={setApi}>
           <CarouselContent>
-            {Array.from({ length: 5 }).map((_, index) => (
-              <CarouselItem key={index}>
+            {SLIDE_NUMBERS.map((slideNumber) => (
+              <CarouselItem key={slideNumber}>
                 <Card className="m-px flex aspect-square items-center justify-center p-6">
-                  <span className="text-4xl font-semibold">{index + 1}</span>
+                  <span className="text-4xl font-semibold">{slideNumber}</span>
                 </Card>
               </CarouselItem>
             ))}
@@ -179,11 +181,11 @@ export const Plugin = meta.story({
           plugins={[plugin.current]}
         >
           <CarouselContent>
-            {Array.from({ length: 5 }).map((_, index) => (
-              <CarouselItem key={index}>
+            {SLIDE_NUMBERS.map((slideNumber) => (
+              <CarouselItem key={slideNumber}>
                 <div className="p-1">
                   <Card className="flex aspect-square items-center justify-center p-6">
-                    <span className="text-4xl font-semibold">{index + 1}</span>
+                    <span className="text-4xl font-semibold">{slideNumber}</span>
                   </Card>
                 </div>
               </CarouselItem>
@@ -218,11 +220,11 @@ export const Rtl = meta.story({
         }}
       >
         <CarouselContent>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem key={index}>
+          {SLIDE_NUMBERS.map((slideNumber) => (
+            <CarouselItem key={slideNumber}>
               <div className="p-1">
                 <Card className="flex aspect-square items-center justify-center p-6" dir="rtl">
-                  <span className="text-4xl font-semibold">{toArabicNumerals(index + 1)}</span>
+                  <span className="text-4xl font-semibold">{toArabicNumerals(slideNumber)}</span>
                 </Card>
               </div>
             </CarouselItem>

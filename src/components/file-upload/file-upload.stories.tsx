@@ -213,6 +213,7 @@ function LogoUploadInner() {
             <button
               aria-label="Remove logo"
               className="bg-background/80 absolute right-0 bottom-0 flex size-6 items-center justify-center rounded border text-xs"
+              type="button"
             >
               ✕
             </button>
@@ -488,6 +489,7 @@ export const DirectUpload = meta.story({
           await Promise.all(uploadPromises);
         } catch (error) {
           // This handles any error that might occur outside the individual upload processes
+          // biome-ignore lint/suspicious/noConsole: demo story logs unexpected upload failures
           console.error("Unexpected error during upload:", error);
         }
       },
@@ -523,8 +525,8 @@ export const DirectUpload = meta.story({
           </FileUploadTrigger>
         </FileUploadDropzone>
         <FileUploadList>
-          {files.map((file, index) => (
-            <FileUploadItem className="flex-col" key={index} value={file}>
+          {files.map((file) => (
+            <FileUploadItem className="flex-col" key={`${file.name}-${file.size}-${file.lastModified}`} value={file}>
               <div className="flex w-full items-center gap-2">
                 <FileUploadItemPreview />
                 <FileUploadItemMetadata />
@@ -591,6 +593,7 @@ export const CircularProgress = meta.story({
           await Promise.all(uploadPromises);
         } catch (error) {
           // This handles any error that might occur outside the individual upload processes
+          // biome-ignore lint/suspicious/noConsole: demo story logs unexpected upload failures
           console.error("Unexpected error during upload:", error);
         }
       },
@@ -630,8 +633,8 @@ export const CircularProgress = meta.story({
             </FileUploadTrigger>
           </FileUploadDropzone>
           <FileUploadList orientation="horizontal">
-            {files.map((file, index) => (
-              <FileUploadItem className="p-0" key={index} value={file}>
+            {files.map((file) => (
+              <FileUploadItem className="p-0" key={`${file.name}-${file.size}-${file.lastModified}`} value={file}>
                 <FileUploadItemPreview className="size-20 [&>svg]:size-12">
                   <FileUploadItemProgress size={40} variant="circular" />
                 </FileUploadItemPreview>
@@ -699,6 +702,7 @@ export const FillProgress = meta.story({
           await Promise.all(uploadPromises);
         } catch (error) {
           // This handles any error that might occur outside the individual upload processes
+          // biome-ignore lint/suspicious/noConsole: demo story logs unexpected upload failures
           console.error("Unexpected error during upload:", error);
         }
       },
@@ -738,8 +742,8 @@ export const FillProgress = meta.story({
             </FileUploadTrigger>
           </FileUploadDropzone>
           <FileUploadList orientation="horizontal">
-            {files.map((file, index) => (
-              <FileUploadItem className="p-0" key={index} value={file}>
+            {files.map((file) => (
+              <FileUploadItem className="p-0" key={`${file.name}-${file.size}-${file.lastModified}`} value={file}>
                 <FileUploadItemPreview className="size-20">
                   <FileUploadItemProgress variant="fill" />
                 </FileUploadItemPreview>

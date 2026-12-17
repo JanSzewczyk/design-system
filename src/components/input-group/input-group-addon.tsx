@@ -10,6 +10,7 @@ export type InputGroupAddonProps = React.ComponentProps<"div"> & {
 
 export function InputGroupAddon({ className, align = "inline-start", ...props }: InputGroupAddonProps) {
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: pointer convenience only, the input is already reachable by keyboard
     <div
       className={cn(inputGroupAddonVariants({ align }), className)}
       data-align={align}

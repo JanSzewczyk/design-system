@@ -41,6 +41,8 @@ export function rgbToHsv(color: ColorValue): HSVColorValue {
       case b:
         h = (r - g) / diff + 4;
         break;
+      default:
+        break;
     }
   }
   h = Math.round(h * 60);

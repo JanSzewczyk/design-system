@@ -86,6 +86,7 @@ export function FileUpload(props: FileUploadProps) {
     onValueChange
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `invalid` is only the initial value, later changes are dispatched by the effect below
   const store = React.useMemo(
     () => createFileUploadStore(listeners, files, urlCache, propsRef, invalid),
     [listeners, files, urlCache, propsRef]

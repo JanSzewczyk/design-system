@@ -88,6 +88,7 @@ export function Marquee({
                   pauseOnHover && "group-hover:paused",
                   reverse && "direction-reverse"
                 )}
+                // biome-ignore lint/suspicious/noArrayIndexKey: repeated copies of the same children are positional
                 key={i}
               >
                 {children}

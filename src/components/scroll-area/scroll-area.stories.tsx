@@ -6,6 +6,8 @@ import { ScrollArea } from "~/components";
 import { Separator } from "~/components/separator";
 import { ScrollBar } from "./scroll-bar";
 
+const GRID_ITEM_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
+
 const meta = preview.meta({
   component: ScrollArea,
   tags: ["autodocs", "new"],
@@ -98,9 +100,9 @@ export const BothDirections = meta.story({
           displaying large tables, code blocks, or any content that exceeds the container dimensions.
         </p>
         <div className="mt-4 grid grid-cols-5 gap-4">
-          {Array.from({ length: 25 }).map((_, i) => (
-            <div className="bg-muted flex size-20 items-center justify-center rounded-md text-sm" key={i}>
-              Item {i + 1}
+          {GRID_ITEM_NUMBERS.map((itemNumber) => (
+            <div className="bg-muted flex size-20 items-center justify-center rounded-md text-sm" key={itemNumber}>
+              Item {itemNumber}
             </div>
           ))}
         </div>

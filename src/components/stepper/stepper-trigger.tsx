@@ -123,7 +123,7 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
       isMouseClickRef.current = false;
     },
     [
-      triggerProps,
+      triggerProps.onFocus,
       focusContext,
       triggerId,
       isActive,

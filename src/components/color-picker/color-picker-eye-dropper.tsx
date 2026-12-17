@@ -30,6 +30,7 @@ export function ColorPickerEyeDropper(props: ColorPickerEyeDropperProps) {
         store.setHsv(rgbToHsv(newColor));
       }
     } catch (error) {
+      // biome-ignore lint/suspicious/noConsole: surfaces EyeDropper failures to the developer
       console.warn("EyeDropper error:", error);
     }
   }, [color, store]);
