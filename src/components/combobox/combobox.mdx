@@ -56,7 +56,7 @@ const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
 
 - Pass the whole list to `items` and render it with a function child of `ComboboxList`. The combobox filters the list for you.
 - Give every `ComboboxItem` a `key` and a `value`.
-- Item values can be objects. Pass `itemToStringValue` to return the text shown in the input and sent with a form.
+- Item values can be objects. An object with `label` and `value` fields shows its `label` in the input. Pass `itemToStringLabel` to change the text shown in the input, and `itemToStringValue` to change the value sent with a form.
 - Put `ComboboxEmpty` before the list. It shows only when nothing matches.
 
 ## Anatomy
@@ -136,7 +136,7 @@ Set `showClear` on `ComboboxInput` to let the user reset the value. The clear bu
 
 ### Custom items
 
-When item values are objects, pass `itemToStringValue` to return the text of an item.
+When item values are objects, the input shows the `label` field. Pass `itemToStringValue` to change the value sent with a form, and `itemToStringLabel` to change the text shown in the input.
 
 <Canvas of={ComboboxStories.CustomItems} />
 
@@ -204,8 +204,8 @@ The table has one tab per part with props of its own. Every other part accepts t
 ### Other parts
 
 `ComboboxList`, `ComboboxItem`, `ComboboxGroup`, `ComboboxLabel`, `ComboboxCollection`, `ComboboxEmpty`,
-`ComboboxSeparator`, `ComboboxChips`, `ComboboxChipsInput`, `ComboboxTrigger`, `ComboboxClear` and `ComboboxValue` add no props of their own: they accept the
-props of the element they render.
+`ComboboxSeparator`, `ComboboxChips`, `ComboboxChipsInput`, `ComboboxTrigger`, `ComboboxClear` and `ComboboxValue` add no props of their own: they keep the API of
+the matching part of the underlying primitive, including its own props such as `value` and `disabled` on `ComboboxItem`.
 
 `useComboboxAnchor` returns a ref for `ComboboxChips` and the `anchor` prop of `ComboboxContent`.
 
@@ -222,10 +222,10 @@ props of the element they render.
     <tr>
       <td><code>data-slot</code></td>
       <td>
-        <code>combobox-value</code>, <code>combobox-trigger</code>, <code>combobox-trigger-icon</code>,{" "}
+        <code>combobox-trigger</code>, <code>combobox-trigger-icon</code>,{" "}
         <code>combobox-clear</code>, <code>combobox-content</code>, <code>combobox-list</code>,{" "}
         <code>combobox-item</code>, <code>combobox-item-indicator</code>, <code>combobox-group</code>,{" "}
-        <code>combobox-label</code>, <code>combobox-collection</code>, <code>combobox-empty</code>,{" "}
+        <code>combobox-label</code>, <code>combobox-empty</code>,{" "}
         <code>combobox-separator</code>, <code>combobox-chips</code>, <code>combobox-chip</code>,{" "}
         <code>combobox-chip-remove</code>, <code>combobox-chip-input</code>
       </td>
@@ -259,7 +259,7 @@ The input has `role="combobox"` and sets `aria-expanded` to the open state. The 
 `role="option"`. `aria-invalid` on the input styles the error state.
 
 - Give the input an accessible name with a `Label`, or `aria-label` when there is no visible label.
-- Give the input in a `Popup` an accessible name too: its placeholder is not a label.
+- In the `Popup` layout the trigger has `role="combobox"` while the list is closed, because the input is inside the popup. The trigger is named by its `ComboboxValue` placeholder; give the popup input an accessible name too, since its placeholder is not a label.
 
 ### Keyboard Interactions
 
