@@ -192,6 +192,8 @@ When adding new colors, add to both `:root` and `.dark`, then register in `@them
 }
 ```
 
+**Corner radius** — the design system uses sharp corners: always plain `rounded` (`--radius: 0.25rem`) for components, their items and nested parts. Never `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` or `!` overrides of it, even when a ported shadcn/registry source uses them. `rounded-full` (avatars, pills, switches) and `rounded-none` stay allowed.
+
 **Data attribute selectors** in Tailwind — use `data-[state=on]:bg-accent`, `data-[orientation=vertical]:flex-col` (not `data-vertical:flex-col`). For group-based selectors use the named group pattern: `group/toggle-group` on root, `group-data-[orientation=horizontal]/toggle-group:` on items.
 
 ### Module Exports

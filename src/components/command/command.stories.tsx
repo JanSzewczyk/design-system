@@ -46,7 +46,7 @@ export const Playground = meta.story({
   },
   render(args) {
     return (
-      <Command className="max-w-sm rounded-lg border" {...args}>
+      <Command className="max-w-sm rounded border" {...args}>
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
@@ -70,7 +70,7 @@ export const Playground = meta.story({
 export const WithGroupsAndIcons = meta.story({
   render() {
     return (
-      <Command className="max-w-sm rounded-lg border">
+      <Command className="max-w-sm rounded border">
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
@@ -112,7 +112,7 @@ export const WithGroupsAndIcons = meta.story({
 export const WithShortcuts = meta.story({
   render() {
     return (
-      <Command className="max-w-sm rounded-lg border">
+      <Command className="max-w-sm rounded border">
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
@@ -160,7 +160,7 @@ export const Scrollable = meta.story({
     ];
 
     return (
-      <Command className="max-w-sm rounded-lg border">
+      <Command className="max-w-sm rounded border">
         <CommandInput placeholder="Search timezone..." />
         <CommandList>
           <CommandEmpty>No timezone found.</CommandEmpty>
@@ -178,7 +178,7 @@ export const Scrollable = meta.story({
 export const DisabledItems = meta.story({
   render() {
     return (
-      <Command className="max-w-sm rounded-lg border">
+      <Command className="max-w-sm rounded border">
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
@@ -199,7 +199,7 @@ export const WithSelection = meta.story({
 
     return (
       <div className="flex max-w-sm flex-col gap-3">
-        <Command className="rounded-lg border">
+        <Command className="rounded border">
           <CommandInput placeholder="Type a command or search..." />
           <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
@@ -275,7 +275,7 @@ export const RightToLeft = meta.story({
   render() {
     return (
       <div dir="rtl">
-        <Command className="max-w-sm rounded-lg border">
+        <Command className="max-w-sm rounded border">
           <CommandInput placeholder="اكتب أمراً أو ابحث..." />
           <CommandList>
             <CommandEmpty>لا توجد نتائج.</CommandEmpty>
