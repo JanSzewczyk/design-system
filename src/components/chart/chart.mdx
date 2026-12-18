@@ -1,0 +1,176 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { ChartContainer, ChartLegendContent, ChartStyle, ChartTooltipContent } from "./index";
+import * as ChartStories from "./chart.stories";
+
+<Meta of={ChartStories} />
+
+<Title>Chart</Title>
+<Subtitle>Charts built on Recharts, themed with the design system's colours, tooltip and legend.</Subtitle>
+
+<Canvas of={ChartStories.Playground} />
+
+<Controls of={ChartStories.Playground} />
+
+## When to use it
+
+- You show numbers over time or across categories: visitors per month, revenue by plan, a share of a total.
+- The chart should follow the light and dark theme without extra work.
+- You need a bar, line, area, pie or any other Recharts chart with a consistent tooltip and legend.
+
+Use something else when:
+
+- You show one number or a progress toward a goal — use a `Progress` or plain text.
+- You show rows of exact values — use a `Table`.
+
+## Usage
+
+Chart uses Recharts for the drawing. You write the Recharts chart yourself and wrap it in `ChartContainer`; the design system adds the colours, the tooltip and the legend.
+
+```tsx
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@szum-tech/design-system";
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+```
+
+```tsx
+const chartData = [
+  { month: "January", desktop: 186 },
+  { month: "February", desktop: 305 },
+  { month: "March", desktop: 237 }
+];
+
+const chartConfig = {
+  desktop: { label: "Desktop", color: "var(--chart-1)" }
+} satisfies ChartConfig;
+
+<ChartContainer className="min-h-[200px] w-full" config={chartConfig}>
+  <BarChart accessibilityLayer data={chartData}>
+    <CartesianGrid vertical={false} />
+    <XAxis dataKey="month" tickLine={false} axisLine={false} />
+    <ChartTooltip content={<ChartTooltipContent />} />
+    <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
+  </BarChart>
+</ChartContainer>;
+```
+
+- Give `ChartContainer` a height: `min-h-*`, `h-*` or `aspect-*`. Without one the chart has nothing to fill.
+- Each key in `config` becomes the CSS variable `--color-<key>`. Use it in the chart: `fill="var(--color-desktop)"`.
+- Use the theme colours directly, `var(--chart-1)` to `var(--chart-5)`, not `hsl(var(--chart-1))`.
+
+## Anatomy
+
+Use the following composition to build a chart:
+
+```text
+ChartContainer
+└── Recharts chart (BarChart, LineChart, AreaChart, PieChart, …)
+    ├── ChartTooltip
+    │   └── content={<ChartTooltipContent />}
+    └── ChartLegend
+        └── content={<ChartLegendContent />}
+```
+
+`ChartTooltip` and `ChartLegend` are Recharts' `Tooltip` and `Legend` and take all their props. `ChartStyle` is rendered by `ChartContainer` and writes the colour variables.
+
+## Examples
+
+### Line chart with tooltip
+
+A line chart with the tooltip's title hidden and one point selected with `defaultIndex`.
+
+<Canvas of={ChartStories.LineChartWithTooltip} />
+
+### Stacked area chart
+
+Series stacked with `stackId`, a `line` tooltip indicator and a legend.
+
+<Canvas of={ChartStories.StackedAreaChart} />
+
+### Tooltip indicators
+
+Set `indicator` to `dot`, `line` or `dashed` to change the marker next to each value.
+
+<Canvas of={ChartStories.TooltipIndicators} />
+
+### Custom label and name keys
+
+When the series name comes from the data instead of the series key, as in a pie chart, point `nameKey` at the data key. `labelKey` picks the config entry used as the tooltip title.
+
+<Canvas of={ChartStories.CustomLabelAndNameKeys} />
+
+### Themed colours and icons
+
+Set `theme` instead of `color` to use a different colour in light and dark mode. Set `icon` to show an icon in the tooltip and the legend instead of a colour marker.
+
+<Canvas of={ChartStories.ThemedColorsAndIcons} />
+
+## API Reference
+
+### ChartContainer
+
+The chart root. Renders a `div` with Recharts' `ResponsiveContainer` inside and accepts all `div` props.
+
+<ArgTypes of={ChartContainer} />
+
+### ChartTooltipContent
+
+The tooltip body. Pass it as the `content` of `ChartTooltip`. It reads labels, icons and colours from the `config` of the `ChartContainer` it is inside.
+
+<ArgTypes of={ChartTooltipContent} />
+
+### ChartLegendContent
+
+The legend body. Pass it as the `content` of `ChartLegend`. It reads labels and icons from the `config` of the `ChartContainer` it is inside.
+
+<ArgTypes of={ChartLegendContent} />
+
+### ChartStyle
+
+Writes the `--color-<key>` variables of a `config` for the light and the dark theme, scoped to one `data-chart` id. `ChartContainer` renders it for you; use it directly only to colour a chart you build without `ChartContainer`.
+
+<ArgTypes of={ChartStyle} />
+
+### ChartConfig
+
+An object keyed by data key. Each entry has an optional `label` and `icon`, and either one `color` or a `theme` with a `light` and a `dark` colour — not both.
+
+### useChartContext
+
+`useChartContext(consumerName)` returns `{ config }` of the nearest `ChartContainer` and throws outside one. Use it to build your own tooltip or legend content.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"chart"</code> on <code>ChartContainer</code>, <code>"chart-tooltip-content"</code>, <code>"chart-legend-content"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-chart</code></td>
+      <td>The scoped id of the chart, <code>chart-&lt;id&gt;</code>, on <code>ChartContainer</code>. The colour variables are scoped to it.</td>
+    </tr>
+    <tr>
+      <td><code>data-indicator</code></td>
+      <td><code>"dot" | "line" | "dashed"</code> on <code>ChartTooltipContent</code></td>
+    </tr>
+    <tr>
+      <td><code>data-vertical-align</code></td>
+      <td><code>"top" | "middle" | "bottom"</code> on <code>ChartLegendContent</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+Chart does not add roles or keyboard handling of its own. Set `accessibilityLayer` on the Recharts chart to make it focusable and readable by screen readers.
+
+- Always set `accessibilityLayer` on charts that carry information.
+- Do not rely on colour alone: use the legend, labels or icons (`icon` in the config) to tell series apart.
+- Show key values in text as well when they matter: the tooltip appears on interaction only.
