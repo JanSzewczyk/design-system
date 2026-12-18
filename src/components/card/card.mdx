@@ -1,0 +1,184 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from "./index";
+import * as CardStories from "./card.stories";
+
+<Meta of={CardStories} />
+
+<Title>Card</Title>
+<Subtitle>A container that groups a header, content and footer into one bordered surface.</Subtitle>
+
+<Canvas of={CardStories.Playground} />
+
+<Controls of={CardStories.Playground} />
+
+## When to use it
+
+- Related content and actions belong together on one surface: a login form, a plan, a summary.
+- Each item in a grid or list is a self-contained unit.
+
+Use something else when:
+
+- The content is a single row in a list — use an `Item`.
+- The surface must interrupt the user — use a `Dialog` or a `Sheet`.
+- The content only needs separating from its neighbours — use a `Separator`.
+
+## Usage
+
+```tsx
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Card Title</CardTitle>
+    <CardDescription>Card Description</CardDescription>
+    <CardAction>Card Action</CardAction>
+  </CardHeader>
+  <CardContent>
+    <p>Card Content</p>
+  </CardContent>
+  <CardFooter>
+    <p>Card Footer</p>
+  </CardFooter>
+</Card>
+```
+
+## Anatomy
+
+Use the following composition to build a `Card`:
+
+```text
+Card
+├── CardHeader
+│   ├── CardTitle
+│   ├── CardDescription
+│   └── CardAction
+├── CardContent
+└── CardFooter
+```
+
+## Examples
+
+### Login Form
+
+The default card: 16px between sections and 16px inset on the sides.
+
+<Canvas of={CardStories.LoginForm} />
+
+### Small Size
+
+Set `size="sm"` for a compact card with 12px spacing and a smaller title.
+
+<Canvas of={CardStories.SmallSize} />
+
+### Spacing Variable
+
+Every part reads its gap and inset from the `--card-spacing` CSS variable. `size` sets it to 16px
+(`default`) or 12px (`sm`); set it on the `Card` with an arbitrary property class for any other value:
+
+```tsx
+<Card className="[--card-spacing:--spacing(6)]">...</Card>
+```
+
+<Canvas of={CardStories.SpacingVariable} />
+
+### Edge To Edge Content
+
+Use `-mx-(--card-spacing)` on a child of `CardContent` to run it to the card's edges while the text stays
+aligned with the inset. When it sits above a `CardFooter`, add `-mb-(--card-spacing)` to `CardContent` to remove
+the gap between them.
+
+<Canvas of={CardStories.EdgeToEdgeContent} />
+
+### With Image
+
+Put an `img` as the first child of the `Card`, before `CardHeader`. The card drops its top padding and rounds the
+image's top corners.
+
+<Canvas of={CardStories.WithImage} />
+
+## API Reference
+
+### Card
+
+The card root. Renders a `div` and accepts all its props.
+
+<ArgTypes of={Card} />
+
+### CardHeader
+
+Holds the title, description and an optional action. Renders a `div`.
+
+<ArgTypes of={CardHeader} />
+
+### CardTitle
+
+The card's title. Renders a `div`.
+
+<ArgTypes of={CardTitle} />
+
+### CardDescription
+
+Helper text under the title. Renders a `div`.
+
+<ArgTypes of={CardDescription} />
+
+### CardAction
+
+Places content, such as a button or a badge, at the top right of the header. Renders a `div`.
+
+<ArgTypes of={CardAction} />
+
+### CardContent
+
+The main card body. Renders a `div`.
+
+<ArgTypes of={CardContent} />
+
+### CardFooter
+
+Actions and secondary content at the bottom of the card. Renders a `div` with a top border and a muted background.
+
+<ArgTypes of={CardFooter} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"card"</code>, <code>"card-header"</code>, <code>"card-title"</code>, <code>"card-description"</code>,{" "}
+        <code>"card-action"</code>, <code>"card-content"</code>, <code>"card-footer"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm"</code> on <code>Card</code></td>
+    </tr>
+  </tbody>
+</table>

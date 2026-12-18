@@ -5,5 +5,5 @@ import { cn } from "~/utils";
 export type CardContentProps = React.ComponentProps<"div">;
 
 export function CardContent({ className, ...props }: CardContentProps) {
-  return <div className={cn("px-6", className)} data-slot="card-content" {...props} />;
+  return <div className={cn("px-(--card-spacing)", className)} data-slot="card-content" {...props} />;
 }
