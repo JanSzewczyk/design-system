@@ -720,6 +720,21 @@ Popup.test("Selecting an item closes the popup and shows it on the button", asyn
   await expect(canvas.getByRole("combobox")).toHaveTextContent("Kenya");
 });
 
+Popup.test("Names the trigger and the popup input before and after selection", async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole("combobox", { name: "Select country" })).toBeVisible();
+
+  await userEvent.click(canvas.getByRole("combobox", { name: "Select country" }));
+  await waitFor(async () => {
+    await expect(await screen.findByRole("combobox", { name: "Search countries" })).toBeVisible();
+  });
+
+  await userEvent.click(await screen.findByRole("option", { name: /kenya/i }));
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+  await expect(canvas.getByRole("combobox", { name: "Select country" })).toHaveTextContent("Kenya");
+});
+
 const arabicFrameworks = ["نكست جي إس", "سفيلت كيت", "نكست", "ريميكس", "أسترو"] as const;
 
 export const RTL = meta.story({
