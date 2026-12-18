@@ -4,6 +4,8 @@
 @import "./palette.css";
 @import "./animation.css";
 @import "./scroll.css";
+@import "./scroll-fade.css";
+@import "./shimmer.css";
 
 @plugin "tailwindcss-animate";
 
