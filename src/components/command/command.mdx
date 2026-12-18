@@ -1,0 +1,249 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import {
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut
+} from "./index";
+import * as CommandStories from "./command.stories";
+
+<Meta of={CommandStories} />
+
+<Title>Command</Title>
+<Subtitle>A menu with a search field that filters a list of actions as the user types and runs the one they pick.</Subtitle>
+
+<Canvas of={CommandStories.Playground} />
+
+<Controls of={CommandStories.Playground} />
+
+## When to use it
+
+- A command palette that opens with a shortcut and reaches any action in the app.
+- A searchable list of actions or destinations shown inline, such as a quick switcher.
+- A long list the user finds faster by typing than by scrolling.
+
+Use something else when:
+
+- The user picks a value for a form field — use a `Combobox` or a `Select`.
+- There are only a few actions — use a `DropdownMenu`.
+
+## Usage
+
+```tsx
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Command className="max-w-sm rounded-lg border">
+  <CommandInput placeholder="Type a command or search..." />
+  <CommandList>
+    <CommandEmpty>No results found.</CommandEmpty>
+    <CommandGroup heading="Suggestions">
+      <CommandItem onSelect={() => openCalendar()}>Calendar</CommandItem>
+      <CommandItem onSelect={() => openCalculator()}>Calculator</CommandItem>
+    </CommandGroup>
+  </CommandList>
+</Command>
+```
+
+- The menu filters and sorts the items by the text in the input. Set `shouldFilter={false}` to filter on your own, for example with results from a server.
+- An item's value comes from its text. Give the item a stable `value` when the text can change or repeats.
+- Add `keywords` to an item to make it match words that are not in its text.
+- Put `CommandEmpty` inside `CommandList`. It shows only when nothing matches.
+- Set a `label` on `Command` when the menu has no visible heading, so assistive technology can name it.
+
+## Anatomy
+
+Use the following composition to build `Command`:
+
+```text
+Command
+├── CommandInput
+└── CommandList
+    ├── CommandEmpty
+    ├── CommandGroup
+    │   ├── CommandItem
+    │   │   └── CommandShortcut
+    │   └── CommandItem
+    ├── CommandSeparator
+    └── CommandGroup
+        └── CommandItem
+```
+
+To show the menu in a dialog, wrap the same parts in `CommandDialog`. It renders its own `Command`, so do not add another:
+
+```text
+CommandDialog
+├── CommandInput
+└── CommandList
+    ├── CommandEmpty
+    └── CommandGroup
+        └── CommandItem
+```
+
+## Examples
+
+### Groups and icons
+
+Wrap related items in a `CommandGroup` with a `heading`, and separate groups with a `CommandSeparator`. Place an icon before the text of an item.
+
+<Canvas of={CommandStories.WithGroupsAndIcons} />
+
+### Shortcuts
+
+Add a `CommandShortcut` inside an item to show its keyboard shortcut at the end of the row. It only labels the shortcut; bind the keys yourself.
+
+<Canvas of={CommandStories.WithShortcuts} />
+
+### Scrollable
+
+The list scrolls when it has more items than fit, and keeps the highlighted item in view.
+
+<Canvas of={CommandStories.Scrollable} />
+
+### Disabled items
+
+Set `disabled` on a `CommandItem` to dim it. The keyboard and the pointer skip it.
+
+<Canvas of={CommandStories.DisabledItems} />
+
+### Handling a selection
+
+Pass `onSelect` to a `CommandItem`. It runs on click and on Enter, and receives the item's value.
+
+<Canvas of={CommandStories.WithSelection} />
+
+### In a dialog
+
+`CommandDialog` shows the menu over the page in a dialog. Control it with `open` and `onOpenChange`, and close it from `onSelect` when an action runs. The `title` and `description` are read by screen readers and are not shown.
+
+<Canvas of={CommandStories.InDialog} />
+
+### RTL
+
+Set `dir="rtl"` on a wrapper to mirror the menu.
+
+<Canvas of={CommandStories.RightToLeft} />
+
+## API Reference
+
+### Command
+
+The menu root. Renders a `div` and accepts all its props.
+
+<ArgTypes of={Command} />
+
+### CommandDialog
+
+Shows the menu in a dialog and renders the `Command` for you. Accepts the props of `Dialog`.
+
+<ArgTypes of={CommandDialog} />
+
+### CommandInput
+
+The search field with a search icon. Renders an `input` inside an input group.
+
+<ArgTypes of={CommandInput} />
+
+### CommandItem
+
+An action in the list. Renders a `div` with `role="option"`.
+
+<ArgTypes of={CommandItem} />
+
+### CommandGroup
+
+A titled set of items. Renders a `div`.
+
+<ArgTypes of={CommandGroup} />
+
+### Other parts
+
+`CommandList`, `CommandEmpty`, `CommandSeparator` and `CommandShortcut` add no props of their own. Each accepts the props of the element it renders: a `div` for the list, the empty message and the separator, and a `span` for the shortcut.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>command</code>, <code>command-input-wrapper</code>, <code>command-input</code>,{" "}
+        <code>command-list</code>, <code>command-empty</code>, <code>command-group</code>,{" "}
+        <code>command-separator</code>, <code>command-item</code>, <code>command-shortcut</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-selected</code></td>
+      <td><code>"true" | "false"</code> on <code>command-item</code>; true on the highlighted item</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td><code>"true" | "false"</code> on <code>command-item</code></td>
+    </tr>
+    <tr>
+      <td><code>data-checked</code></td>
+      <td>Set it to <code>"true"</code> on a <code>command-item</code> to show a check mark at the end of the row.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The input has `role="combobox"`, the list has `role="listbox"` and each item has `role="option"`. The highlighted item has `aria-selected="true"` and a disabled item has `aria-disabled="true"`. Focus stays in the input while the user moves through the items.
+
+- Give the menu a name with the `label` prop on `Command` when it has no visible heading.
+- `CommandDialog` names the dialog with `title` and describes it with `description`. Change both when the default text does not fit your menu.
+- Keep the text of an item short and meaningful; it is what a screen reader announces.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd></td>
+      <td>Moves the highlight to the next or previous item. Disabled items are skipped. With <code>loop</code>, it wraps at the ends.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>Moves the highlight to the first or last item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Selects the highlighted item and calls its <code>onSelect</code>.</td>
+    </tr>
+    <tr>
+      <td><kbd>Ctrl</kbd> + <kbd>N</kbd> / <kbd>J</kbd> and <kbd>Ctrl</kbd> + <kbd>P</kbd> / <kbd>K</kbd></td>
+      <td>Moves the highlight to the next or previous item. Turn off with <code>vimBindings=&#123;false&#125;</code>.</td>
+    </tr>
+    <tr>
+      <td><kbd>Escape</kbd></td>
+      <td>In a <code>CommandDialog</code>, closes the dialog.</td>
+    </tr>
+  </tbody>
+</table>

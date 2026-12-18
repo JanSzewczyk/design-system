@@ -26,6 +26,7 @@ export default defineConfig({
     "lucide-react",
     "embla-carousel-react",
     "recharts",
+    "cmdk",
     "tailwindcss-animate",
     /^@radix-ui\/.*/,
     /^@dnd-kit\/.*/,
