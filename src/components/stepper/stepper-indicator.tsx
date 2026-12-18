@@ -31,7 +31,7 @@ export function StepperIndicator({ className, children, asChild, ref, ...props }
     <StepperIndicatorPrimitive
       className={cn(
         "border-border bg-muted text-muted-foreground relative flex size-6 shrink-0 items-center justify-center self-end overflow-hidden rounded-t border-x border-t text-xs transition-colors duration-500",
-        "data-[state=completed]:border-success data-[state=completed]:bg-success/50 data-[state=completed]:text-success-foreground",
+        "data-[state=completed]:border-success data-[state=completed]:bg-success/50 data-[state=completed]:text-foreground",
         "data-[state=active]:border-primary data-[state=active]:bg-primary/50 data-[state=active]:text-primary-foreground",
         className
       )}
@@ -53,8 +53,7 @@ export function StepperIndicator({ className, children, asChild, ref, ...props }
               (dataState === "completed" && indicators.completed) ||
               (dataState === "active" && indicators.active) ||
               (dataState === "inactive" && indicators.inactive)
-            : // biome-ignore lint/nursery/noMisusedPromises: ReactNode includes Promise in React 19 types, but children is never a Promise here
-              children
+            : children
               ? children
               : stepPosition}
       </div>
