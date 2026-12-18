@@ -1,9 +1,36 @@
-import { CalculatorIcon, CalendarIcon, CreditCardIcon, SettingsIcon, SmileIcon, UserIcon } from "lucide-react";
+import {
+  BellIcon,
+  CalculatorIcon,
+  CalendarIcon,
+  ClipboardPasteIcon,
+  CodeIcon,
+  CopyIcon,
+  CreditCardIcon,
+  FilePlusIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderPlusIcon,
+  HelpCircleIcon,
+  HomeIcon,
+  ImageIcon,
+  InboxIcon,
+  LayoutGridIcon,
+  ListIcon,
+  type LucideIcon,
+  ScissorsIcon,
+  SettingsIcon,
+  SmileIcon,
+  TrashIcon,
+  UserIcon,
+  ZoomInIcon,
+  ZoomOutIcon
+} from "lucide-react";
 import * as React from "react";
 
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { Button } from "~/components/button";
+import { Card, CardContent } from "~/components/card";
 import {
   Command,
   CommandDialog,
@@ -37,6 +64,78 @@ const meta = preview.meta({
   title: "Components/Command"
 });
 
+function MenuDialog({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Button className="w-fit" onClick={() => setOpen(true)} variant="outline">
+        Open Menu
+      </Button>
+      <CommandDialog onOpenChange={setOpen} open={open}>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          {children}
+        </CommandList>
+      </CommandDialog>
+    </div>
+  );
+}
+
+type MenuEntry = { icon: LucideIcon; label: string; shortcut?: string };
+
+const manyGroups: { heading: string; items: MenuEntry[] }[] = [
+  {
+    heading: "Navigation",
+    items: [
+      { icon: HomeIcon, label: "Home", shortcut: "⌘H" },
+      { icon: InboxIcon, label: "Inbox", shortcut: "⌘I" },
+      { icon: FileTextIcon, label: "Documents", shortcut: "⌘D" },
+      { icon: FolderIcon, label: "Folders", shortcut: "⌘F" }
+    ]
+  },
+  {
+    heading: "Actions",
+    items: [
+      { icon: FilePlusIcon, label: "New File", shortcut: "⌘N" },
+      { icon: FolderPlusIcon, label: "New Folder", shortcut: "⇧⌘N" },
+      { icon: CopyIcon, label: "Copy", shortcut: "⌘C" },
+      { icon: ScissorsIcon, label: "Cut", shortcut: "⌘X" },
+      { icon: ClipboardPasteIcon, label: "Paste", shortcut: "⌘V" },
+      { icon: TrashIcon, label: "Delete", shortcut: "⌫" }
+    ]
+  },
+  {
+    heading: "View",
+    items: [
+      { icon: LayoutGridIcon, label: "Grid View" },
+      { icon: ListIcon, label: "List View" },
+      { icon: ZoomInIcon, label: "Zoom In", shortcut: "⌘+" },
+      { icon: ZoomOutIcon, label: "Zoom Out", shortcut: "⌘-" }
+    ]
+  },
+  {
+    heading: "Account",
+    items: [
+      { icon: UserIcon, label: "Profile", shortcut: "⌘P" },
+      { icon: CreditCardIcon, label: "Billing", shortcut: "⌘B" },
+      { icon: SettingsIcon, label: "Settings", shortcut: "⌘S" },
+      { icon: BellIcon, label: "Notifications" },
+      { icon: HelpCircleIcon, label: "Help & Support" }
+    ]
+  },
+  {
+    heading: "Tools",
+    items: [
+      { icon: CalculatorIcon, label: "Calculator" },
+      { icon: CalendarIcon, label: "Calendar" },
+      { icon: ImageIcon, label: "Image Editor" },
+      { icon: CodeIcon, label: "Code Editor" }
+    ]
+  }
+];
+
 export const Playground = meta.story({
   args: {
     label: "Command menu",
@@ -67,44 +166,65 @@ export const Playground = meta.story({
   }
 });
 
-export const WithGroupsAndIcons = meta.story({
+export const Inline = meta.story({
   render() {
     return (
-      <Command className="max-w-sm rounded border">
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Suggestions">
-            <CommandItem>
-              <CalendarIcon />
-              Calendar
-            </CommandItem>
-            <CommandItem>
-              <SmileIcon />
-              Search Emoji
-            </CommandItem>
-            <CommandItem>
-              <CalculatorIcon />
-              Calculator
-            </CommandItem>
-          </CommandGroup>
-          <CommandSeparator />
-          <CommandGroup heading="Settings">
-            <CommandItem>
-              <UserIcon />
-              Profile
-            </CommandItem>
-            <CommandItem>
-              <CreditCardIcon />
-              Billing
-            </CommandItem>
-            <CommandItem>
-              <SettingsIcon />
-              Settings
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </Command>
+      <Card className="w-full max-w-sm p-0">
+        <CardContent className="p-0">
+          <Command>
+            <CommandInput placeholder="Type a command or search..." />
+            <CommandList>
+              <CommandEmpty>No results found.</CommandEmpty>
+              <CommandGroup heading="Suggestions">
+                <CommandItem>
+                  <CalendarIcon />
+                  <span>Calendar</span>
+                </CommandItem>
+                <CommandItem>
+                  <SmileIcon />
+                  <span>Search Emoji</span>
+                </CommandItem>
+                <CommandItem>
+                  <CalculatorIcon />
+                  <span>Calculator</span>
+                </CommandItem>
+              </CommandGroup>
+              <CommandSeparator />
+              <CommandGroup heading="Settings">
+                <CommandItem>
+                  <UserIcon />
+                  <span>Profile</span>
+                  <CommandShortcut>⌘P</CommandShortcut>
+                </CommandItem>
+                <CommandItem>
+                  <CreditCardIcon />
+                  <span>Billing</span>
+                  <CommandShortcut>⌘B</CommandShortcut>
+                </CommandItem>
+                <CommandItem>
+                  <SettingsIcon />
+                  <span>Settings</span>
+                  <CommandShortcut>⌘S</CommandShortcut>
+                </CommandItem>
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </CardContent>
+      </Card>
+    );
+  }
+});
+
+export const Basic = meta.story({
+  render() {
+    return (
+      <MenuDialog>
+        <CommandGroup heading="Suggestions">
+          <CommandItem>Calendar</CommandItem>
+          <CommandItem>Search Emoji</CommandItem>
+          <CommandItem>Calculator</CommandItem>
+        </CommandGroup>
+      </MenuDialog>
     );
   }
 });
@@ -112,65 +232,86 @@ export const WithGroupsAndIcons = meta.story({
 export const WithShortcuts = meta.story({
   render() {
     return (
-      <Command className="max-w-sm rounded border">
-        <CommandInput placeholder="Type a command or search..." />
-        <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
-          <CommandGroup heading="Settings">
-            <CommandItem>
-              <UserIcon />
-              Profile
-              <CommandShortcut>⌘P</CommandShortcut>
-            </CommandItem>
-            <CommandItem>
-              <CreditCardIcon />
-              Billing
-              <CommandShortcut>⌘B</CommandShortcut>
-            </CommandItem>
-            <CommandItem>
-              <SettingsIcon />
-              Settings
-              <CommandShortcut>⌘S</CommandShortcut>
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
-      </Command>
+      <MenuDialog>
+        <CommandGroup heading="Settings">
+          <CommandItem>
+            <span>Profile</span>
+            <CommandShortcut>⌘P</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <span>Billing</span>
+            <CommandShortcut>⌘B</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <span>Settings</span>
+            <CommandShortcut>⌘S</CommandShortcut>
+          </CommandItem>
+        </CommandGroup>
+      </MenuDialog>
     );
   }
 });
 
-export const Scrollable = meta.story({
+export const WithGroups = meta.story({
   render() {
-    const timezones = [
-      "Africa/Cairo",
-      "Africa/Lagos",
-      "America/Chicago",
-      "America/Los_Angeles",
-      "America/New_York",
-      "America/Sao_Paulo",
-      "Asia/Dubai",
-      "Asia/Kolkata",
-      "Asia/Singapore",
-      "Asia/Tokyo",
-      "Australia/Sydney",
-      "Europe/Berlin",
-      "Europe/London",
-      "Europe/Warsaw",
-      "Pacific/Auckland"
-    ];
-
     return (
-      <Command className="max-w-sm rounded border">
-        <CommandInput placeholder="Search timezone..." />
-        <CommandList>
-          <CommandEmpty>No timezone found.</CommandEmpty>
-          <CommandGroup heading="Timezones">
-            {timezones.map((timezone) => (
-              <CommandItem key={timezone}>{timezone}</CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </Command>
+      <MenuDialog>
+        <CommandGroup heading="Suggestions">
+          <CommandItem>
+            <CalendarIcon />
+            <span>Calendar</span>
+          </CommandItem>
+          <CommandItem>
+            <SmileIcon />
+            <span>Search Emoji</span>
+          </CommandItem>
+          <CommandItem>
+            <CalculatorIcon />
+            <span>Calculator</span>
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading="Settings">
+          <CommandItem>
+            <UserIcon />
+            <span>Profile</span>
+            <CommandShortcut>⌘P</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <CreditCardIcon />
+            <span>Billing</span>
+            <CommandShortcut>⌘B</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <SettingsIcon />
+            <span>Settings</span>
+            <CommandShortcut>⌘S</CommandShortcut>
+          </CommandItem>
+        </CommandGroup>
+      </MenuDialog>
+    );
+  }
+});
+
+export const ManyGroupsAndItems = meta.story({
+  render() {
+    return (
+      <MenuDialog>
+        {manyGroups.map((group, index) => (
+          <React.Fragment key={group.heading}>
+            {index > 0 ? <CommandSeparator /> : null}
+            <CommandGroup heading={group.heading}>
+              {group.items.map(({ icon: Icon, label, shortcut }) => (
+                <CommandItem key={label}>
+                  <Icon />
+                  <span>{label}</span>
+                  {shortcut ? <CommandShortcut>{shortcut}</CommandShortcut> : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </React.Fragment>
+        ))}
+      </MenuDialog>
     );
   }
 });
@@ -220,57 +361,6 @@ export const WithSelection = meta.story({
   }
 });
 
-export const InDialog = meta.story({
-  render() {
-    const [open, setOpen] = React.useState(false);
-
-    React.useEffect(() => {
-      function onKeyDown(event: KeyboardEvent) {
-        if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
-          event.preventDefault();
-          setOpen((current) => !current);
-        }
-      }
-
-      document.addEventListener("keydown", onKeyDown);
-
-      return () => document.removeEventListener("keydown", onKeyDown);
-    }, []);
-
-    return (
-      <>
-        <Button onClick={() => setOpen(true)} variant="outline">
-          Open menu
-        </Button>
-        <CommandDialog onOpenChange={setOpen} open={open}>
-          <CommandInput placeholder="Type a command or search..." />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandGroup heading="Suggestions">
-              <CommandItem onSelect={() => setOpen(false)}>
-                <CalendarIcon />
-                Calendar
-              </CommandItem>
-              <CommandItem onSelect={() => setOpen(false)}>
-                <SmileIcon />
-                Search Emoji
-              </CommandItem>
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="Settings">
-              <CommandItem onSelect={() => setOpen(false)}>
-                <UserIcon />
-                Profile
-                <CommandShortcut>⌘P</CommandShortcut>
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-        </CommandDialog>
-      </>
-    );
-  }
-});
-
 export const RightToLeft = meta.story({
   render() {
     return (
@@ -294,6 +384,14 @@ export const RightToLeft = meta.story({
 Playground.test("Renders the menu with a search input and all items", async ({ canvas }) => {
   await expect(canvas.getByRole("combobox")).toHaveAttribute("data-slot", "command-input");
   await expect(canvas.getAllByRole("option")).toHaveLength(6);
+});
+
+Playground.test("Highlights only the first item initially", async ({ canvas }) => {
+  const [first, second, third] = canvas.getAllByRole("option");
+
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await expect(getComputedStyle(first).backgroundColor).not.toBe(getComputedStyle(second).backgroundColor);
+  await expect(getComputedStyle(second).backgroundColor).toBe(getComputedStyle(third).backgroundColor);
 });
 
 Playground.test("Typing filters the items", async ({ canvas, userEvent }) => {
@@ -345,6 +443,67 @@ Playground.test("End and Home jump to the last and first item", async ({ canvas,
   });
 });
 
+Inline.test("Renders groups with icons and shortcuts inside the card", async ({ canvas }) => {
+  await expect(canvas.getAllByRole("option")).toHaveLength(6);
+  await expect(canvas.getByText("⌘P")).toHaveAttribute("data-slot", "command-shortcut");
+});
+
+Basic.test(
+  "The dialog opens from the button, is named by its title and closes on Escape",
+  async ({ canvas, userEvent, step }) => {
+    await step("Open the dialog", async () => {
+      await userEvent.click(canvas.getByRole("button", { name: "Open Menu" }));
+      await waitFor(() => expect(screen.getByRole("dialog", { name: "Command Palette" })).toBeVisible());
+    });
+
+    await step("Filter inside the dialog", async () => {
+      await userEvent.type(screen.getByRole("combobox"), "emoji");
+      await expect(screen.getAllByRole("option")).toHaveLength(1);
+    });
+
+    await step("Escape closes it", async () => {
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+  }
+);
+
+WithShortcuts.test("Shows the shortcut at the end of each item", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Menu" }));
+  await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+
+  await expect(screen.getByText("⌘B")).toHaveAttribute("data-slot", "command-shortcut");
+  await expect(screen.getAllByRole("option")).toHaveLength(3);
+});
+
+WithGroups.test("Shows both groups with their headings", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Menu" }));
+  await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+
+  await expect(screen.getByText("Suggestions")).toBeVisible();
+  await expect(screen.getByText("Settings", { selector: "[cmdk-group-heading]" })).toBeVisible();
+});
+
+ManyGroupsAndItems.test(
+  "Filtering hides groups with no match and the list scrolls",
+  async ({ canvas, userEvent, step }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open Menu" }));
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
+
+    await step("The list scrolls", async () => {
+      const list = screen.getByRole("listbox");
+      await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    });
+
+    await step("Typing keeps only matching items and their group", async () => {
+      await userEvent.type(screen.getByRole("combobox"), "zoom");
+      await expect(screen.getAllByRole("option")).toHaveLength(2);
+      await expect(screen.getByText("Navigation")).not.toBeVisible();
+      await expect(screen.getByText("View")).toBeVisible();
+    });
+  }
+);
+
 WithSelection.test("Enter selects the highlighted item and reports its value", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("combobox"));
   await userEvent.keyboard("{ArrowDown}{Enter}");
@@ -376,31 +535,3 @@ DisabledItems.test(
     });
   }
 );
-
-InDialog.test(
-  "The dialog opens from the button, is named by its title and closes on Escape",
-  async ({ canvas, userEvent, step }) => {
-    await step("Open the dialog", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
-      await waitFor(() => expect(screen.getByRole("dialog", { name: "Command Palette" })).toBeVisible());
-    });
-
-    await step("Filter inside the dialog", async () => {
-      await userEvent.type(screen.getByRole("combobox"), "prof");
-      await expect(screen.getAllByRole("option")).toHaveLength(1);
-    });
-
-    await step("Escape closes it", async () => {
-      await userEvent.keyboard("{Escape}");
-      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    });
-  }
-);
-
-InDialog.test("Selecting an item closes the dialog", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open menu" }));
-  await waitFor(() => expect(screen.getByRole("dialog")).toBeVisible());
-
-  await userEvent.click(screen.getByRole("option", { name: "Calendar" }));
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-});

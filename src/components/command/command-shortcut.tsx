@@ -8,7 +8,7 @@ export function CommandShortcut({ className, ...props }: CommandShortcutProps) {
   return (
     <span
       className={cn(
-        "text-muted-foreground group-data-selected/command-item:text-foreground ml-auto text-xs tracking-widest",
+        "text-muted-foreground group-data-[selected=true]/command-item:text-foreground ml-auto text-xs tracking-widest",
         className
       )}
       data-slot="command-shortcut"
