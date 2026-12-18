@@ -96,23 +96,35 @@ CommandDialog
 
 ## Examples
 
-### Groups and icons
+### Inline
 
-Wrap related items in a `CommandGroup` with a `heading`, and separate groups with a `CommandSeparator`. Place an icon before the text of an item.
+Render `Command` in the page, for example inside a `Card`, to keep the menu always visible. Place an icon before the text of an item, and a `CommandShortcut` at the end.
 
-<Canvas of={CommandStories.WithGroupsAndIcons} />
+<Canvas of={CommandStories.Inline} />
 
-### Shortcuts
+### Basic
+
+`CommandDialog` shows the menu over the page in a dialog. Control it with `open` and `onOpenChange`. The `title` and `description` are read by screen readers and are not shown.
+
+<Canvas of={CommandStories.Basic} />
+
+### With shortcuts
 
 Add a `CommandShortcut` inside an item to show its keyboard shortcut at the end of the row. It only labels the shortcut; bind the keys yourself.
 
 <Canvas of={CommandStories.WithShortcuts} />
 
-### Scrollable
+### With groups
+
+Wrap related items in a `CommandGroup` with a `heading`, and separate groups with a `CommandSeparator`. A group with no matching item is hidden while the user searches.
+
+<Canvas of={CommandStories.WithGroups} />
+
+### Many groups and items
 
 The list scrolls when it has more items than fit, and keeps the highlighted item in view.
 
-<Canvas of={CommandStories.Scrollable} />
+<Canvas of={CommandStories.ManyGroupsAndItems} />
 
 ### Disabled items
 
@@ -122,15 +134,9 @@ Set `disabled` on a `CommandItem` to dim it. The keyboard and the pointer skip i
 
 ### Handling a selection
 
-Pass `onSelect` to a `CommandItem`. It runs on click and on Enter, and receives the item's value.
+Pass `onSelect` to a `CommandItem`. It runs on click and on Enter, and receives the item's value. To close a `CommandDialog` after an action, set `open` to `false` from `onSelect`.
 
 <Canvas of={CommandStories.WithSelection} />
-
-### In a dialog
-
-`CommandDialog` shows the menu over the page in a dialog. Control it with `open` and `onOpenChange`, and close it from `onSelect` when an action runs. The `title` and `description` are read by screen readers and are not shown.
-
-<Canvas of={CommandStories.InDialog} />
 
 ### RTL
 
