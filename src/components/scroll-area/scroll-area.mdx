@@ -1,0 +1,157 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ScrollAreaStories from "./scroll-area.stories";
+
+<Meta of={ScrollAreaStories} />
+
+<Title>ScrollArea</Title>
+<Subtitle>Augments native scrolling with a styled, theme-aware scrollbar that looks the same in every browser.</Subtitle>
+
+<Canvas of={ScrollAreaStories.Playground} />
+
+<Controls of={ScrollAreaStories.Playground} />
+
+## When to use it
+
+- A panel, list or code block has a fixed size and its content can be longer: a release list, a sidebar, a chat log.
+- The default scrollbar clashes with the theme, or looks different in each browser.
+- Content scrolls along one or both axes inside a bordered or card-like container.
+
+Use something else when:
+
+- The page itself scrolls — leave the native scrollbar alone.
+- The content must be split into pages — use `Pagination`.
+- The container should clip, not scroll — use `overflow-hidden`.
+
+## Usage
+
+```tsx
+import { ScrollArea, ScrollBar } from "@szum-tech/design-system";
+```
+
+```tsx
+<ScrollArea className="h-72 w-48 rounded-md border">
+  <div className="p-4">Your scrollable content here.</div>
+</ScrollArea>
+```
+
+Give the area a fixed height (vertical) or width (horizontal) through `className`; without one it grows with its
+content and nothing scrolls. `ScrollArea` always renders the vertical scrollbar. Add a `ScrollBar` with
+`orientation="horizontal"` as a child for content wider than the area.
+
+## Anatomy
+
+Use the following composition to build a `ScrollArea`:
+
+```text
+ScrollArea         data-slot="scroll-area"
+├── (viewport)     data-slot="scroll-area-viewport"
+├── ScrollBar      data-slot="scroll-area-scrollbar"
+│   └── (thumb)    data-slot="scroll-area-thumb"
+└── ScrollBar      optional, orientation="horizontal"
+```
+
+The viewport and the default vertical scrollbar are rendered for you. Style any part with `data-slot` selectors, for
+example `[&_[data-slot=scroll-area-thumb]]:bg-primary`.
+
+## Examples
+
+### Horizontal
+
+Render a `ScrollBar` with `orientation="horizontal"` inside the area and make the content wider than the area.
+
+<Canvas of={ScrollAreaStories.Horizontal} />
+
+### Both directions
+
+Content larger than the area on both axes scrolls along both. Keep the default vertical bar and add a horizontal one.
+
+<Canvas of={ScrollAreaStories.BothDirections} />
+
+### Scrollbar types
+
+`type` decides when the scrollbars are visible: `hover` (default), `auto`, `always` or `scroll`.
+
+<Canvas of={ScrollAreaStories.ScrollbarTypes} />
+
+### Long article
+
+Long text scrolls inside a fixed-height area. The content is wrapped in an element with `tabIndex={0}` so keyboard users can focus it and scroll.
+
+<Canvas of={ScrollAreaStories.LongArticle} />
+
+### Right to left
+
+Set `dir="rtl"` to flip the scrollbar side and the reading direction.
+
+<Canvas of={ScrollAreaStories.RightToLeft} />
+
+## API Reference
+
+`ScrollArea` is the scroll container and renders a `div`; `ScrollBar` is a scrollbar with its thumb, rendered inside
+`ScrollArea`, one per extra axis. Both accept all props of the element they render. Switch between the two tabs below.
+
+<ArgTypes of={ScrollAreaStories} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"scroll-area"</code> on the root, <code>"scroll-area-viewport"</code>, <code>"scroll-area-scrollbar"</code> and <code>"scroll-area-thumb"</code> on the parts</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"vertical" | "horizontal"</code> on the scrollbar and the thumb</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"visible" | "hidden"</code> on the scrollbar and the thumb</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The viewport is a native scroll container, so mouse wheel, touch and assistive technology scroll it as usual.
+
+- The viewport is not a tab stop. Focusing an element inside the area scrolls it into view, so interactive content stays
+  reachable by keyboard.
+- For text-only content, wrap it in an element with `tabIndex={0}`, a `role="region"` and an `aria-label`, as in the
+  long article example. Without a focusable element inside, keyboard users cannot scroll the area.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the next focusable element, scrolling it into view.</td>
+    </tr>
+    <tr>
+      <td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td>
+      <td>Scrolls the area by a small step while focus is inside it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td>
+      <td>Scrolls by one page.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> <kbd>End</kbd></td>
+      <td>Scrolls to the start or the end.</td>
+    </tr>
+  </tbody>
+</table>
