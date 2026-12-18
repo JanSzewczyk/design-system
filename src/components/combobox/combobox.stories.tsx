@@ -670,11 +670,14 @@ export const Popup = meta.story({
   render: () => {
     return (
       <Combobox items={countries} itemToStringValue={(country: Country) => country.label}>
-        <ComboboxTrigger render={<Button className="w-56 justify-between font-normal" variant="outline" />}>
+        <ComboboxTrigger
+          aria-label="Select country"
+          render={<Button className="w-56 justify-between font-normal" variant="outline" />}
+        >
           <ComboboxValue placeholder="Select country" />
         </ComboboxTrigger>
         <ComboboxContent className="w-56">
-          <ComboboxInput placeholder="Search countries" showTrigger={false} />
+          <ComboboxInput aria-label="Search countries" placeholder="Search countries" showTrigger={false} />
           <ComboboxEmpty>No countries found.</ComboboxEmpty>
           <ComboboxList>
             {(country: Country) => (
