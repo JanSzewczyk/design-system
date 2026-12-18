@@ -6,8 +6,21 @@ import { ComboboxClear } from "./combobox-clear";
 import { ComboboxTrigger } from "./combobox-trigger";
 
 export type ComboboxInputProps = ComboboxPrimitive.Input.Props & {
+  /**
+   * Shows the chevron button that opens and closes the list.
+   * @default true
+   */
   showTrigger?: boolean;
+  /**
+   * Shows a button that clears the selected value. It replaces the chevron button while a value is selected.
+   * @default false
+   */
   showClear?: boolean;
+  /**
+   * Stops all interaction with the input and its buttons, and dims them.
+   * @default false
+   */
+  disabled?: boolean;
 };
 
 export function ComboboxInput({

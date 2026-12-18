@@ -1,0 +1,295 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { ComboboxInput } from "./index";
+import * as ComboboxStories from "./combobox.stories";
+
+<Meta of={ComboboxStories} />
+
+<Title>Combobox</Title>
+<Subtitle>An input that filters a list of suggestions as the user types, and selects one or more of them.</Subtitle>
+
+<Canvas of={ComboboxStories.Playground} />
+
+<Controls of={ComboboxStories.Playground} />
+
+## When to use it
+
+- The list is long enough that the user must search it: countries, timezones, frameworks, tags.
+- The user picks one option, or several shown as removable chips.
+- The options come from a fixed list the user must choose from, not free text.
+
+Use something else when:
+
+- There are only a few options — use a `Select` or a `RadioGroup`.
+- The user types any value they like — use an `Input`.
+
+## Usage
+
+```tsx
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList
+} from "@szum-tech/design-system";
+```
+
+```tsx
+const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
+
+<Combobox items={frameworks}>
+  <ComboboxInput placeholder="Select a framework" />
+  <ComboboxContent>
+    <ComboboxEmpty>No items found.</ComboboxEmpty>
+    <ComboboxList>
+      {(item) => (
+        <ComboboxItem key={item} value={item}>
+          {item}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>;
+```
+
+- Pass the whole list to `items` and render it with a function child of `ComboboxList`. The combobox filters the list for you.
+- Give every `ComboboxItem` a `key` and a `value`.
+- Item values can be objects. Pass `itemToStringValue` to return the text shown in the input and sent with a form.
+- Put `ComboboxEmpty` before the list. It shows only when nothing matches.
+
+## Anatomy
+
+Use the following composition to build `Combobox`:
+
+```text
+Combobox
+├── ComboboxInput
+└── ComboboxContent
+    ├── ComboboxEmpty
+    └── ComboboxList
+        ├── ComboboxItem
+        └── ComboboxItem
+```
+
+With chips for multiple selection:
+
+```text
+Combobox
+├── ComboboxChips
+│   ├── ComboboxValue
+│   │   └── ComboboxChip
+│   └── ComboboxChipsInput
+└── ComboboxContent
+    ├── ComboboxEmpty
+    └── ComboboxList
+        └── ComboboxItem
+```
+
+With groups:
+
+```text
+Combobox
+├── ComboboxInput
+└── ComboboxContent
+    ├── ComboboxEmpty
+    └── ComboboxList
+        ├── ComboboxGroup
+        │   ├── ComboboxLabel
+        │   └── ComboboxCollection
+        │       └── ComboboxItem
+        ├── ComboboxSeparator
+        └── ComboboxGroup
+```
+
+`ComboboxInput` renders the chevron button (`ComboboxTrigger`) and the clear button (`ComboboxClear`) for you. Use them
+directly only to build your own field, as in the Popup example.
+
+## Examples
+
+### Single select
+
+Select one item. The input shows the selected item.
+
+<Canvas of={ComboboxStories.SingleSelect} />
+
+### Multiple select
+
+Pass `multiple` and render the selection as `ComboboxChip`s inside `ComboboxChips`. Call `useComboboxAnchor` and pass the
+ref to both `ComboboxChips` and the `anchor` prop of `ComboboxContent`, so the list opens under the whole field.
+
+<Canvas of={ComboboxStories.MultipleSelect} />
+
+### Groups
+
+Wrap items in `ComboboxGroup` with a `ComboboxLabel`, and separate groups with `ComboboxSeparator`. Render the items of
+a group through `ComboboxCollection`.
+
+<Canvas of={ComboboxStories.Groups} />
+
+### With clear button
+
+Set `showClear` on `ComboboxInput` to let the user reset the value. The clear button replaces the chevron while a value is selected.
+
+<Canvas of={ComboboxStories.WithClear} />
+
+### Custom items
+
+When item values are objects, pass `itemToStringValue` to return the text of an item.
+
+<Canvas of={ComboboxStories.CustomItems} />
+
+### Custom item content
+
+Render any markup inside `ComboboxItem`, for example a second line of text.
+
+<Canvas of={ComboboxStories.CustomItemContent} />
+
+### Popup
+
+Open the list from a button instead of an input. Render `ComboboxTrigger` as a `Button` with its `render` prop, and move
+`ComboboxInput` inside `ComboboxContent` to search.
+
+<Canvas of={ComboboxStories.Popup} />
+
+### With input addon
+
+Place an `InputGroupAddon` inside `ComboboxInput` to add an icon or text beside the input.
+
+<Canvas of={ComboboxStories.WithInputAddon} />
+
+### Auto highlight
+
+Set `autoHighlight` on `Combobox` to highlight the first match while the user types, so Enter selects it.
+
+<Canvas of={ComboboxStories.AutoHighlight} />
+
+### Empty state
+
+`ComboboxEmpty` shows when no item matches the typed text.
+
+<Canvas of={ComboboxStories.EmptyState} />
+
+### Invalid
+
+Set `aria-invalid` on `ComboboxInput` to show the error style.
+
+<Canvas of={ComboboxStories.InvalidCombobox} />
+
+### Disabled
+
+Set `disabled` on `ComboboxInput` to stop all interaction with the input and its buttons.
+
+<Canvas of={ComboboxStories.DisabledCombobox} />
+
+### RTL
+
+Set `dir="rtl"` on a wrapper and on `ComboboxContent`. The popup renders in a portal, so it does not inherit the
+direction from the wrapper.
+
+<Canvas of={ComboboxStories.RTL} />
+
+## API Reference
+
+The table has one tab per part with props of its own. Every other part accepts the props of the element it renders.
+
+- `Combobox` — the root. Holds the items, the selected value and the open state, and renders no element.
+- `ComboboxInput` — the text input with the chevron and clear buttons. Renders a `div` input group and accepts all input props.
+- `ComboboxContent` — the popup that holds the list. It renders in a portal and sizes itself to the anchor.
+- `ComboboxChip` — a selected value shown as a removable chip. Renders a `div` and accepts all its props.
+
+<ArgTypes of={ComboboxInput} />
+
+### Other parts
+
+`ComboboxList`, `ComboboxItem`, `ComboboxGroup`, `ComboboxLabel`, `ComboboxCollection`, `ComboboxEmpty`,
+`ComboboxSeparator`, `ComboboxChips`, `ComboboxChipsInput`, `ComboboxTrigger`, `ComboboxClear` and `ComboboxValue` add no props of their own: they accept the
+props of the element they render.
+
+`useComboboxAnchor` returns a ref for `ComboboxChips` and the `anchor` prop of `ComboboxContent`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>combobox-value</code>, <code>combobox-trigger</code>, <code>combobox-trigger-icon</code>,{" "}
+        <code>combobox-clear</code>, <code>combobox-content</code>, <code>combobox-list</code>,{" "}
+        <code>combobox-item</code>, <code>combobox-item-indicator</code>, <code>combobox-group</code>,{" "}
+        <code>combobox-label</code>, <code>combobox-collection</code>, <code>combobox-empty</code>,{" "}
+        <code>combobox-separator</code>, <code>combobox-chips</code>, <code>combobox-chip</code>,{" "}
+        <code>combobox-chip-remove</code>, <code>combobox-chip-input</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-chips</code></td>
+      <td><code>"true" | "false"</code> on <code>combobox-content</code>; true when an <code>anchor</code> is passed</td>
+    </tr>
+    <tr>
+      <td><code>data-highlighted</code></td>
+      <td>Present on the <code>combobox-item</code> under the keyboard or pointer</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on a disabled <code>combobox-item</code></td>
+    </tr>
+    <tr>
+      <td><code>data-open</code> / <code>data-closed</code></td>
+      <td>On <code>combobox-content</code> while it opens and closes</td>
+    </tr>
+    <tr>
+      <td><code>data-empty</code></td>
+      <td>Present on <code>combobox-content</code> when no item matches</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The input has `role="combobox"` and sets `aria-expanded` to the open state. The list has `role="listbox"` and each item has
+`role="option"`. `aria-invalid` on the input styles the error state.
+
+- Give the input an accessible name with a `Label`, or `aria-label` when there is no visible label.
+- Give the input in a `Popup` an accessible name too: its placeholder is not a label.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the input and out of it.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowDown</kbd></td>
+      <td>Opens the list. When open, moves the highlight to the next item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Selects the highlighted item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Escape</kbd></td>
+      <td>Closes the list.</td>
+    </tr>
+    <tr>
+      <td><kbd>Backspace</kbd></td>
+      <td>In the chips input, when it is empty, removes the last chip.</td>
+    </tr>
+  </tbody>
+</table>

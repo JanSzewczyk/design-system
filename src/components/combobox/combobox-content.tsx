@@ -1,8 +1,35 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { cn } from "~/utils";
 
-export type ComboboxContentProps = ComboboxPrimitive.Popup.Props &
-  Pick<ComboboxPrimitive.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset" | "anchor">;
+type ComboboxPositionerProps = ComboboxPrimitive.Positioner.Props;
+
+export type ComboboxContentProps = ComboboxPrimitive.Popup.Props & {
+  /**
+   * Which side of the anchor the list opens on.
+   * @default "bottom"
+   */
+  side?: ComboboxPositionerProps["side"];
+  /**
+   * How the list aligns to the anchor along the chosen side.
+   * @default "start"
+   */
+  align?: ComboboxPositionerProps["align"];
+  /**
+   * The distance between the anchor and the list, in pixels.
+   * @default 6
+   */
+  sideOffset?: ComboboxPositionerProps["sideOffset"];
+  /**
+   * Shifts the list along the alignment axis, in pixels.
+   * @default 0
+   */
+  alignOffset?: ComboboxPositionerProps["alignOffset"];
+  /**
+   * The element the list positions against. By default it is the input. Pass the ref from `useComboboxAnchor` when the
+   * field is `ComboboxChips`.
+   */
+  anchor?: ComboboxPositionerProps["anchor"];
+};
 
 export function ComboboxContent({
   className,
