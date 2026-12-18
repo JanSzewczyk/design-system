@@ -40,7 +40,7 @@ const meta = preview.meta({
   component: ScrollArea,
   subcomponents: { ScrollBar },
   tags: ["new", "!autodocs"],
-  title: "Components/ScrollArea"
+  title: "Components/Scroll Area"
 });
 
 export const Playground = meta.story({
