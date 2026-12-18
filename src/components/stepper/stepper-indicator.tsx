@@ -53,8 +53,7 @@ export function StepperIndicator({ className, children, asChild, ref, ...props }
               (dataState === "completed" && indicators.completed) ||
               (dataState === "active" && indicators.active) ||
               (dataState === "inactive" && indicators.inactive)
-            : // biome-ignore lint/nursery/noMisusedPromises: ReactNode includes Promise in React 19 types, but children is never a Promise here
-              children
+            : children
               ? children
               : stepPosition}
       </div>
