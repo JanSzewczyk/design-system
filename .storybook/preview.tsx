@@ -52,6 +52,11 @@ export default definePreview({
       controls: {
         sort: "requiredFirst"
       }
+    },
+    options: {
+      storySort: {
+        method: "alphabetical"
+      }
     }
   },
   tags: ["autodocs"]
