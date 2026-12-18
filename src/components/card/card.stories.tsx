@@ -10,7 +10,7 @@ const meta = preview.meta({
   component: Card,
   decorators: [(Story) => <div className="max-w-lg">{Story()}</div>],
   subcomponents: { CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle },
-  tags: ["beta", "!autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Card"
 });
 
