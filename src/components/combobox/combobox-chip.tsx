@@ -4,10 +4,7 @@ import { Button } from "~/components/button";
 import { cn } from "~/utils";
 
 export type ComboboxChipProps = ComboboxPrimitive.Chip.Props & {
-  /**
-   * Shows the button that removes the chip from the selection.
-   * @default true
-   */
+  /** Shows the button that removes the chip. @default true */
   showRemove?: boolean;
 };
 
