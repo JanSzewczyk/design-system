@@ -17,6 +17,7 @@ export * from "./dialog";
 export * from "./dropdown-menu";
 export * from "./empty";
 export * from "./field";
+export * from "./file-tree";
 export * from "./file-upload";
 export * from "./header";
 export * from "./input";

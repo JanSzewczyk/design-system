@@ -1,0 +1,202 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import {
+  FileTree,
+  FileTreeActions,
+  FileTreeFile,
+  FileTreeFolder,
+  FileTreeIcon,
+  FileTreeName
+} from "./index";
+import * as FileTreeStories from "./file-tree.stories";
+
+<Meta of={FileTreeStories} />
+
+<Title>File Tree</Title>
+<Subtitle>A list of files grouped in folders that open and close, with one file selected at a time.</Subtitle>
+
+<Canvas of={FileTreeStories.Playground} />
+
+<Controls of={FileTreeStories.Playground} />
+
+## When to use it
+
+- Show the files an agent or a tool changed, grouped by folder.
+- Let the user pick one file from a nested structure, such as a project, an upload or a diff.
+
+Use something else when:
+
+- The structure is a navigation menu — use the `Sidebar`.
+- You show a single file the agent read or edited — use a line of text or an `Item`.
+- The user needs arrow-key navigation across the whole tree — this component is a list of buttons, not an ARIA tree.
+
+## Usage
+
+```tsx
+import {
+  FileTree,
+  FileTreeFile,
+  FileTreeFolder
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<FileTree defaultExpanded={new Set(["app"])} onSelect={setSelectedPath} selectedPath={selectedPath}>
+  <FileTreeFolder name="app" path="app">
+    <FileTreeFile name="layout.tsx" path="app/layout.tsx" />
+    <FileTreeFile name="page.tsx" path="app/page.tsx" />
+  </FileTreeFolder>
+  <FileTreeFile name="package.json" path="package.json" />
+</FileTree>
+```
+
+- Give every folder and file a unique `path`. The tree uses it to track open folders and the selected file.
+- Nest folders by placing a `FileTreeFolder` inside another one.
+- Selection is controlled: pass `selectedPath` and update it in `onSelect`.
+
+## Anatomy
+
+Use the following composition to build `FileTree`:
+
+```text
+FileTree
+├── FileTreeFolder
+│   ├── FileTreeFolder
+│   │   └── FileTreeFile
+│   └── FileTreeFile
+│       └── FileTreeActions
+└── FileTreeFile
+```
+
+`FileTreeFolder` and `FileTreeFile` render `FileTreeIcon` and `FileTreeName` for you. Use them directly only to build
+your own rows.
+
+## Examples
+
+### Collapsed folders
+
+Folders start closed unless you list their paths in `defaultExpanded`. The tree keeps the open state itself.
+
+<Canvas of={FileTreeStories.CollapsedFolders} />
+
+### Controlled expansion
+
+Pass `expanded` and `onExpandedChange` to own the open state, for example to add expand-all and collapse-all buttons.
+
+<Canvas of={FileTreeStories.ControlledExpansion} />
+
+### With actions
+
+Place `FileTreeActions` inside a `FileTreeFile` to show buttons next to the file. Clicking an action does not select the
+file.
+
+<Canvas of={FileTreeStories.WithActions} />
+
+### Custom file icons
+
+Pass `icon` to replace the default file icon.
+
+<Canvas of={FileTreeStories.CustomFileIcons} />
+
+## API Reference
+
+### FileTree
+
+The tree root. Renders a `div` and accepts all its props.
+
+<ArgTypes of={FileTree} />
+
+### FileTreeFolder
+
+A folder that opens and closes. Renders a `div` and accepts all its props except `open`, `defaultOpen`, `onOpenChange` and `asChild`;
+the tree controls the open state. Clicking a folder only opens or closes it, it is never selected.
+
+<ArgTypes of={FileTreeFolder} />
+
+### FileTreeFile
+
+A selectable file. Renders a `div` with a button inside. Children are rendered after the button, usually a
+`FileTreeActions`.
+
+<ArgTypes of={FileTreeFile} />
+
+### FileTreeActions
+
+A group of buttons placed at the end of a file row. Renders a `div` with `role="group"` and stops click and key events
+from reaching the row.
+
+<ArgTypes of={FileTreeActions} />
+
+### FileTreeIcon
+
+Wraps an icon so it does not shrink. Renders a `span`.
+
+<ArgTypes of={FileTreeIcon} />
+
+### FileTreeName
+
+Shows a name and truncates it when it does not fit. Renders a `span`.
+
+<ArgTypes of={FileTreeName} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>file-tree</code>, <code>file-tree-folder</code>, <code>file-tree-folder-trigger</code>,{" "}
+        <code>file-tree-folder-content</code>, <code>file-tree-file</code>, <code>file-tree-icon</code>,{" "}
+        <code>file-tree-name</code>, <code>file-tree-actions</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"open" | "closed"</code> on the folder, its trigger and its content</td>
+    </tr>
+    <tr>
+      <td><code>data-selected</code></td>
+      <td>Present on the selected <code>file-tree-file</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+Every folder and file is a native `button`, so each is reachable with <kbd>Tab</kbd>. The folder button sets
+`aria-expanded` to the open state. The selected file button sets `aria-current="true"`.
+
+- The tree does not use the ARIA `tree` role, so it has no arrow-key navigation between rows.
+- Give every button in `FileTreeActions` an accessible name, for example with `aria-label`.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next / previous folder, file or action.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd> on a folder</td>
+      <td>Opens or closes the folder.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd> on a file</td>
+      <td>Selects the file and calls <code>onSelect</code> with its path.</td>
+    </tr>
+  </tbody>
+</table>
