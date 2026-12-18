@@ -259,7 +259,7 @@ The input has `role="combobox"` and sets `aria-expanded` to the open state. The 
 `role="option"`. `aria-invalid` on the input styles the error state.
 
 - Give the input an accessible name with a `Label`, or `aria-label` when there is no visible label.
-- In the `Popup` layout the trigger has `role="combobox"` while the list is closed, because the input is inside the popup. The trigger is named by its `ComboboxValue` placeholder; give the popup input an accessible name too, since its placeholder is not a label.
+- In the `Popup` layout the trigger has `role="combobox"` while the list is closed, because the input is inside the popup. The combobox role takes no name from its content, so give the trigger an `aria-label` that stays set after a value is selected, for example `aria-label="Select country"`. Give the popup input an accessible name too, since its placeholder is not a label.
 
 ### Keyboard Interactions
 
