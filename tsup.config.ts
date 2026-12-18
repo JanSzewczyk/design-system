@@ -25,6 +25,7 @@ export default defineConfig({
     "sonner",
     "lucide-react",
     "embla-carousel-react",
+    "recharts",
     "tailwindcss-animate",
     /^@radix-ui\/.*/,
     /^@dnd-kit\/.*/,
