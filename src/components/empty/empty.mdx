@@ -1,0 +1,166 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as EmptyStories from "./empty.stories";
+
+<Meta of={EmptyStories} />
+
+<Title>Empty</Title>
+<Subtitle>A centred placeholder for a view that has nothing to show yet, with a title, a description and next steps.</Subtitle>
+
+<Canvas of={EmptyStories.Playground} />
+
+<Controls of={EmptyStories.Playground} />
+
+## When to use it
+
+- A list, table or page has no data yet and the user can create the first item.
+- A search or filter returns nothing, or a page does not exist.
+
+Use something else when:
+
+- The data is still loading — use a `Skeleton` or a `Spinner`.
+- Something failed and the user must notice it next to other content — use an `Alert`.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle
+} from "@szum-tech/design-system";
+import { FolderCodeIcon } from "lucide-react";
+```
+
+```tsx
+<Empty>
+  <EmptyHeader>
+    <EmptyMedia variant="icon">
+      <FolderCodeIcon />
+    </EmptyMedia>
+    <EmptyTitle>No Projects Yet</EmptyTitle>
+    <EmptyDescription>Get started by creating your first project.</EmptyDescription>
+  </EmptyHeader>
+  <EmptyContent>
+    <Button>Create Project</Button>
+  </EmptyContent>
+</Empty>
+```
+
+`Empty` has a dashed border style but no border width. Add `className="border"` to show it, or `className="border border-solid"` for a solid one.
+
+## Anatomy
+
+Use the following composition to build an `Empty`:
+
+```text
+Empty
+├── EmptyHeader
+│   ├── EmptyMedia
+│   ├── EmptyTitle
+│   └── EmptyDescription
+└── EmptyContent
+```
+
+## Examples
+
+### Actions and link
+
+Put buttons side by side with `className="flex-row justify-center gap-2"` on `EmptyContent`, and a secondary link below it.
+
+<Canvas of={EmptyStories.ProjectsEmpty} />
+
+### Outline
+
+Add `className="border"` to draw the dashed outline.
+
+<Canvas of={EmptyStories.Outline} />
+
+### Background
+
+Set a background and let the component fill its container with `h-full`.
+
+<Canvas of={EmptyStories.Background} />
+
+### Avatar
+
+Keep the default `EmptyMedia` variant for content that brings its own shape, such as an avatar.
+
+<Canvas of={EmptyStories.WithAvatar} />
+
+### Avatar group
+
+Overlap several avatars inside `EmptyMedia` to show a team.
+
+<Canvas of={EmptyStories.WithAvatarGroup} />
+
+### Input group
+
+Place a search field in `EmptyContent`. A link inside `EmptyDescription` is underlined automatically.
+
+<Canvas of={EmptyStories.WithInputGroup} />
+
+### Right to left
+
+Set `dir="rtl"`, and mirror directional icons yourself, for example with `rtl:rotate-270`.
+
+<Canvas of={EmptyStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the `div` it renders. Pick a part's tab for its own props.
+
+<ArgTypes of={EmptyStories} />
+
+### EmptyHeader
+
+Groups the media, title and description. Renders a `div`.
+
+### EmptyMedia
+
+An icon, image or avatar above the title. Renders a `div`.
+
+### EmptyTitle
+
+The title. Renders a `div`.
+
+### EmptyDescription
+
+Supporting text. Renders a `div`.
+
+### EmptyContent
+
+Actions, inputs or links below the header. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"empty" | "empty-header" | "empty-icon" | "empty-title" | "empty-description" | "empty-content"</code>; <code>empty-icon</code> is <code>EmptyMedia</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "icon"</code> on <code>EmptyMedia</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+No part sets a role or ARIA state, and there is no keyboard behaviour of its own.
+
+- `EmptyTitle` is not a heading. When the empty state titles a page or section, put a heading element inside it.
+- Name inputs and icon-only buttons you place in `EmptyContent`.
+- To announce an empty state that appears after a search, wrap it in an element with `role="status"` that is already on the page.
