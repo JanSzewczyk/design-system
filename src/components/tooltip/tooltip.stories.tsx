@@ -18,7 +18,7 @@ const meta = preview.meta({
       }
     }
   },
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Tooltip"
 });
 

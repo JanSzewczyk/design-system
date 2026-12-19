@@ -21,7 +21,7 @@ import { ItemTitle } from "./item-title";
 
 const meta = preview.meta({
   component: Item,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Item"
 });
 

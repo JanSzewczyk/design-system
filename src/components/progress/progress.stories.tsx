@@ -4,7 +4,6 @@ import { Progress } from "./progress";
 
 const meta = preview.meta({
   component: Progress,
-  tags: ["new"],
   title: "Components/Progress"
 });
 

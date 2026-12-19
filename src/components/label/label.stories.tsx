@@ -4,7 +4,7 @@ import { Label } from ".";
 
 const meta = preview.meta({
   component: Label,
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Label"
 });
 

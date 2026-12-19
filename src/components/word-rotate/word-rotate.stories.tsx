@@ -61,7 +61,7 @@ const meta = preview.meta({
     }
   },
   component: WordRotate,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/WordRotate"
 });
 
