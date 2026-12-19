@@ -118,7 +118,7 @@ export default function App() {
         <CardTitle>Welcome to Szum-Tech!</CardTitle>
       </CardHeader>
       <CardContent>
-        <Button variant="primary">Click me</Button>
+        <Button variant="default">Click me</Button>
       </CardContent>
     </Card>
   );
