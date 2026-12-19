@@ -6,6 +6,7 @@ import { useSidebarContext } from "./sidebar.context";
 
 export type SidebarRailProps = React.ComponentProps<"button">;
 
+/** Thin strip along the sidebar edge that toggles it on click. */
 export function SidebarRail({ className, ...props }: SidebarRailProps) {
   const { toggleSidebar } = useSidebarContext("SidebarRail");
 

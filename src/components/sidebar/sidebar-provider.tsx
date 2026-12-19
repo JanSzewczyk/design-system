@@ -3,15 +3,28 @@ import * as React from "react";
 import { useIsMobile } from "~/hooks";
 import { cn } from "~/utils";
 
-import { SIDEBAR_COOKIE_MAX_AGE, SIDEBAR_COOKIE_NAME, SIDEBAR_WIDTH, SIDEBAR_WIDTH_ICON } from "./sidebar.constants";
+import {
+  SIDEBAR_COOKIE_MAX_AGE,
+  SIDEBAR_COOKIE_NAME,
+  SIDEBAR_KEYBOARD_SHORTCUT,
+  SIDEBAR_WIDTH,
+  SIDEBAR_WIDTH_ICON
+} from "./sidebar.constants";
 import { SidebarContext, type SidebarContextValue } from "./sidebar.context";
 
 export type SidebarProviderProps = React.ComponentProps<"div"> & {
+  /**
+   * Whether the desktop sidebar starts expanded. Ignored when `open` is set.
+   * @default true
+   */
   defaultOpen?: boolean;
+  /** Controls whether the desktop sidebar is expanded. Use together with `onOpenChange`. */
   open?: boolean;
+  /** Called with the next state when the desktop sidebar is expanded or collapsed. */
   onOpenChange?: (open: boolean) => void;
 };
 
+/** Holds the sidebar state, binds Cmd/Ctrl+B and lays out the sidebar next to the content. */
 export function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -46,7 +59,7 @@ export function SidebarProvider({
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "b" && (event.metaKey || event.ctrlKey)) {
+      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggleSidebar();
       }

@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarMenuSubProps = React.ComponentProps<"ul">;
 
+/** Nested list under a menu item. */
 export function SidebarMenuSub({ className, ...props }: SidebarMenuSubProps) {
   return (
     <ul

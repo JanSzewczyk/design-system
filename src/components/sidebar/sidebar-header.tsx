@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarHeaderProps = React.ComponentProps<"div">;
 
+/** Stays at the top of the sidebar. */
 export function SidebarHeader({ className, ...props }: SidebarHeaderProps) {
   return (
     <div

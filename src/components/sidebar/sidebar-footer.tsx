@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarFooterProps = React.ComponentProps<"div">;
 
+/** Stays at the bottom of the sidebar. */
 export function SidebarFooter({ className, ...props }: SidebarFooterProps) {
   return (
     <div

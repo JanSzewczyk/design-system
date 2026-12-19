@@ -6,9 +6,27 @@ import { cn } from "~/utils";
 
 import { useSidebarContext } from "./sidebar.context";
 
-export type SidebarTriggerProps = React.ComponentProps<typeof Button>;
+export type SidebarTriggerProps = Omit<React.ComponentProps<typeof Button>, "variant" | "size"> & {
+  /**
+   * Button style.
+   * @default "ghost"
+   */
+  variant?: React.ComponentProps<typeof Button>["variant"];
+  /**
+   * Button size.
+   * @default "icon-sm"
+   */
+  size?: React.ComponentProps<typeof Button>["size"];
+};
 
-export function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerProps) {
+/** Button that toggles the sidebar. */
+export function SidebarTrigger({
+  className,
+  onClick,
+  variant = "ghost",
+  size = "icon-sm",
+  ...props
+}: SidebarTriggerProps) {
   const { toggleSidebar } = useSidebarContext("SidebarTrigger");
 
   return (
@@ -20,11 +38,11 @@ export function SidebarTrigger({ className, onClick, ...props }: SidebarTriggerP
         onClick?.(event);
         toggleSidebar();
       }}
-      size="icon-sm"
-      variant="ghost"
+      size={size}
+      variant={variant}
       {...props}
     >
-      <PanelLeftIcon className="cn-rtl-flip" />
+      <PanelLeftIcon className="cn-rtl-flip rtl:rotate-180" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );

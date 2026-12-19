@@ -3,9 +3,14 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type SidebarGroupLabelProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the child element instead of the default one, merging props into it.
+   * @default false
+   */
   asChild?: boolean;
 };
 
+/** Heading of a group. Hidden when collapsed to icons. */
 export function SidebarGroupLabel({ className, asChild = false, ...props }: SidebarGroupLabelProps) {
   const Comp = asChild ? Slot.Root : "div";
 

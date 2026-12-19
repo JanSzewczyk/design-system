@@ -5,6 +5,7 @@ import { cn } from "~/utils";
 
 export type SidebarSeparatorProps = React.ComponentProps<typeof Separator>;
 
+/** Divider between sidebar sections. */
 export function SidebarSeparator({ className, ...props }: SidebarSeparatorProps) {
   return (
     <Separator

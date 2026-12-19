@@ -4,9 +4,14 @@ import { Skeleton } from "~/components/skeleton";
 import { cn } from "~/utils";
 
 export type SidebarMenuSkeletonProps = React.ComponentProps<"div"> & {
+  /**
+   * Adds an icon placeholder before the text placeholder.
+   * @default false
+   */
   showIcon?: boolean;
 };
 
+/** Loading placeholder for a menu item. */
 export function SidebarMenuSkeleton({ className, showIcon = false, ...props }: SidebarMenuSkeletonProps) {
   // Random width between 50 to 90%.
   const [width] = React.useState(() => {

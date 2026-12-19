@@ -3,9 +3,14 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type SidebarGroupActionProps = React.ComponentProps<"button"> & {
+  /**
+   * Renders the child element instead of the default one, merging props into it.
+   * @default false
+   */
   asChild?: boolean;
 };
 
+/** Icon button in the corner of a group. */
 export function SidebarGroupAction({ className, asChild = false, ...props }: SidebarGroupActionProps) {
   const Comp = asChild ? Slot.Root : "button";
 

@@ -5,11 +5,24 @@ import { cn } from "~/utils";
 import { type SidebarMenuSubButtonSize } from "./sidebar-menu-sub-button.types";
 
 export type SidebarMenuSubButtonProps = React.ComponentProps<"a"> & {
+  /**
+   * Renders the child element instead of the default one, merging props into it.
+   * @default false
+   */
   asChild?: boolean;
+  /**
+   * Text size.
+   * @default "md"
+   */
   size?: SidebarMenuSubButtonSize;
+  /**
+   * Highlights the link as the current page.
+   * @default false
+   */
   isActive?: boolean;
 };
 
+/** Link of a nested row. */
 export function SidebarMenuSubButton({
   asChild = false,
   size = "md",
