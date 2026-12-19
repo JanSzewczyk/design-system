@@ -27,7 +27,7 @@ export type SidebarMenuButtonProps = React.ComponentProps<"button"> & {
    * @default "default"
    */
   size?: SidebarMenuButtonSizeType;
-  /** Tooltip shown only while the desktop sidebar is collapsed. A string or `TooltipContent` props. */
+  /** Tooltip, shown by default only while the desktop sidebar is collapsed (override with `hidden`). A string or `TooltipContent` props. */
   tooltip?: string | React.ComponentProps<typeof TooltipContent>;
 };
 
