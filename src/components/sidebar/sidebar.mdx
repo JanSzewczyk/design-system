@@ -9,6 +9,8 @@ import * as SidebarStories from "./sidebar.stories";
 
 <Canvas of={SidebarStories.Playground} />
 
+A sidebar that collapses to icons. Set `tooltip` on each menu button so it can still be identified when collapsed.
+
 Change the props in the Controls panel of the Playground story.
 
 ## When to use it
@@ -92,11 +94,77 @@ SidebarProvider
 
 ## Examples
 
-### Variant sidebar
+### Header
 
-The default: flush with the edge of the screen.
+A workspace switcher in `SidebarHeader`.
 
-<Canvas of={SidebarStories.VariantSidebar} />
+<Canvas of={SidebarStories.WithHeader} />
+
+### Footer
+
+A user menu in `SidebarFooter`.
+
+<Canvas of={SidebarStories.WithFooter} />
+
+### Group
+
+`SidebarGroup` with a `SidebarGroupLabel` and `SidebarGroupContent`.
+
+<Canvas of={SidebarStories.WithGroup} />
+
+### Group action
+
+`SidebarGroupAction` adds a button to the corner of the group.
+
+<Canvas of={SidebarStories.WithGroupAction} />
+
+### Collapsible group
+
+Wrap the group in `Collapsible` and render `SidebarGroupLabel` as its trigger with `asChild`.
+
+<Canvas of={SidebarStories.WithCollapsibleGroup} />
+
+### Menu
+
+Use `asChild` on `SidebarMenuButton` to render links.
+
+<Canvas of={SidebarStories.WithMenu} />
+
+### Menu action
+
+`SidebarMenuAction` adds an independent button to an item, here a dropdown menu. `showOnHover` hides it until the item is hovered or focused.
+
+<Canvas of={SidebarStories.WithMenuAction} />
+
+### Menu badge
+
+Put `SidebarMenuBadge` right after the menu button.
+
+<Canvas of={SidebarStories.WithMenuBadge} />
+
+### Submenu
+
+Nest links with `SidebarMenuSub` and mark the current one with `isActive`.
+
+<Canvas of={SidebarStories.WithMenuSub} />
+
+### Collapsible submenu
+
+Wrap a menu item in `Collapsible` to expand its submenu on demand.
+
+<Canvas of={SidebarStories.WithCollapsibleMenu} />
+
+### Loading
+
+Show `SidebarMenuSkeleton` while the items load.
+
+<Canvas of={SidebarStories.WithMenuSkeleton} />
+
+### Controlled
+
+Use `open` and `onOpenChange` to drive the desktop sidebar from your own state.
+
+<Canvas of={SidebarStories.Controlled} />
 
 ### Floating
 
@@ -116,71 +184,17 @@ The default `collapsible="offcanvas"` slides the sidebar out of view.
 
 <Canvas of={SidebarStories.CollapsibleOffcanvas} />
 
-### Collapse to icons
-
-With `collapsible="icon"` only icons stay. Set `tooltip` on each menu button so it can still be identified.
-
-<Canvas of={SidebarStories.CollapsibleIcon} />
-
 ### Not collapsible
 
-`collapsible="none"` keeps the sidebar always visible.
+`collapsible="none"` keeps the sidebar always visible. It takes the height of its parent; set `className="h-svh"` to fill the screen.
 
 <Canvas of={SidebarStories.CollapsibleNone} />
-
-### Groups
-
-Header, several groups, per-item dropdown actions and a user menu in the footer.
-
-<Canvas of={SidebarStories.WithGroups} />
-
-### Submenus
-
-Nest links with `SidebarMenuSub` and mark the current one with `isActive`.
-
-<Canvas of={SidebarStories.WithSubmenus} />
-
-### Collapsible submenus
-
-Wrap a menu item in `Collapsible` to expand its submenu on demand.
-
-<Canvas of={SidebarStories.WithCollapsibleSubmenus} />
-
-### Outline buttons
-
-`variant="outline"` in all three sizes.
-
-<Canvas of={SidebarStories.OutlineMenuButtons} />
-
-### Badges and actions
-
-Put `SidebarMenuBadge` or `SidebarMenuAction` right after the menu button. `showOnHover` hides the action until the item is hovered or focused.
-
-<Canvas of={SidebarStories.WithBadgesAndActions} />
-
-### Loading
-
-Show `SidebarMenuSkeleton` while menu data loads.
-
-<Canvas of={SidebarStories.WithSkeleton} />
-
-### Controlled
-
-Use `open` and `onOpenChange` to drive the desktop sidebar from your own state.
-
-<Canvas of={SidebarStories.Controlled} />
 
 ### Right to left
 
 Set `dir="rtl"` on `SidebarProvider` and `Sidebar`, and `side="right"`.
 
 <Canvas of={SidebarStories.RightToLeft} />
-
-### Search input
-
-`SidebarInput` in the header.
-
-<Canvas of={SidebarStories.WithInput} />
 
 ### Mobile
 
@@ -297,7 +311,7 @@ The `dir`, `side`, `variant` and `collapsible` rows repeated on other tabs belon
     </tr>
     <tr>
       <td><kbd>Escape</kbd></td>
-      <td>Closes the mobile sheet.</td>
+      <td>Closes the mobile sheet. While a menu button with a <code>tooltip</code> has focus, the first press closes only the tooltip.</td>
     </tr>
   </tbody>
 </table>

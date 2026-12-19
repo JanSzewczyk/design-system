@@ -1,63 +1,55 @@
 import {
-  AnchorIcon,
   AudioWaveformIcon,
-  BookOpen,
+  BadgeCheckIcon,
+  BellIcon,
+  BookOpenIcon,
   BotIcon,
-  CameraIcon,
-  ChartBarIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  ChevronUpIcon,
   CommandIcon,
   CreditCardIcon,
-  DatabaseIcon,
-  DotSquareIcon,
-  FileIcon,
   FolderIcon,
   ForwardIcon,
   FrameIcon,
-  GalleryVerticalEnd,
-  HammerIcon,
-  HelpCircleIcon,
-  HomeIcon,
+  GalleryVerticalEndIcon,
+  LifeBuoyIcon,
   LogOutIcon,
-  MailboxIcon,
   MapIcon,
   MoreHorizontalIcon,
-  OptionIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   PieChartIcon,
-  PlusCircleIcon,
   PlusIcon,
-  SearchIcon,
+  SendIcon,
   Settings2Icon,
-  SettingsIcon,
-  ShareIcon,
+  SparklesIcon,
   SquareTerminalIcon,
-  Trash2Icon,
-  TrashIcon,
-  UserCircleIcon,
-  UsersIcon
+  Trash2Icon
 } from "lucide-react";
+import { Direction } from "radix-ui";
 import * as React from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import {
   Avatar,
   AvatarFallback,
+  AvatarImage,
   Button,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuShortcut
-} from "~/components";
-import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from "~/components/dropdown-menu";
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+  toast
+} from "~/components";
 import {
   Sidebar,
   SidebarContent,
@@ -80,7 +72,6 @@ import {
   SidebarMenuSubItem,
   type SidebarProps,
   SidebarProvider,
-  type SidebarProviderProps,
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
@@ -97,7 +88,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       story: { iframeHeight: 600, inline: false },
-      subtitle: "A composable sidebar navigation component with mobile support and collapsible states."
+      subtitle: "A composable, themeable and customizable sidebar component."
     },
     layout: "fullscreen"
   },
@@ -129,72 +120,337 @@ const meta = preview.meta({
   title: "Components/Sidebar"
 });
 
-const projects = [
-  { badge: "24", icon: HomeIcon, title: "Dashboard" },
-  { badge: "3", icon: FileIcon, title: "Projects" },
-  { badge: "12", icon: UsersIcon, title: "Team" }
+function getSlot(canvasElement: HTMLElement, slot: string) {
+  return canvasElement.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
+}
+
+function getVisibleTooltips() {
+  return [...document.querySelectorAll('[data-slot="tooltip-content"]')].filter(
+    (tooltip) => getComputedStyle(tooltip).display !== "none"
+  );
+}
+
+const user = { avatar: "https://github.com/shadcn.png", email: "m@example.com", name: "shadcn" };
+
+const teams = [
+  { logo: GalleryVerticalEndIcon, name: "Acme Inc", plan: "Enterprise" },
+  { logo: AudioWaveformIcon, name: "Acme Corp.", plan: "Startup" },
+  { logo: CommandIcon, name: "Evil Corp.", plan: "Free" }
 ];
 
-function AppShell({ children, ...props }: SidebarProviderProps) {
+const platform = [
+  { icon: SquareTerminalIcon, isActive: true, items: ["History", "Starred", "Settings"], title: "Playground" },
+  { icon: BotIcon, items: ["Genesis", "Explorer", "Quantum"], title: "Models" },
+  { icon: BookOpenIcon, items: ["Introduction", "Get Started", "Tutorials", "Changelog"], title: "Documentation" },
+  { icon: Settings2Icon, items: ["General", "Team", "Billing", "Limits"], title: "Settings" }
+];
+
+const projects = [
+  { badge: "24", icon: FrameIcon, name: "Design Engineering" },
+  { badge: "12", icon: PieChartIcon, name: "Sales & Marketing" },
+  { badge: "3", icon: MapIcon, name: "Travel" },
+  { badge: "21", icon: LifeBuoyIcon, name: "Support" },
+  { badge: "8", icon: SendIcon, name: "Feedback" }
+];
+
+const docsSections = [
+  { items: ["Installation", "Project Structure"], title: "Getting Started" },
+  {
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples"
+    ],
+    title: "Build Your Application"
+  },
+  {
+    items: ["Components", "File Conventions", "Functions", "next.config.js Options", "CLI", "Edge Runtime"],
+    title: "API Reference"
+  },
+  {
+    items: ["Accessibility", "Fast Refresh", "Next.js Compiler", "Supported Browsers", "Turbopack"],
+    title: "Architecture"
+  }
+];
+
+function TeamSwitcher() {
+  const { isMobile } = useSidebar();
+  const [activeTeam, setActiveTeam] = React.useState(teams[0]);
+
   return (
-    <SidebarProvider {...props}>
-      {children}
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              size="lg"
+            >
+              <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded">
+                <activeTeam.logo className="size-4" />
+              </div>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{activeTeam.name}</span>
+                <span className="truncate text-xs">{activeTeam.plan}</span>
+              </div>
+              <ChevronsUpDownIcon className="ml-auto" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
+            side={isMobile ? "bottom" : "right"}
+            sideOffset={4}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-muted-foreground text-xs">Teams</DropdownMenuLabel>
+              {teams.map((team, index) => (
+                <DropdownMenuItem className="gap-2 p-2" key={team.name} onClick={() => setActiveTeam(team)}>
+                  <div className="flex size-6 items-center justify-center rounded border">
+                    <team.logo className="size-3.5 shrink-0" />
+                  </div>
+                  {team.name}
+                  <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem className="gap-2 p-2">
+                <div className="flex size-6 items-center justify-center rounded border bg-transparent">
+                  <PlusIcon className="size-4" />
+                </div>
+                <div className="text-muted-foreground font-medium">Add team</div>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+function NavMain() {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+      <SidebarMenu>
+        {platform.map((item) => (
+          <Collapsible asChild className="group/collapsible" defaultOpen={item.isActive} key={item.title}>
+            <SidebarMenuItem>
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton tooltip={item.title}>
+                  <item.icon />
+                  <span>{item.title}</span>
+                  <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub>
+                  {item.items.map((subItem) => (
+                    <SidebarMenuSubItem key={subItem}>
+                      <SidebarMenuSubButton asChild>
+                        <a href="#">
+                          <span>{subItem}</span>
+                        </a>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </SidebarMenuItem>
+          </Collapsible>
+        ))}
+      </SidebarMenu>
+    </SidebarGroup>
+  );
+}
+
+function NavProjects() {
+  const { isMobile } = useSidebar();
+
+  return (
+    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+      <SidebarGroupLabel>Projects</SidebarGroupLabel>
+      <SidebarMenu>
+        {projects.slice(0, 3).map((project) => (
+          <SidebarMenuItem key={project.name}>
+            <SidebarMenuButton asChild>
+              <a href="#">
+                <project.icon />
+                <span>{project.name}</span>
+              </a>
+            </SidebarMenuButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuAction showOnHover>
+                  <MoreHorizontalIcon />
+                  <span className="sr-only">More</span>
+                </SidebarMenuAction>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align={isMobile ? "end" : "start"}
+                className="w-48"
+                side={isMobile ? "bottom" : "right"}
+              >
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <FolderIcon className="text-muted-foreground" />
+                    <span>View Project</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <ForwardIcon className="text-muted-foreground" />
+                    <span>Share Project</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>
+                    <Trash2Icon className="text-muted-foreground" />
+                    <span>Delete Project</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        ))}
+        <SidebarMenuItem>
+          <SidebarMenuButton className="text-sidebar-foreground/70">
+            <MoreHorizontalIcon className="text-sidebar-foreground/70" />
+            <span>More</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
+  );
+}
+
+const userMenuLabels = {
+  account: "Account",
+  billing: "Billing",
+  logOut: "Log out",
+  notifications: "Notifications",
+  upgrade: "Upgrade to Pro"
+};
+
+function NavUser({ labels = userMenuLabels }: { labels?: typeof userMenuLabels }) {
+  const { isMobile } = useSidebar();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              size="lg"
+            >
+              <Avatar className="size-8">
+                <AvatarImage alt={user.name} src={user.avatar} />
+                <AvatarFallback>CN</AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-start text-sm leading-tight">
+                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate text-xs">{user.email}</span>
+              </div>
+              <ChevronsUpDownIcon className="ms-auto size-4" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
+            side={isMobile ? "bottom" : "right"}
+            sideOffset={4}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="p-0 font-normal">
+                <div className="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
+                  <Avatar className="size-8">
+                    <AvatarImage alt={user.name} src={user.avatar} />
+                    <AvatarFallback>CN</AvatarFallback>
+                  </Avatar>
+                  <div className="grid flex-1 text-start text-sm leading-tight">
+                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="truncate text-xs">{user.email}</span>
+                  </div>
+                </div>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <SparklesIcon />
+                {labels.upgrade}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <BadgeCheckIcon />
+                {labels.account}
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CreditCardIcon />
+                {labels.billing}
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <BellIcon />
+                {labels.notifications}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <LogOutIcon />
+                {labels.logOut}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+function renderApp(args: SidebarProps) {
+  return (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarHeader>
+          <TeamSwitcher />
+        </SidebarHeader>
+        <SidebarContent>
+          <NavMain />
+          <NavProjects />
+        </SidebarContent>
+        <SidebarFooter>
+          <NavUser />
+        </SidebarFooter>
+        {args.collapsible !== "none" && <SidebarRail />}
+      </Sidebar>
       <SidebarInset>
-        <header className="flex h-14 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm font-medium">Main Content</span>
+        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <div className="flex items-center gap-2 px-4">
+            {args.collapsible !== "none" && <SidebarTrigger className="-ml-1" />}
+          </div>
         </header>
-        <div className="p-6">
-          <p className="text-muted-foreground text-sm">Select an item from the sidebar to get started.</p>
-        </div>
       </SidebarInset>
     </SidebarProvider>
   );
 }
 
-function NavSidebar(args: SidebarProps) {
-  return (
-    <Sidebar {...args}>
-      <SidebarHeader>
-        <span className="truncate px-2 font-semibold group-data-[collapsible=icon]:hidden">Acme Inc.</span>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {projects.map((item, index) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton isActive={index === 0} tooltip={item.title}>
-                    <item.icon />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarRail />
-    </Sidebar>
-  );
-}
-
-function renderNav(args: SidebarProps) {
-  return (
-    <AppShell>
-      <NavSidebar {...args} />
-    </AppShell>
-  );
-}
-
-function getSlot(canvasElement: HTMLElement, slot: string) {
-  return canvasElement.querySelector<HTMLElement>(`[data-slot="${slot}"]`) as HTMLElement;
-}
-
 export const Playground = meta.story({
-  args: { collapsible: "offcanvas", side: "left", variant: "sidebar" },
-  render: renderNav
+  args: { collapsible: "icon", side: "left", variant: "sidebar" },
+  render: renderApp
 });
 
 Playground.test("Exposes state through data attributes", async ({ canvas, canvasElement }) => {
@@ -204,9 +460,8 @@ Playground.test("Exposes state through data attributes", async ({ canvas, canvas
   await expect(sidebar).toHaveAttribute("data-side", "left");
   await expect(sidebar).toHaveAttribute("data-variant", "sidebar");
 
-  const button = canvas.getByRole("button", { name: "Dashboard" });
-  await expect(button).toHaveAttribute("data-active", "true");
-  await expect(button).toHaveAttribute("data-variant", "default");
+  const button = canvas.getByRole("button", { name: "Models" });
+  await expect(button).toHaveAttribute("data-active", "false");
   await expect(button).toHaveAttribute("data-size", "default");
 });
 
@@ -217,7 +472,7 @@ Playground.test("Trigger collapses and expands the sidebar", async ({ canvasElem
   await step("Collapse", async () => {
     await userEvent.click(trigger);
     await expect(sidebar).toHaveAttribute("data-state", "collapsed");
-    await expect(sidebar).toHaveAttribute("data-collapsible", "offcanvas");
+    await expect(sidebar).toHaveAttribute("data-collapsible", "icon");
     await expect(document.cookie).toContain("sidebar_state=false");
   });
 
@@ -249,14 +504,66 @@ Playground.test("Rail toggles the sidebar and is skipped by Tab", async ({ canva
   await expect(getSlot(canvasElement, "sidebar")).toHaveAttribute("data-state", "collapsed");
 });
 
-export const VariantSidebar = meta.story({
-  args: { variant: "sidebar" },
-  render: renderNav
+Playground.test(
+  "Tooltips of items hovered before collapsing do not stay open",
+  async ({ canvas, canvasElement, userEvent, step }) => {
+    await step("Hover the items while expanded", async () => {
+      for (const name of ["Playground", "Models", "Documentation"]) {
+        await userEvent.hover(canvas.getByRole("button", { name }));
+        await expect(getVisibleTooltips()).toHaveLength(0);
+      }
+      // Radix closes a tooltip once a later pointer move lands away from it, so move twice with real coordinates.
+      const target = getSlot(canvasElement, "sidebar-inset");
+      await userEvent.pointer([
+        { coords: { clientX: 600, clientY: 300 }, target },
+        { coords: { clientX: 610, clientY: 310 }, target }
+      ]);
+    });
+
+    await step("Collapse", async () => {
+      await userEvent.keyboard("{Control>}b{/Control}");
+      await expect(getSlot(canvasElement, "sidebar")).toHaveAttribute("data-state", "collapsed");
+      await waitFor(() => expect(getVisibleTooltips()).toHaveLength(0));
+    });
+  }
+);
+
+Playground.test("Tooltip shows only while collapsed to icons", async ({ canvas, userEvent, step }) => {
+  await step("Collapse and hover", async () => {
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await userEvent.hover(canvas.getByRole("button", { name: "Models" }));
+    await expect(await screen.findByRole("tooltip")).toHaveTextContent("Models");
+    await expect(getVisibleTooltips()).toHaveLength(1);
+  });
+
+  await step("Expand", async () => {
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await waitFor(() => expect(getVisibleTooltips()).toHaveLength(0));
+  });
+});
+
+Playground.test("Clicking an item expands its submenu", async ({ canvas, userEvent }) => {
+  await expect(canvas.queryByRole("link", { name: "Genesis" })).not.toBeInTheDocument();
+  await userEvent.click(canvas.getByRole("button", { name: "Models" }));
+  await expect(canvas.getByRole("link", { name: "Genesis" })).toBeVisible();
+});
+
+Playground.test("Action appears when its item has focus", async ({ canvas }) => {
+  const [action] = canvas.getAllByRole("button", { name: "More" });
+  await expect(getComputedStyle(action).opacity).toBe("0");
+  canvas.getByRole("link", { name: "Design Engineering" }).focus();
+  await expect(getComputedStyle(action).opacity).toBe("1");
+});
+
+Playground.test("Content scrolls without a scrollbar", async ({ canvasElement }) => {
+  const content = getSlot(canvasElement, "sidebar-content");
+  await expect(getComputedStyle(content).overflowY).toBe("auto");
+  await expect(getComputedStyle(content).scrollbarWidth).toBe("none");
 });
 
 export const VariantFloating = meta.story({
   args: { variant: "floating" },
-  render: renderNav
+  render: renderApp
 });
 
 VariantFloating.test("Marks the floating variant", async ({ canvasElement }) => {
@@ -265,7 +572,7 @@ VariantFloating.test("Marks the floating variant", async ({ canvasElement }) => 
 
 export const VariantInset = meta.story({
   args: { variant: "inset" },
-  render: renderNav
+  render: renderApp
 });
 
 VariantInset.test("Marks the inset variant", async ({ canvasElement }) => {
@@ -274,985 +581,674 @@ VariantInset.test("Marks the inset variant", async ({ canvasElement }) => {
 
 export const CollapsibleOffcanvas = meta.story({
   args: { collapsible: "offcanvas" },
-  render: renderNav
+  render: renderApp
 });
 
-export const CollapsibleIcon = meta.story({
-  args: { collapsible: "icon" },
-  render: renderNav
-});
-
-CollapsibleIcon.test("Tooltip stays closed while expanded", async ({ canvas, userEvent }) => {
-  const button = canvas.getByRole("button", { name: "Projects" });
-  await userEvent.hover(button);
-  button.focus();
-  await expect(button).not.toHaveAttribute("aria-describedby");
-  await expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-});
-
-CollapsibleIcon.test("Tooltip shows once collapsed to icons", async ({ canvas, canvasElement, userEvent, step }) => {
-  await step("Collapse to icons", async () => {
-    await userEvent.click(getSlot(canvasElement, "sidebar-trigger"));
-    await expect(getSlot(canvasElement, "sidebar")).toHaveAttribute("data-collapsible", "icon");
-  });
-
-  await step("Hover a menu button", async () => {
-    await userEvent.hover(canvas.getByRole("button", { name: "Projects" }));
-    await expect(await screen.findByRole("tooltip")).toHaveTextContent("Projects");
-  });
+CollapsibleOffcanvas.test("Slides off screen when collapsed", async ({ canvasElement, userEvent }) => {
+  await userEvent.click(getSlot(canvasElement, "sidebar-trigger"));
+  await expect(getSlot(canvasElement, "sidebar")).toHaveAttribute("data-collapsible", "offcanvas");
+  await waitFor(() =>
+    expect(getSlot(canvasElement, "sidebar-container").getBoundingClientRect().right).toBeLessThanOrEqual(0)
+  );
 });
 
 export const CollapsibleNone = meta.story({
-  args: { collapsible: "none" },
-  render: renderNav
+  args: { className: "h-svh", collapsible: "none" },
+  render: renderApp
 });
 
 CollapsibleNone.test("Has no collapsed state", async ({ canvasElement }) => {
   await expect(getSlot(canvasElement, "sidebar")).not.toHaveAttribute("data-state");
 });
 
-const data = {
-  documents: [
-    {
-      icon: DatabaseIcon,
-      name: "Data Library",
-      url: "#"
-    },
-    {
-      icon: FileIcon,
-      name: "Reports",
-      url: "#"
-    },
-    {
-      icon: FileIcon,
-      name: "Word Assistant",
-      url: "#"
-    }
-  ],
-  navClouds: [
-    {
-      icon: CameraIcon,
-      isActive: true,
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#"
-        },
-        {
-          title: "Archived",
-          url: "#"
-        }
-      ],
-      title: "Capture",
-      url: "#"
-    },
-    {
-      icon: FileIcon,
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#"
-        },
-        {
-          title: "Archived",
-          url: "#"
-        }
-      ],
-      title: "Proposal",
-      url: "#"
-    },
-    {
-      icon: FileIcon,
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#"
-        },
-        {
-          title: "Archived",
-          url: "#"
-        }
-      ],
-      title: "Prompts",
-      url: "#"
-    }
-  ],
-  navMain: [
-    {
-      icon: HomeIcon,
-      title: "Dashboard",
-      url: "#"
-    },
-    {
-      icon: AnchorIcon,
-      title: "Lifecycle",
-      url: "#"
-    },
-    {
-      icon: ChartBarIcon,
-      title: "Analytics",
-      url: "#"
-    },
-    {
-      icon: FileIcon,
-      title: "Projects",
-      url: "#"
-    },
-    {
-      icon: UsersIcon,
-      title: "Team",
-      url: "#"
-    }
-  ],
-  navSecondary: [
-    {
-      icon: SettingsIcon,
-      title: "Settings",
-      url: "#"
-    },
-    {
-      icon: HelpCircleIcon,
-      title: "Get Help",
-      url: "#"
-    },
-    {
-      icon: SearchIcon,
-      title: "Search",
-      url: "#"
-    }
-  ],
-  user: {
-    email: "m@example.com",
-    name: "shadcn"
-  }
-};
-
-function GroupsSidebar(args: SidebarProps) {
-  const { isMobile } = useSidebar();
-
-  return (
-    <Sidebar {...args}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <a href="#">
-                <HammerIcon className="size-5!" />
-                <span className="text-base font-semibold">Acme Inc.</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent className="flex flex-col gap-2">
-            <SidebarMenu>
-              <SidebarMenuItem className="flex items-center gap-2">
-                <SidebarMenuButton
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
-                  tooltip="Quick Create"
-                >
-                  <PlusCircleIcon />
-                  <span>Quick Create</span>
-                </SidebarMenuButton>
-                <Button className="size-8 group-data-[collapsible=icon]:opacity-0" size="icon" variant="outline">
-                  <MailboxIcon />
-                  <span className="sr-only">Inbox</span>
-                </Button>
-              </SidebarMenuItem>
-            </SidebarMenu>
-            <SidebarMenu>
-              {data.navMain.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton tooltip={item.title}>
-                    {item.icon && <item.icon />}
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Documents</SidebarGroupLabel>
+export const WithHeader = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarHeader>
           <SidebarMenu>
-            {data.documents.map((item) => (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton asChild>
-                  <a href={item.url}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </a>
-                </SidebarMenuButton>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <SidebarMenuAction className="data-[state=open]:bg-accent" showOnHover>
-                      <OptionIcon />
-                      <span className="sr-only">More</span>
-                    </SidebarMenuAction>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align={isMobile ? "end" : "start"}
-                    className="w-24 rounded"
-                    side={isMobile ? "bottom" : "right"}
-                  >
-                    <DropdownMenuItem>
-                      <FolderIcon />
-                      <span>Open</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <ShareIcon />
-                      <span>Share</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="error">
-                      <TrashIcon />
-                      <span>Delete</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </SidebarMenuItem>
-            ))}
             <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
-                <DotSquareIcon className="text-sidebar-foreground/70" />
-                <span>More</span>
-              </SidebarMenuButton>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+                    Select Workspace
+                    <ChevronDownIcon className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-(--radix-popper-anchor-width)">
+                  <DropdownMenuItem>
+                    <span>Acme Inc</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>Acme Corp.</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarHeader>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-12 items-center justify-between px-4">
+          <SidebarTrigger />
+        </header>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+});
 
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {data.navSecondary.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
+WithHeader.test("Opens the workspace menu", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Select Workspace" }));
+  await waitFor(() => expect(screen.getByRole("menuitem", { name: "Acme Inc" })).toBeVisible());
+});
+
+export const WithFooter = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarHeader />
+        <SidebarContent />
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+                    Username
+                    <ChevronUpIcon className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-(--radix-popper-anchor-width)" side="top">
+                  <DropdownMenuItem>
+                    <span>Account</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>Billing</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-12 items-center justify-between px-4">
+          <SidebarTrigger />
+        </header>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+});
+
+export const WithGroup = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Help</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <LifeBuoyIcon />
+                    Support
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      {/* Footer */}
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                  size="lg"
-                >
-                  <Avatar className="size-8">
-                    <AvatarFallback>CN</AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{data.user.name}</span>
-                    <span className="text-muted-foreground truncate text-xs">{data.user.email}</span>
-                  </div>
-                  <OptionIcon className="ml-auto size-4" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded"
-                side={isMobile ? "bottom" : "right"}
-                sideOffset={4}
-              >
-                <DropdownMenuLabel className="p-0 font-normal">
-                  <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="size-8">
-                      <AvatarFallback>CN</AvatarFallback>
-                    </Avatar>
-                    <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="text-foreground truncate font-medium">{data.user.name}</span>
-                      <span className="text-muted-foreground truncate text-xs">{data.user.email}</span>
-                    </div>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <UserCircleIcon />
-                    Account
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <CreditCardIcon />
-                    Billing
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <MailboxIcon />
-                    Notifications
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <LogOutIcon />
-                  Log out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
-  );
-}
-
-// -- WithSubmenus ----------------------------------------------------------
-
-const submenusData = {
-  navMain: [
-    {
-      items: [
-        {
-          title: "Installation",
-          url: "#"
-        },
-        {
-          title: "Project Structure",
-          url: "#"
-        }
-      ],
-      title: "Getting Started",
-      url: "#"
-    },
-    {
-      items: [
-        {
-          title: "Routing",
-          url: "#"
-        },
-        {
-          isActive: true,
-          title: "Data Fetching",
-          url: "#"
-        },
-        {
-          title: "Rendering",
-          url: "#"
-        },
-        {
-          title: "Caching",
-          url: "#"
-        },
-        {
-          title: "Styling",
-          url: "#"
-        },
-        {
-          title: "Optimizing",
-          url: "#"
-        },
-        {
-          title: "Configuring",
-          url: "#"
-        },
-        {
-          title: "Testing",
-          url: "#"
-        },
-        {
-          title: "Authentication",
-          url: "#"
-        },
-        {
-          title: "Deploying",
-          url: "#"
-        },
-        {
-          title: "Upgrading",
-          url: "#"
-        },
-        {
-          title: "Examples",
-          url: "#"
-        }
-      ],
-      title: "Build Your Application",
-      url: "#"
-    },
-    {
-      items: [
-        {
-          title: "Components",
-          url: "#"
-        },
-        {
-          title: "File Conventions",
-          url: "#"
-        },
-        {
-          title: "Functions",
-          url: "#"
-        },
-        {
-          title: "next.config.js Options",
-          url: "#"
-        },
-        {
-          title: "CLI",
-          url: "#"
-        },
-        {
-          title: "Edge Runtime",
-          url: "#"
-        }
-      ],
-      title: "API Reference",
-      url: "#"
-    },
-    {
-      items: [
-        {
-          title: "Accessibility",
-          url: "#"
-        },
-        {
-          title: "Fast Refresh",
-          url: "#"
-        },
-        {
-          title: "Next.js Compiler",
-          url: "#"
-        },
-        {
-          title: "Supported Browsers",
-          url: "#"
-        },
-        {
-          title: "Turbopack",
-          url: "#"
-        }
-      ],
-      title: "Architecture",
-      url: "#"
-    },
-    {
-      items: [
-        {
-          title: "Contribution Guide",
-          url: "#"
-        }
-      ],
-      title: "Community",
-      url: "#"
-    }
-  ]
-};
-
-export const WithGroups = meta.story({
-  render: (args) => (
-    <AppShell>
-      <GroupsSidebar {...args} />
-    </AppShell>
-  )
-});
-
-function SubmenusSidebar(args: SidebarProps) {
-  return (
-    <Sidebar {...args}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild size="lg">
-              <a href="#">
-                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded">
-                  <GalleryVerticalEnd className="size-4" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-medium">Documentation</span>
-                  <span className="">v1.0.0</span>
-                </div>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {submenusData.navMain.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild>
-                  <a className="font-medium" href={item.url}>
-                    {item.title}
-                  </a>
-                </SidebarMenuButton>
-                {item.items?.length ? (
-                  <SidebarMenuSub>
-                    {item.items.map((item) => (
-                      <SidebarMenuSubItem key={item.title}>
-                        <SidebarMenuSubButton asChild isActive={item.isActive}>
-                          <a href={item.url}>{item.title}</a>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                ) : null}
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-      <SidebarRail />
-    </Sidebar>
-  );
-}
-
-export const WithSubmenus = meta.story({
-  render: (args) => (
-    <AppShell>
-      <SubmenusSidebar {...args} />
-    </AppShell>
-  )
-});
-
-WithSubmenus.test("Marks the current sub item", async ({ canvas }) => {
-  await expect(canvas.getByRole("link", { name: "Data Fetching" })).toHaveAttribute("data-active", "true");
-  await expect(canvas.getByRole("link", { name: "Routing" })).toHaveAttribute("data-active", "false");
-});
-
-const collapsibleData = {
-  navMain: [
-    {
-      icon: SquareTerminalIcon,
-      isActive: true,
-      items: [
-        {
-          title: "History",
-          url: "#"
-        },
-        {
-          title: "Starred",
-          url: "#"
-        },
-        {
-          title: "Settings",
-          url: "#"
-        }
-      ],
-      title: "Playground",
-      url: "#"
-    },
-    {
-      icon: BotIcon,
-      items: [
-        {
-          title: "Genesis",
-          url: "#"
-        },
-        {
-          title: "Explorer",
-          url: "#"
-        },
-        {
-          title: "Quantum",
-          url: "#"
-        }
-      ],
-      title: "Models",
-      url: "#"
-    },
-    {
-      icon: BookOpen,
-      items: [
-        {
-          title: "Introduction",
-          url: "#"
-        },
-        {
-          title: "Get Started",
-          url: "#"
-        },
-        {
-          title: "Tutorials",
-          url: "#"
-        },
-        {
-          title: "Changelog",
-          url: "#"
-        }
-      ],
-      title: "Documentation",
-      url: "#"
-    },
-    {
-      icon: Settings2Icon,
-      items: [
-        {
-          title: "General",
-          url: "#"
-        },
-        {
-          title: "Team",
-          url: "#"
-        },
-        {
-          title: "Billing",
-          url: "#"
-        },
-        {
-          title: "Limits",
-          url: "#"
-        }
-      ],
-      title: "Settings",
-      url: "#"
-    }
-  ],
-  projects: [
-    {
-      icon: FrameIcon,
-      name: "Design Engineering",
-      url: "#"
-    },
-    {
-      icon: PieChartIcon,
-      name: "Sales & Marketing",
-      url: "#"
-    },
-    {
-      icon: MapIcon,
-      name: "Travel",
-      url: "#"
-    }
-  ],
-  teams: [
-    {
-      logo: GalleryVerticalEnd,
-      name: "Acme Inc",
-      plan: "Enterprise"
-    },
-    {
-      logo: AudioWaveformIcon,
-      name: "Acme Corp.",
-      plan: "Startup"
-    },
-    {
-      logo: CommandIcon,
-      name: "Evil Corp.",
-      plan: "Free"
-    }
-  ],
-  user: {
-    email: "m@example.com",
-    name: "shadcn"
-  }
-};
-
-function CollapsibleSubmenusSidebar(args: SidebarProps) {
-  const { isMobile } = useSidebar();
-  const [activeTeam, setActiveTeam] = React.useState(collapsibleData.teams[0]);
-
-  return (
-    <Sidebar {...args}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                  size="lg"
-                >
-                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded">
-                    <activeTeam.logo className="size-4" />
-                  </div>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{activeTeam.name}</span>
-                    <span className="truncate text-xs">{activeTeam.plan}</span>
-                  </div>
-                  <ChevronsUpDownIcon className="ml-auto" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded"
-                side={isMobile ? "bottom" : "right"}
-                sideOffset={4}
-              >
-                <DropdownMenuLabel>Teams</DropdownMenuLabel>
-                {collapsibleData.teams.map((team, index) => (
-                  <DropdownMenuItem className="gap-2 p-2" key={team.name} onClick={() => setActiveTeam(team)}>
-                    <div className="flex size-6 items-center justify-center rounded border">
-                      <team.logo className="size-3.5 shrink-0" />
-                    </div>
-                    {team.name}
-                    <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="gap-2 p-2">
-                  <div className="flex size-6 items-center justify-center rounded border bg-transparent">
-                    <PlusIcon className="size-4" />
-                  </div>
-                  <div className="text-muted-foreground font-medium">Add team</div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Platform</SidebarGroupLabel>
-          <SidebarMenu>
-            {collapsibleData.navMain.map((item) => (
-              <Collapsible asChild className="group/collapsible" defaultOpen={item.isActive} key={item.title}>
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton isActive={item.isActive} tooltip={item.title}>
-                      {item.icon && <item.icon />}
-                      <span>{item.title}</span>
-                      <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                  <SidebarMenuButton>
+                    <SendIcon />
+                    Feedback
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+export const WithGroupAction = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Projects</SidebarGroupLabel>
+            <SidebarGroupAction onClick={() => toast("You clicked the group action!")} title="Add Project">
+              <PlusIcon /> <span className="sr-only">Add Project</span>
+            </SidebarGroupAction>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {projects.slice(0, 3).map((project) => (
+                  <SidebarMenuItem key={project.name}>
+                    <SidebarMenuButton asChild>
+                      <a href="#">
+                        <project.icon />
+                        <span>{project.name}</span>
+                      </a>
                     </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+WithGroupAction.test("Runs the group action", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Add Project" }));
+  await expect(await screen.findByText("You clicked the group action!")).toBeInTheDocument();
+});
+
+export const WithCollapsibleGroup = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <Collapsible className="group/collapsible" defaultOpen>
+            <SidebarGroup>
+              <SidebarGroupLabel
+                asChild
+                className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sm"
+              >
+                <CollapsibleTrigger>
+                  Help
+                  <ChevronDownIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                </CollapsibleTrigger>
+              </SidebarGroupLabel>
+              <CollapsibleContent>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton>
+                        <LifeBuoyIcon />
+                        Support
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton>
+                        <SendIcon />
+                        Feedback
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </CollapsibleContent>
+            </SidebarGroup>
+          </Collapsible>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+WithCollapsibleGroup.test("Label collapses the group", async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole("button", { name: "Support" })).toBeVisible();
+  await userEvent.click(canvas.getByRole("button", { name: "Help" }));
+  await waitFor(() => expect(canvas.queryByRole("button", { name: "Support" })).not.toBeInTheDocument());
+});
+
+export const WithMenu = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Projects</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {projects.map((project) => (
+                  <SidebarMenuItem key={project.name}>
+                    <SidebarMenuButton asChild>
+                      <a href="#">
+                        <project.icon />
+                        <span>{project.name}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+WithMenu.test("Renders the menu buttons as links", async ({ canvas }) => {
+  await expect(canvas.getAllByRole("link")).toHaveLength(5);
+  await expect(canvas.getByRole("link", { name: "Travel" })).toHaveAttribute("data-slot", "sidebar-menu-button");
+});
+
+export const WithMenuAction = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Projects</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {projects.map((project) => (
+                  <SidebarMenuItem key={project.name}>
+                    <SidebarMenuButton asChild className="group-has-[[data-state=open]]/menu-item:bg-sidebar-accent">
+                      <a href="#">
+                        <project.icon />
+                        <span>{project.name}</span>
+                      </a>
+                    </SidebarMenuButton>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuAction>
+                          <MoreHorizontalIcon />
+                          <span className="sr-only">More</span>
+                        </SidebarMenuAction>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" side="right">
+                        <DropdownMenuItem>
+                          <span>Edit Project</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <span>Delete Project</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+WithMenuAction.test("Opens the menu of an item", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getAllByRole("button", { name: "More" })[0]);
+  await waitFor(() => expect(screen.getByRole("menuitem", { name: "Edit Project" })).toBeVisible());
+});
+
+export const WithMenuSub = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {docsSections.map((section) => (
+                  <SidebarMenuItem key={section.title}>
+                    <SidebarMenuButton asChild>
+                      <a href="#">
+                        <span>{section.title}</span>
+                      </a>
+                    </SidebarMenuButton>
                     <SidebarMenuSub>
-                      {item.items?.map((subItem) => (
-                        <SidebarMenuSubItem key={subItem.title}>
+                      {section.items.map((item) => (
+                        <SidebarMenuSubItem key={item}>
                           <SidebarMenuSubButton asChild>
-                            <a href={subItem.url}>
-                              <span>{subItem.title}</span>
+                            <a href="#">
+                              <span>{item}</span>
                             </a>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       ))}
                     </SidebarMenuSub>
-                  </CollapsibleContent>
-                </SidebarMenuItem>
-              </Collapsible>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarSeparator className="mx-0" />
-        <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Projects</SidebarGroupLabel>
-          <SidebarMenu>
-            {collapsibleData.projects.map((item) => (
-              <SidebarMenuItem key={item.name}>
-                <SidebarMenuButton asChild>
-                  <a href={item.url}>
-                    <item.icon />
-                    <span>{item.name}</span>
-                  </a>
-                </SidebarMenuButton>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <SidebarMenuAction showOnHover>
-                      <MoreHorizontalIcon />
-                      <span className="sr-only">More</span>
-                    </SidebarMenuAction>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align={isMobile ? "end" : "start"}
-                    className="w-48 rounded"
-                    side={isMobile ? "bottom" : "right"}
-                  >
-                    <DropdownMenuItem>
-                      <FolderIcon className="text-muted-foreground" />
-                      <span>View Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <ForwardIcon className="text-muted-foreground" />
-                      <span>Share Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Trash2Icon className="text-muted-foreground" />
-                      <span>Delete Project</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </SidebarMenuItem>
-            ))}
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
-                <MoreHorizontalIcon className="text-sidebar-foreground/70" />
-                <span>More</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+export const WithCollapsibleMenu = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {docsSections.map((section, index) => (
+                  <Collapsible className="group/collapsible" defaultOpen={index === 0} key={section.title}>
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton>
+                          <span>{section.title}</span>
+                          <ChevronRightIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {section.items.map((item) => (
+                            <SidebarMenuSubItem key={item}>
+                              <SidebarMenuSubButton asChild>
+                                <a href="#">
+                                  <span>{item}</span>
+                                </a>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+export const WithMenuBadge = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Projects</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {projects.map((project) => (
+                  <SidebarMenuItem key={project.name}>
+                    <SidebarMenuButton asChild className="group-has-[[data-state=open]]/menu-item:bg-sidebar-accent">
+                      <a href="#">
+                        <project.icon />
+                        <span>{project.name}</span>
+                      </a>
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge>{project.badge}</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+WithMenuBadge.test("Only an active item's badge takes the accent colour", async ({ canvas, canvasElement }) => {
+  getSlot(canvasElement, "sidebar").style.setProperty("--sidebar-accent-foreground", "rgb(255, 0, 0)");
+  const badge = canvas.getByText("24");
+
+  await expect(getComputedStyle(badge).color).not.toBe("rgb(255, 0, 0)");
+  canvas.getByRole("link", { name: "Design Engineering" }).setAttribute("data-active", "true");
+  await expect(getComputedStyle(badge).color).toBe("rgb(255, 0, 0)");
+});
+
+async function fetchProjects() {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  return projects;
+}
+
+function LoadedProjects({ request }: { request: Promise<typeof projects> }) {
+  return (
+    <SidebarMenu>
+      {React.use(request).map((project) => (
+        <SidebarMenuItem key={project.name}>
+          <SidebarMenuButton asChild>
+            <a href="#">
+              <project.icon />
+              <span>{project.name}</span>
+            </a>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
   );
 }
 
-export const WithCollapsibleSubmenus = meta.story({
-  render: (args) => (
-    <AppShell>
-      <CollapsibleSubmenusSidebar {...args} />
-    </AppShell>
-  )
+export const WithMenuSkeleton = meta.story({
+  render: function MenuSkeletonSidebar(args) {
+    const [request] = React.useState(fetchProjects);
+
+    return (
+      <SidebarProvider>
+        <Sidebar {...args}>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Projects</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <React.Suspense
+                  fallback={
+                    <SidebarMenu>
+                      {projects.map((project) => (
+                        <SidebarMenuItem key={project.name}>
+                          <SidebarMenuSkeleton showIcon />
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  }
+                >
+                  <LoadedProjects request={request} />
+                </React.Suspense>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    );
+  }
 });
 
-WithCollapsibleSubmenus.test("Clicking an item expands its submenu", async ({ canvas, userEvent }) => {
-  await expect(canvas.queryByRole("link", { name: "Genesis" })).not.toBeInTheDocument();
-  await userEvent.click(canvas.getByRole("button", { name: "Models" }));
-  await expect(canvas.getByRole("link", { name: "Genesis" })).toBeVisible();
-});
-
-export const OutlineMenuButtons = meta.story({
-  render: (args) => (
-    <AppShell>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarMenu className="gap-2">
-              {(["sm", "default", "lg"] as const).map((size) => (
-                <SidebarMenuItem key={size}>
-                  <SidebarMenuButton size={size} variant="outline">
-                    <FileIcon />
-                    <span>Outline {size}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </AppShell>
-  )
-});
-
-OutlineMenuButtons.test("Draws the outline as a box shadow", async ({ canvas }) => {
-  const button = canvas.getByRole("button", { name: "Outline default" });
-  await expect(button).toHaveAttribute("data-variant", "outline");
-  await expect(getComputedStyle(button).boxShadow).toContain("0px 0px 0px 1px");
-});
-
-export const WithBadgesAndActions = meta.story({
-  render: (args) => (
-    <AppShell>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-            <SidebarGroupAction aria-label="Add project">
-              <PlusIcon />
-            </SidebarGroupAction>
-            <SidebarMenu>
-              {projects.map((item, index) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton isActive={index === 0}>
-                    <item.icon />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                  <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                </SidebarMenuItem>
-              ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton>
-                  <SettingsIcon />
-                  <span>Settings</span>
-                </SidebarMenuButton>
-                <SidebarMenuAction aria-label="Settings options" showOnHover>
-                  <MoreHorizontalIcon />
-                </SidebarMenuAction>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </AppShell>
-  )
-});
-
-WithBadgesAndActions.test("Only the active item's badge takes the accent colour", async ({ canvas, canvasElement }) => {
-  getSlot(canvasElement, "sidebar").style.setProperty("--sidebar-accent-foreground", "rgb(255, 0, 0)");
-
-  await expect(getComputedStyle(canvas.getByText("24")).color).toBe("rgb(255, 0, 0)");
-  await expect(getComputedStyle(canvas.getByText("3")).color).not.toBe("rgb(255, 0, 0)");
-});
-
-WithBadgesAndActions.test("Action appears when its item has focus", async ({ canvas }) => {
-  const action = canvas.getByRole("button", { name: "Settings options" });
-  await expect(getComputedStyle(action).opacity).toBe("0");
-  canvas.getByRole("button", { name: "Settings" }).focus();
-  await expect(getComputedStyle(action).opacity).toBe("1");
-});
-
-export const WithSkeleton = meta.story({
-  render: (args) => (
-    <AppShell>
-      <Sidebar {...args}>
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarMenu>
-              {["inbox", "drafts", "sent", "archive", "trash"].map((id) => (
-                <SidebarMenuItem key={id}>
-                  <SidebarMenuSkeleton showIcon />
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </AppShell>
-  )
-});
-
-WithSkeleton.test("Renders icon and text placeholders", async ({ canvasElement }) => {
+WithMenuSkeleton.test("Shows placeholders until the items load", async ({ canvas, canvasElement }) => {
   await expect(canvasElement.querySelectorAll('[data-sidebar="menu-skeleton-icon"]')).toHaveLength(5);
   await expect(canvasElement.querySelectorAll('[data-sidebar="menu-skeleton-text"]')).toHaveLength(5);
+  await expect(await canvas.findByRole("link", { name: "Travel" }, { timeout: 5000 })).toBeVisible();
+  await expect(canvasElement.querySelector('[data-slot="sidebar-menu-skeleton"]')).not.toBeInTheDocument();
 });
 
-function ControlledShell(args: SidebarProps) {
-  const [open, setOpen] = React.useState(false);
-
-  return (
-    <SidebarProvider onOpenChange={setOpen} open={open}>
-      <NavSidebar {...args} />
-      <SidebarInset className="items-start gap-4 p-6">
-        <Button onClick={() => setOpen((value) => !value)} variant="outline">
-          Toggle from outside
-        </Button>
-        <SidebarTrigger />
-        <p className="text-sm">Sidebar is {open ? "open" : "closed"}</p>
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
-
 export const Controlled = meta.story({
-  args: { collapsible: "icon" },
-  render: (args) => <ControlledShell {...args} />
+  render: function ControlledSidebar(args) {
+    const [open, setOpen] = React.useState(true);
+
+    return (
+      <SidebarProvider onOpenChange={setOpen} open={open}>
+        <Sidebar {...args}>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Projects</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {projects.map((project) => (
+                    <SidebarMenuItem key={project.name}>
+                      <SidebarMenuButton asChild>
+                        <a href="#">
+                          <project.icon />
+                          <span>{project.name}</span>
+                        </a>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-12 items-center justify-between px-4">
+            <Button onClick={() => setOpen((open) => !open)} size="sm" variant="ghost">
+              {open ? <PanelLeftCloseIcon /> : <PanelLeftOpenIcon />}
+              <span>{open ? "Close" : "Open"} Sidebar</span>
+            </Button>
+          </header>
+        </SidebarInset>
+      </SidebarProvider>
+    );
+  }
 });
 
 Controlled.test("Follows the open prop and reports changes", async ({ canvas, canvasElement, userEvent, step }) => {
   const sidebar = getSlot(canvasElement, "sidebar");
-  await expect(sidebar).toHaveAttribute("data-state", "collapsed");
+  await expect(sidebar).toHaveAttribute("data-state", "expanded");
 
-  await step("External state opens it", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Toggle from outside" }));
-    await expect(sidebar).toHaveAttribute("data-state", "expanded");
+  await step("External state closes it", async () => {
+    await userEvent.click(canvas.getByRole("button", { name: "Close Sidebar" }));
+    await expect(sidebar).toHaveAttribute("data-state", "collapsed");
   });
 
-  await step("Trigger reports the next state", async () => {
-    await userEvent.click(getSlot(canvasElement, "sidebar-trigger"));
-    await expect(canvas.getByText("Sidebar is closed")).toBeVisible();
-    await expect(sidebar).toHaveAttribute("data-state", "collapsed");
+  await step("The shortcut reports the next state", async () => {
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await expect(canvas.getByRole("button", { name: "Close Sidebar" })).toBeVisible();
+    await expect(sidebar).toHaveAttribute("data-state", "expanded");
   });
 });
 
+const arabicPlatform = [
+  { icon: SquareTerminalIcon, isActive: true, items: ["السجل", "المميز", "الإعدادات"], title: "ملعب" },
+  { icon: BotIcon, items: ["جينيسيس", "إكسبلورر", "كوانتوم"], title: "النماذج" },
+  { icon: BookOpenIcon, items: ["مقدمة", "ابدأ", "الدروس", "سجل التغييرات"], title: "التوثيق" },
+  { icon: Settings2Icon, items: ["عام", "الفريق", "الفوترة", "الحدود"], title: "الإعدادات" }
+];
+
+const arabicProjects = [
+  { icon: FrameIcon, name: "هندسة التصميم" },
+  { icon: PieChartIcon, name: "المبيعات والتسويق" },
+  { icon: MapIcon, name: "السفر" }
+];
+
 export const RightToLeft = meta.story({
-  args: { dir: "rtl", side: "right" },
+  args: { collapsible: "icon", dir: "rtl", side: "right" },
   render: (args) => (
-    <AppShell dir="rtl">
-      <NavSidebar {...args} />
-    </AppShell>
+    <Direction.Provider dir="rtl">
+      <SidebarProvider dir="rtl">
+        <Sidebar {...args}>
+          <SidebarHeader>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild size="lg">
+                  <a href="#">
+                    <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded">
+                      <GalleryVerticalEndIcon className="size-4" />
+                    </div>
+                    <div className="flex flex-col gap-0.5 leading-none">
+                      <span className="font-medium">شركة أكمي</span>
+                      <span>المؤسسة</span>
+                    </div>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>المنصة</SidebarGroupLabel>
+              <SidebarMenu>
+                {arabicPlatform.map((item) => (
+                  <Collapsible asChild className="group/collapsible" defaultOpen={item.isActive} key={item.title}>
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip={item.title}>
+                          <item.icon />
+                          <span>{item.title}</span>
+                          <ChevronRightIcon className="ms-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180 rtl:group-data-[state=open]/collapsible:rotate-90" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.items.map((subItem) => (
+                            <SidebarMenuSubItem key={subItem}>
+                              <SidebarMenuSubButton asChild>
+                                <a href="#">
+                                  <span>{subItem}</span>
+                                </a>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+            <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel>المشاريع</SidebarGroupLabel>
+              <SidebarMenu>
+                {arabicProjects.map((project) => (
+                  <SidebarMenuItem key={project.name}>
+                    <SidebarMenuButton asChild>
+                      <a href="#">
+                        <project.icon />
+                        <span>{project.name}</span>
+                      </a>
+                    </SidebarMenuButton>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <SidebarMenuAction showOnHover>
+                          <MoreHorizontalIcon />
+                          <span className="sr-only">المزيد</span>
+                        </SidebarMenuAction>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-48" side="left">
+                        <DropdownMenuItem>
+                          <FolderIcon className="text-muted-foreground" />
+                          <span>عرض المشروع</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <ForwardIcon className="text-muted-foreground" />
+                          <span>مشاركة المشروع</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem>
+                          <Trash2Icon className="text-muted-foreground" />
+                          <span>حذف المشروع</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </SidebarMenuItem>
+                ))}
+                <SidebarMenuItem>
+                  <SidebarMenuButton className="text-sidebar-foreground/70">
+                    <MoreHorizontalIcon className="text-sidebar-foreground/70" />
+                    <span>المزيد</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter>
+            <NavUser
+              labels={{
+                account: "الحساب",
+                billing: "الفوترة",
+                logOut: "تسجيل الخروج",
+                notifications: "الإشعارات",
+                upgrade: "ترقية إلى Pro"
+              }}
+            />
+          </SidebarFooter>
+          <SidebarRail />
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+            <div className="flex items-center gap-2 px-4">
+              <SidebarTrigger className="-ms-1" />
+            </div>
+          </header>
+        </SidebarInset>
+      </SidebarProvider>
+    </Direction.Provider>
   )
 });
 
@@ -1262,41 +1258,17 @@ RightToLeft.test("Sits on the right and mirrors the trigger icon", async ({ canv
   await expect(getComputedStyle(icon).rotate).toBe("180deg");
 });
 
-export const WithInput = meta.story({
-  render: (args) => (
-    <AppShell>
-      <Sidebar {...args}>
-        <SidebarHeader>
-          <SidebarInput aria-label="Search" placeholder="Search..." />
-        </SidebarHeader>
-        <SidebarSeparator />
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Recent</SidebarGroupLabel>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton>
-                  <SearchIcon />
-                  <span>Quarterly report</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-    </AppShell>
-  )
-});
-
-WithInput.test("Accepts a search query", async ({ canvas, userEvent }) => {
-  const input = canvas.getByRole("textbox", { name: "Search" });
-  await userEvent.type(input, "report");
-  await expect(input).toHaveValue("report");
+RightToLeft.test("Places the action opposite the icon", async ({ canvas }) => {
+  const link = canvas.getByRole("link", { name: "السفر" });
+  const icon = link.querySelector("svg") as SVGElement;
+  const action = link.parentElement?.querySelector('[data-sidebar="menu-action"]') as HTMLElement;
+  await expect(action.getBoundingClientRect().right).toBeLessThan(icon.getBoundingClientRect().left);
 });
 
 export const Mobile = meta.story({
+  args: { collapsible: "icon" },
   globals: { viewport: { value: "mobile1" } },
-  render: renderNav
+  render: renderApp
 });
 
 Mobile.test("Trigger opens the sidebar as a sheet and Escape closes it", async ({ canvasElement, userEvent, step }) => {
