@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarContentProps = React.ComponentProps<"div">;
 
+/** Scrollable area between the header and the footer. */
 export function SidebarContent({ className, ...props }: SidebarContentProps) {
   return (
     <div

@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarMenuSubItemProps = React.ComponentProps<"li">;
 
+/** One row of a nested list. */
 export function SidebarMenuSubItem({ className, ...props }: SidebarMenuSubItemProps) {
   return (
     <li

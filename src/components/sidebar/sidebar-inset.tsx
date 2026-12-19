@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarInsetProps = React.ComponentProps<"main">;
 
+/** Main content area next to the sidebar. */
 export function SidebarInset({ className, ...props }: SidebarInsetProps) {
   return (
     <main

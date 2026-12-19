@@ -8,11 +8,27 @@ import { useSidebarContext } from "./sidebar.context";
 import { type SidebarCollapsible, type SidebarSide, type SidebarVariant } from "./sidebar.types";
 
 export type SidebarProps = React.ComponentProps<"div"> & {
+  /**
+   * Edge of the screen the sidebar sits on.
+   * @default "left"
+   */
   side?: SidebarSide;
+  /**
+   * `sidebar` is flush with the edge, `floating` is a detached card, `inset` frames the main content
+   * (wrap it in `SidebarInset`).
+   * @default "sidebar"
+   */
   variant?: SidebarVariant;
+  /**
+   * How the sidebar collapses: slides off screen, shrinks to icons, or not at all.
+   * @default "offcanvas"
+   */
   collapsible?: SidebarCollapsible;
+  /** Text direction, passed to the mobile sheet. */
+  dir?: string;
 };
 
+/** The sidebar panel. Becomes a sheet on screens narrower than 768px. */
 export function Sidebar({
   side = "left",
   variant = "sidebar",

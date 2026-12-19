@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarGroupContentProps = React.ComponentProps<"div">;
 
+/** Body of a group. */
 export function SidebarGroupContent({ className, ...props }: SidebarGroupContentProps) {
   return (
     <div
