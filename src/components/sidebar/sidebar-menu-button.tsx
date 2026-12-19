@@ -61,7 +61,9 @@ export function SidebarMenuButton({
   }
 
   if (typeof tooltip === "string") {
-    tooltip = { children: tooltip };
+    tooltip = {
+      children: tooltip
+    };
   }
 
   return (
