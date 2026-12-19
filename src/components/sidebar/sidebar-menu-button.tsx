@@ -43,6 +43,7 @@ export function SidebarMenuButton({
 }: SidebarMenuButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
   const { isMobile, state } = useSidebarContext("SidebarMenuButton");
+  const [tooltipOpen, setTooltipOpen] = React.useState(false);
 
   const button = (
     <Comp
@@ -64,13 +65,13 @@ export function SidebarMenuButton({
     tooltip = { children: tooltip };
   }
 
-  // Hidden content is not mounted: it would still take the Escape key from the layer below, e.g. the mobile sheet.
+  // Kept closed rather than hidden: an open hidden tooltip takes the Escape key from the layer below, e.g. the mobile sheet.
   const { hidden = state !== "collapsed" || isMobile, ...contentProps } = tooltip;
 
   return (
-    <Tooltip>
+    <Tooltip onOpenChange={setTooltipOpen} open={!hidden && tooltipOpen}>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      {hidden ? null : <TooltipContent align="center" side="right" {...contentProps} />}
+      <TooltipContent align="center" side="right" {...contentProps} />
     </Tooltip>
   );
 }
