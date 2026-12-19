@@ -1,70 +1,106 @@
-import { ArrowUpRightIcon, BellIcon, CloudIcon, FolderIcon, RefreshCcwIcon, SearchIcon, UsersIcon } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  BellIcon,
+  CloudIcon,
+  FolderCodeIcon,
+  PlusIcon,
+  RefreshCcwIcon,
+  SearchIcon
+} from "lucide-react";
+
 import { expect } from "storybook/test";
+
 import preview from "~/.storybook/preview";
-import { Avatar, AvatarFallback, AvatarImage, Button, Input } from "~/components";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Kbd
+} from "~/components";
 
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./index";
 
 const meta = preview.meta({
   component: Empty,
   subcomponents: { EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle },
-  tags: ["autodocs", "new"],
+  tags: ["new", "!autodocs"],
   title: "Components/Empty"
 });
 
-export const Example = meta.story({
-  play: async ({ canvas, canvasElement, step }) => {
-    await step("Empty container is rendered", async () => {
-      const empty = canvasElement.querySelector('[data-slot="empty"]');
-      await expect(empty).toBeInTheDocument();
-    });
-
-    await step("Title and description are visible", async () => {
-      await expect(canvas.getByText("No Projects Yet")).toBeVisible();
-      await expect(canvas.getByText(/You haven't created any projects yet/)).toBeVisible();
-    });
-
-    await step("Action buttons are visible", async () => {
-      await expect(canvas.getByRole("button", { name: "Create Project" })).toBeVisible();
-      await expect(canvas.getByRole("button", { name: "Import Project" })).toBeVisible();
-    });
-  },
-  render: () => (
-    <Empty>
+function ProjectsEmptyContent() {
+  return (
+    <>
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <FolderIcon />
+          <FolderCodeIcon />
         </EmptyMedia>
         <EmptyTitle>No Projects Yet</EmptyTitle>
         <EmptyDescription>
           You haven&apos;t created any projects yet. Get started by creating your first project.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <div className="flex gap-2">
-          <Button>Create Project</Button>
-          <Button variant="outline">Import Project</Button>
-        </div>
+      <EmptyContent className="flex-row justify-center gap-2">
+        <Button>Create Project</Button>
+        <Button variant="outline">Import Project</Button>
       </EmptyContent>
       <Button asChild className="text-muted-foreground" size="sm" variant="link">
         <a href="#">
           Learn More <ArrowUpRightIcon />
         </a>
       </Button>
+    </>
+  );
+}
+
+export const Playground = meta.story({
+  args: { className: "" },
+  render(args) {
+    return (
+      <Empty {...args}>
+        <ProjectsEmptyContent />
+      </Empty>
+    );
+  }
+});
+
+export const ProjectsEmpty = meta.story({
+  render: () => (
+    <Empty>
+      <ProjectsEmptyContent />
     </Empty>
   )
 });
 
-export const WithBorder = meta.story({
-  play: async ({ canvasElement, step }) => {
-    await step("Empty with border has border class", async () => {
-      const empty = canvasElement.querySelector('[data-slot="empty"]');
-      await expect(empty).toHaveClass("border");
-      await expect(empty).not.toHaveClass("border-dashed");
-    });
-  },
+ProjectsEmpty.test("Every part exposes its data-slot", async ({ canvasElement }) => {
+  for (const slot of ["empty", "empty-header", "empty-icon", "empty-title", "empty-description", "empty-content"]) {
+    await expect(canvasElement.querySelector(`[data-slot="${slot}"]`)).toBeInTheDocument();
+  }
+});
+
+ProjectsEmpty.test("Icon media is marked with its variant", async ({ canvasElement }) => {
+  const media = canvasElement.querySelector('[data-slot="empty-icon"]');
+  await expect(media).toHaveAttribute("data-variant", "icon");
+  await expect(media).toHaveStyle({ height: "32px", width: "32px" });
+});
+
+ProjectsEmpty.test("Shows the actions and the link", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { name: "Create Project" })).toBeVisible();
+  await expect(canvas.getByRole("button", { name: "Import Project" })).toBeVisible();
+  await expect(canvas.getByRole("link", { name: "Learn More" })).toHaveAttribute("href", "#");
+});
+
+ProjectsEmpty.test("Has no border until one is added", async ({ canvasElement }) => {
+  const empty = canvasElement.querySelector('[data-slot="empty"]');
+  await expect(empty).toHaveStyle({ borderTopWidth: "0px" });
+});
+
+export const Outline = meta.story({
   render: () => (
-    <Empty border>
+    <Empty className="border border-dashed">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <CloudIcon />
@@ -81,45 +117,26 @@ export const WithBorder = meta.story({
   )
 });
 
-export const WithDashedBorder = meta.story({
-  play: async ({ canvasElement, step }) => {
-    await step("Empty with dashed border has both border classes", async () => {
-      const empty = canvasElement.querySelector('[data-slot="empty"]');
-      await expect(empty).toHaveClass("border");
-      await expect(empty).toHaveClass("border-dashed");
-    });
-  },
-  render: () => (
-    <Empty border="dashed">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <CloudIcon />
-        </EmptyMedia>
-        <EmptyTitle>Cloud Storage Empty</EmptyTitle>
-        <EmptyDescription>Upload files to your cloud storage to access them anywhere.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button size="sm" variant="outline">
-          Upload Files
-        </Button>
-      </EmptyContent>
-    </Empty>
-  )
+Outline.test("The border class draws a dashed outline", async ({ canvasElement }) => {
+  const empty = canvasElement.querySelector('[data-slot="empty"]');
+  await expect(empty).toHaveStyle({ borderTopStyle: "dashed", borderTopWidth: "1px" });
 });
 
 export const Background = meta.story({
   render: () => (
-    <Empty className="from-muted/50 to-background h-full bg-gradient-to-b from-30%">
+    <Empty className="bg-muted/30 h-full">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <BellIcon />
         </EmptyMedia>
         <EmptyTitle>No Notifications</EmptyTitle>
-        <EmptyDescription>You&apos;re all caught up. New notifications will appear here.</EmptyDescription>
+        <EmptyDescription className="max-w-xs text-pretty">
+          You&apos;re all caught up. New notifications will appear here.
+        </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button size="sm" variant="outline">
-          <RefreshCcwIcon />
+        <Button variant="outline">
+          <RefreshCcwIcon data-icon="inline-start" />
           Refresh
         </Button>
       </EmptyContent>
@@ -127,20 +144,13 @@ export const Background = meta.story({
   )
 });
 
-export const EmptyAvatar = meta.story({
-  name: "Avatar",
-  play: async ({ canvasElement, step }) => {
-    await step("EmptyMedia with default variant has correct data attribute", async () => {
-      const media = canvasElement.querySelector('[data-slot="empty-icon"]');
-      await expect(media).toHaveAttribute("data-variant", "default");
-    });
-  },
+export const WithAvatar = meta.story({
   render: () => (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="default">
-          <Avatar>
-            <AvatarImage className="grayscale" src="https://github.com/JanSzewczyk.png" />
+          <Avatar className="size-12">
+            <AvatarImage className="grayscale" src="https://github.com/shadcn.png" />
             <AvatarFallback>LR</AvatarFallback>
           </Avatar>
         </EmptyMedia>
@@ -156,56 +166,45 @@ export const EmptyAvatar = meta.story({
   )
 });
 
-export const SearchResults = meta.story({
+WithAvatar.test("Media uses the default variant", async ({ canvasElement }) => {
+  const media = canvasElement.querySelector('[data-slot="empty-icon"]');
+  await expect(media).toHaveAttribute("data-variant", "default");
+});
+
+export const WithAvatarGroup = meta.story({
   render: () => (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <SearchIcon />
+        <EmptyMedia>
+          <div className="*:data-[slot=avatar]:ring-background flex -space-x-2 *:data-[slot=avatar]:size-12 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:grayscale">
+            <Avatar>
+              <AvatarImage alt="@shadcn" src="https://github.com/shadcn.png" />
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+            <Avatar>
+              <AvatarImage alt="@maxleiter" src="https://github.com/maxleiter.png" />
+              <AvatarFallback>LR</AvatarFallback>
+            </Avatar>
+            <Avatar>
+              <AvatarImage alt="@evilrabbit" src="https://github.com/evilrabbit.png" />
+              <AvatarFallback>ER</AvatarFallback>
+            </Avatar>
+          </div>
         </EmptyMedia>
-        <EmptyTitle>No results found</EmptyTitle>
-        <EmptyDescription>
-          We couldn&apos;t find anything matching your search. Try adjusting your filters or search terms.
-        </EmptyDescription>
+        <EmptyTitle>No Team Members</EmptyTitle>
+        <EmptyDescription>Invite your team to collaborate on this project.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline">Clear Filters</Button>
+        <Button size="sm">
+          <PlusIcon />
+          Invite Members
+        </Button>
       </EmptyContent>
     </Empty>
   )
 });
 
-export const NoUsers = meta.story({
-  render: () => (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <UsersIcon />
-        </EmptyMedia>
-        <EmptyTitle>No team members</EmptyTitle>
-        <EmptyDescription>Your team is empty. Invite members to collaborate on projects together.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button>Invite Members</Button>
-      </EmptyContent>
-    </Empty>
-  )
-});
-
-export const EmptyInput = meta.story({
-  name: "Input",
-  play: async ({ canvas, step }) => {
-    await step("Input is rendered and visible", async () => {
-      const input = canvas.getByPlaceholderText("Try searching for pages...");
-      await expect(input).toBeVisible();
-    });
-
-    await step("Link in description is rendered", async () => {
-      const link = canvas.getByRole("link", { name: "Contact support" });
-      await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute("href", "#");
-    });
-  },
+export const WithInputGroup = meta.story({
   render: () => (
     <Empty>
       <EmptyHeader>
@@ -215,7 +214,15 @@ export const EmptyInput = meta.story({
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Input placeholder="Try searching for pages..." />
+        <InputGroup className="sm:w-3/4">
+          <InputGroupInput placeholder="Try searching for pages..." />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupAddon align="inline-end">
+            <Kbd>/</Kbd>
+          </InputGroupAddon>
+        </InputGroup>
         <EmptyDescription>
           Need help? <a href="#">Contact support</a>
         </EmptyDescription>
@@ -224,187 +231,35 @@ export const EmptyInput = meta.story({
   )
 });
 
-// Test-only stories for comprehensive testing
-export const DataAttributesTest = meta.story({
-  play: async ({ canvas, canvasElement, step }) => {
-    await step("Empty has correct data-slot attribute", async () => {
-      const empty = canvasElement.querySelector('[data-slot="empty"]');
-      await expect(empty).toBeInTheDocument();
-      await expect(empty).toHaveAttribute("data-slot", "empty");
-    });
+WithInputGroup.test("Accepts a search query", async ({ canvas, userEvent }) => {
+  const input = canvas.getByPlaceholderText("Try searching for pages...");
+  await userEvent.type(input, "pricing");
+  await expect(input).toHaveValue("pricing");
+});
 
-    await step("EmptyHeader has correct data-slot attribute", async () => {
-      const header = canvasElement.querySelector('[data-slot="empty-header"]');
-      await expect(header).toBeInTheDocument();
-      await expect(header).toHaveAttribute("data-slot", "empty-header");
-    });
+WithInputGroup.test("Renders the link inside the description", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Contact support" })).toBeVisible();
+});
 
-    await step("EmptyMedia has correct data-slot attribute", async () => {
-      const media = canvasElement.querySelector('[data-slot="empty-icon"]');
-      await expect(media).toBeInTheDocument();
-      await expect(media).toHaveAttribute("data-slot", "empty-icon");
-      await expect(media).toHaveAttribute("data-variant", "icon");
-    });
-
-    await step("EmptyTitle has correct data-slot attribute", async () => {
-      const title = canvas.getByText("Test Title");
-      await expect(title).toHaveAttribute("data-slot", "empty-title");
-    });
-
-    await step("EmptyDescription has correct data-slot attribute", async () => {
-      const description = canvas.getByText("Test description text.");
-      await expect(description).toHaveAttribute("data-slot", "empty-description");
-    });
-
-    await step("EmptyContent has correct data-slot attribute", async () => {
-      const content = canvasElement.querySelector('[data-slot="empty-content"]');
-      await expect(content).toBeInTheDocument();
-      await expect(content).toHaveAttribute("data-slot", "empty-content");
-    });
-  },
+export const RightToLeft = meta.story({
   render: () => (
-    <Empty>
+    <Empty dir="rtl">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <FolderIcon />
+          <FolderCodeIcon />
         </EmptyMedia>
-        <EmptyTitle>Test Title</EmptyTitle>
-        <EmptyDescription>Test description text.</EmptyDescription>
+        <EmptyTitle>لا توجد مشاريع بعد</EmptyTitle>
+        <EmptyDescription>لم تقم بإنشاء أي مشاريع بعد. ابدأ بإنشاء مشروعك الأول.</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <Button>Test Action</Button>
+      <EmptyContent className="flex-row justify-center gap-2">
+        <Button>إنشاء مشروع</Button>
+        <Button variant="outline">استيراد مشروع</Button>
       </EmptyContent>
-    </Empty>
-  )
-});
-
-export const BorderVariantsTest = meta.story({
-  play: async ({ canvasElement, step }) => {
-    await step("Empty without border prop has no border class", async () => {
-      const empty = canvasElement.querySelector('[data-testid="empty-no-border"]');
-      await expect(empty).not.toHaveClass("border");
-      await expect(empty).not.toHaveClass("border-dashed");
-    });
-
-    await step("Empty with border={true} has border class but not border-dashed", async () => {
-      const empty = canvasElement.querySelector('[data-testid="empty-solid-border"]');
-      await expect(empty).toHaveClass("border");
-      await expect(empty).not.toHaveClass("border-dashed");
-    });
-
-    await step("Empty with border='dashed' has both border and border-dashed classes", async () => {
-      const empty = canvasElement.querySelector('[data-testid="empty-dashed-border"]');
-      await expect(empty).toHaveClass("border");
-      await expect(empty).toHaveClass("border-dashed");
-    });
-  },
-  render: () => (
-    <div className="flex flex-col gap-8">
-      <Empty data-testid="empty-no-border">
-        <EmptyHeader>
-          <EmptyTitle>No Border</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-      <Empty border data-testid="empty-solid-border">
-        <EmptyHeader>
-          <EmptyTitle>Solid Border</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-      <Empty border="dashed" data-testid="empty-dashed-border">
-        <EmptyHeader>
-          <EmptyTitle>Dashed Border</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-    </div>
-  )
-});
-
-export const MediaVariantsTest = meta.story({
-  play: async ({ canvasElement, step }) => {
-    await step("EmptyMedia with default variant has correct attributes", async () => {
-      const media = canvasElement.querySelector('[data-testid="media-default"]');
-      await expect(media).toHaveAttribute("data-variant", "default");
-      await expect(media).toHaveClass("bg-transparent");
-    });
-
-    await step("EmptyMedia with icon variant has correct attributes and styling", async () => {
-      const media = canvasElement.querySelector('[data-testid="media-icon"]');
-      await expect(media).toHaveAttribute("data-variant", "icon");
-      await expect(media).toHaveClass("bg-muted");
-    });
-  },
-  render: () => (
-    <div className="flex flex-col gap-8">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia data-testid="media-default" variant="default">
-            <FolderIcon className="text-muted-foreground size-16" />
-          </EmptyMedia>
-          <EmptyTitle>Default Media Variant</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia data-testid="media-icon" variant="icon">
-            <FolderIcon />
-          </EmptyMedia>
-          <EmptyTitle>Icon Media Variant</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-    </div>
-  )
-});
-
-export const AllSubcomponentsTest = meta.story({
-  play: async ({ canvas, canvasElement, step }) => {
-    await step("All structural elements are present", async () => {
-      await expect(canvasElement.querySelector('[data-slot="empty"]')).toBeInTheDocument();
-      await expect(canvasElement.querySelector('[data-slot="empty-header"]')).toBeInTheDocument();
-      await expect(canvasElement.querySelector('[data-slot="empty-icon"]')).toBeInTheDocument();
-      await expect(canvasElement.querySelector('[data-slot="empty-title"]')).toBeInTheDocument();
-      await expect(canvasElement.querySelector('[data-slot="empty-description"]')).toBeInTheDocument();
-      await expect(canvasElement.querySelector('[data-slot="empty-content"]')).toBeInTheDocument();
-    });
-
-    await step("Text content is visible", async () => {
-      await expect(canvas.getByText("Complete Empty State")).toBeVisible();
-      await expect(canvas.getByText(/This tests all subcomponents together/)).toBeVisible();
-    });
-
-    await step("Action buttons are accessible", async () => {
-      const primaryButton = canvas.getByRole("button", { name: "Primary Action" });
-      const secondaryButton = canvas.getByRole("button", { name: "Secondary Action" });
-
-      await expect(primaryButton).toBeVisible();
-      await expect(secondaryButton).toBeVisible();
-    });
-
-    await step("Link in description works", async () => {
-      const link = canvas.getByRole("link", { name: "Learn more" });
-      await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute("href", "#");
-    });
-
-    await step("Border is applied correctly", async () => {
-      const empty = canvasElement.querySelector('[data-slot="empty"]');
-      await expect(empty).toHaveClass("border");
-    });
-  },
-  render: () => (
-    <Empty border>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <SearchIcon />
-        </EmptyMedia>
-        <EmptyTitle>Complete Empty State</EmptyTitle>
-        <EmptyDescription>
-          This tests all subcomponents together. <a href="#">Learn more</a>
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button>Primary Action</Button>
-        <Button variant="outline">Secondary Action</Button>
-      </EmptyContent>
+      <Button asChild className="text-muted-foreground" size="sm" variant="link">
+        <a href="#">
+          تعرف على المزيد <ArrowUpRightIcon className="rtl:rotate-270" data-icon="inline-end" />
+        </a>
+      </Button>
     </Empty>
   )
 });

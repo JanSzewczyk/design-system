@@ -6,10 +6,6 @@ export type EmptyHeaderProps = React.ComponentProps<"div">;
 
 export function EmptyHeader({ className, ...props }: EmptyHeaderProps) {
   return (
-    <div
-      className={cn("flex max-w-sm flex-col items-center gap-2 text-center", className)}
-      data-slot="empty-header"
-      {...props}
-    />
+    <div className={cn("flex max-w-sm flex-col items-center gap-2", className)} data-slot="empty-header" {...props} />
   );
 }
