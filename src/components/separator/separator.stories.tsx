@@ -4,7 +4,7 @@ import { Separator } from "./separator";
 
 const meta = preview.meta({
   component: Separator,
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Separator"
 });
 

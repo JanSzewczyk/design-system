@@ -9,7 +9,7 @@ const meta = preview.meta({
     }
   },
   component: Spinner,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Spinner"
 });
 

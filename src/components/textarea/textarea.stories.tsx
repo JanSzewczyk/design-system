@@ -4,7 +4,7 @@ import { Textarea } from "./textarea";
 
 const meta = preview.meta({
   component: Textarea,
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Textarea"
 });
 

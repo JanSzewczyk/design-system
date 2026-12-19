@@ -34,7 +34,7 @@ const meta = preview.meta({
     }
   },
   component: Toaster,
-  tags: ["autodocs", "test", "new"],
+  tags: ["autodocs", "test"],
   title: "Components/Toaster"
 });
 

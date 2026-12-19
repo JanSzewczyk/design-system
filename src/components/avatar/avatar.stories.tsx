@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./index";
 
 const meta = preview.meta({
   component: Avatar,
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Avatar"
 });
 

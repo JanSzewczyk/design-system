@@ -16,7 +16,7 @@ const meta = preview.meta({
     }
   },
   component: Alert,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Alert"
 });
 

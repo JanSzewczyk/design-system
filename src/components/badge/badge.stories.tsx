@@ -8,7 +8,7 @@ import { BadgeDot } from "~/components/badge/badge-dot";
 
 const meta = preview.meta({
   component: Badge,
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Badge"
 });
 

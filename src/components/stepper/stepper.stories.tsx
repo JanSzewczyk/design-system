@@ -20,7 +20,7 @@ import {
 
 const meta = preview.meta({
   component: Stepper,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Stepper"
 });
 
