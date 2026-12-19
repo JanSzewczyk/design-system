@@ -87,7 +87,6 @@ const meta = preview.meta({
   component: Sidebar,
   parameters: {
     docs: {
-      story: { iframeHeight: 600 },
       subtitle: "A composable, themeable and customizable sidebar component."
     },
     layout: "fullscreen"
