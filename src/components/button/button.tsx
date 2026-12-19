@@ -6,40 +6,58 @@ import { cn } from "~/utils";
 import { buttonVariants } from "./button.styles";
 import { type ButtonSizeType, type ButtonVariantType } from "./button.types";
 
-export type ButtonProps = React.ComponentProps<"button"> & {
+export type ButtonProps = Omit<React.ComponentProps<"button">, "disabled" | "type"> & {
   /**
-   * Defines button full width
+   * Stretches the button to the width of its container.
+   * @default false
    */
   fullWidth?: boolean;
   /**
-   * Defines button variant
+   * Visual style of the button.
+   * @default "default"
    */
   variant?: ButtonVariantType;
   /**
-   * Defines button size
+   * Height and padding of the button. The `icon` sizes make a square button for a single icon.
+   * @default "default"
    */
   size?: ButtonSizeType;
   /**
-   * Defines button content
+   * Label and icons of the button. With `asChild`, the single element to render.
    */
   children?: React.ReactNode;
   /**
-   * Defines left icon
+   * Icon shown before the label.
    */
   startIcon?: React.ReactElement;
   /**
-   * Defines right icon
+   * Icon shown after the label.
    */
   endIcon?: React.ReactElement;
   /**
-   * Defines is button is in loading state
+   * Shows a spinner and disables the button.
+   * @default false
    */
   loading?: boolean;
   /**
-   * Defines is position of loading icon
+   * Where the spinner goes: before the label, after it, or in its place. Icon sizes always use `center`.
+   * @default "start"
    */
   loadingPosition?: "start" | "end" | "center";
-
+  /**
+   * Disables the button and dims it. An `asChild` element only gets `aria-disabled` and leaves the tab order.
+   * @default false
+   */
+  disabled?: React.ComponentProps<"button">["disabled"];
+  /**
+   * Native button type. Not set on an `asChild` element.
+   * @default "button"
+   */
+  type?: React.ComponentProps<"button">["type"];
+  /**
+   * Renders the single child element with the button's styles and props instead of a `button`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
@@ -63,6 +81,13 @@ export function Button({
   const isDisabled = disabled || loading;
   const loadingPosition = size?.startsWith("icon") ? "center" : loadingPositionProp;
 
+  let content = children;
+  if (loading && loadingPosition === "center") {
+    const spinner = <Spinner aria-label="Loading" />;
+    // With `asChild` the spinner replaces the child's content, not the child itself.
+    content = asChild && React.isValidElement(children) ? React.cloneElement(children, undefined, spinner) : spinner;
+  }
+
   return (
     <Comp
       aria-disabled={isDisabled || undefined}
@@ -76,56 +101,9 @@ export function Button({
       type={Comp === "button" ? type : undefined}
       {...props}
     >
-      <ButtonContent
-        asChild={asChild}
-        endIcon={endIcon}
-        loading={loading}
-        loadingPosition={loadingPosition}
-        size={size}
-        startIcon={startIcon}
-      >
-        {children}
-      </ButtonContent>
+      {loading && loadingPosition === "start" ? <Spinner aria-label="Loading" data-icon="inline-start" /> : startIcon}
+      <Slot.Slottable>{content}</Slot.Slottable>
+      {loading && loadingPosition === "end" ? <Spinner aria-label="Loading" data-icon="inline-end" /> : endIcon}
     </Comp>
-  );
-}
-
-function ButtonContent({
-  children,
-  loading = false,
-  loadingPosition = "start",
-  startIcon,
-  asChild,
-  endIcon,
-  ...props
-}: Partial<ButtonProps>) {
-  const isStartLoading = loading && loadingPosition === "start";
-  const StartIcon = isStartLoading ? <Spinner aria-label="Loading" data-icon="inline-start" /> : startIcon || null;
-
-  const isEndLoading = loading && loadingPosition === "end";
-  const EndIcon = isEndLoading ? <Spinner aria-label="Loading" data-icon="inline-start" /> : endIcon || null;
-
-  const isCenterLoading = loading && loadingPosition === "center";
-
-  return asChild && React.isValidElement(children) ? (
-    React.cloneElement(
-      children as React.ReactElement,
-      props,
-      <React.Fragment>
-        {StartIcon}
-        {isCenterLoading ? (
-          <Spinner aria-label="Loading" />
-        ) : React.isValidElement<React.PropsWithChildren>(children) ? (
-          children.props?.children
-        ) : null}
-        {EndIcon}
-      </React.Fragment>
-    )
-  ) : (
-    <React.Fragment>
-      {StartIcon}
-      {isCenterLoading ? <Spinner aria-label="Loading" /> : children}
-      {EndIcon}
-    </React.Fragment>
   );
 }
