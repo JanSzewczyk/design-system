@@ -1,6 +1,5 @@
 import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
-import { ChartContainer, ChartLegendContent, ChartStyle, ChartTooltipContent } from "./index";
 import * as ChartStories from "./chart.stories";
 
 <Meta of={ChartStories} />
@@ -106,29 +105,25 @@ Set `theme` instead of `color` to use a different colour in light and dark mode.
 
 ## API Reference
 
+Pick a part's tab for its props.
+
+<ArgTypes of={ChartStories} />
+
 ### ChartContainer
 
 The chart root. Renders a `div` with Recharts' `ResponsiveContainer` inside and accepts all `div` props.
-
-<ArgTypes of={ChartContainer} />
 
 ### ChartTooltipContent
 
 The tooltip body. Pass it as the `content` of `ChartTooltip`. It reads labels, icons and colours from the `config` of the `ChartContainer` it is inside.
 
-<ArgTypes of={ChartTooltipContent} />
-
 ### ChartLegendContent
 
 The legend body. Pass it as the `content` of `ChartLegend`. It reads labels and icons from the `config` of the `ChartContainer` it is inside.
 
-<ArgTypes of={ChartLegendContent} />
-
 ### ChartStyle
 
 Writes the `--color-<key>` variables of a `config` for the light and the dark theme, scoped to one `data-chart` id. `ChartContainer` renders it for you; use it directly only to colour a chart you build without `ChartContainer`.
-
-<ArgTypes of={ChartStyle} />
 
 ### ChartConfig
 

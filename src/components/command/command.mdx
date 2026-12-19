@@ -1,16 +1,5 @@
 import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut
-} from "./index";
 import * as CommandStories from "./command.stories";
 
 <Meta of={CommandStories} />
@@ -146,35 +135,29 @@ Set `dir="rtl"` on a wrapper to mirror the menu.
 
 ## API Reference
 
+Pick a part's tab for its props. `CommandShortcut` adds no props of its own: the rows on its tab belong to `Command`.
+
+<ArgTypes of={CommandStories} />
+
 ### Command
 
 The menu root. Renders a `div` and accepts all its props.
-
-<ArgTypes of={Command} />
 
 ### CommandDialog
 
 Shows the menu in a dialog and renders the `Command` for you. Accepts the props of `Dialog`.
 
-<ArgTypes of={CommandDialog} />
-
 ### CommandInput
 
 The search field with a search icon. Renders an `input` inside an input group.
-
-<ArgTypes of={CommandInput} />
 
 ### CommandItem
 
 An action in the list. Renders a `div` with `role="option"`.
 
-<ArgTypes of={CommandItem} />
-
 ### CommandGroup
 
 A titled set of items. Renders a `div`.
-
-<ArgTypes of={CommandGroup} />
 
 ### Other parts
 
