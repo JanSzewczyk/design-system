@@ -11,7 +11,7 @@ export function PaginationNext({ className, text = "Next", ...props }: Paginatio
   return (
     <PaginationLink aria-label="Go to next page" className={cn("pr-1.5!", className)} size="default" {...props}>
       <span className="hidden sm:block">{text}</span>
-      <ChevronRightIcon className="cn-rtl-flip" data-icon="inline-end" />
+      <ChevronRightIcon className="rtl:rotate-180" data-icon="inline-end" />
     </PaginationLink>
   );
 }

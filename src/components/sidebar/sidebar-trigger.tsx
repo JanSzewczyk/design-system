@@ -42,7 +42,7 @@ export function SidebarTrigger({
       variant={variant}
       {...props}
     >
-      <PanelLeftIcon className="cn-rtl-flip rtl:rotate-180" />
+      <PanelLeftIcon className="rtl:rotate-180" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );

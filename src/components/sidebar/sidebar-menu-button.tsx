@@ -64,10 +64,13 @@ export function SidebarMenuButton({
     tooltip = { children: tooltip };
   }
 
+  // Hidden content is not mounted: it would still take the Escape key from the layer below, e.g. the mobile sheet.
+  const { hidden = state !== "collapsed" || isMobile, ...contentProps } = tooltip;
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent align="center" hidden={state !== "collapsed" || isMobile} side="right" {...tooltip} />
+      {hidden ? null : <TooltipContent align="center" side="right" {...contentProps} />}
     </Tooltip>
   );
 }
