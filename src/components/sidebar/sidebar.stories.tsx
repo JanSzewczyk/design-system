@@ -282,8 +282,11 @@ export const CollapsibleIcon = meta.story({
   render: renderNav
 });
 
-CollapsibleIcon.test("Tooltip is not rendered while expanded", async ({ canvas, userEvent }) => {
-  await userEvent.hover(canvas.getByRole("button", { name: "Projects" }));
+CollapsibleIcon.test("Tooltip stays closed while expanded", async ({ canvas, userEvent }) => {
+  const button = canvas.getByRole("button", { name: "Projects" });
+  await userEvent.hover(button);
+  button.focus();
+  await expect(button).not.toHaveAttribute("aria-describedby");
   await expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 });
 
