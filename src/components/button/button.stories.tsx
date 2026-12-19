@@ -67,7 +67,7 @@ export const Playground = meta.story({
     return (
       <div className="flex flex-wrap items-center gap-2 md:flex-row">
         <Button {...args} />
-        <Button aria-label="Submit" size="icon" variant={args.variant}>
+        <Button aria-label="Submit" disabled={args.disabled} loading={args.loading} size="icon" variant={args.variant}>
           <ArrowUpIcon />
         </Button>
       </div>
@@ -297,6 +297,11 @@ export const AsLink = meta.story({
           <ArrowUpRightIcon />
         </a>
       </Button>
+      <Button asChild disabled size="icon">
+        <a aria-label="Disabled open" href="#disabled-open">
+          <ArrowUpRightIcon />
+        </a>
+      </Button>
     </div>
   )
 });
@@ -428,4 +433,11 @@ AsLink.test("A disabled link is marked disabled and leaves the tab order", async
   const link = canvas.getByRole("link", { name: "Disabled link" });
   await expect(link).toHaveAttribute("aria-disabled", "true");
   await expect(link).toHaveAttribute("tabindex", "-1");
+});
+
+AsLink.test("A disabled link is dimmed and ignores the pointer", async ({ canvas }) => {
+  for (const name of ["Disabled link", "Disabled open"]) {
+    const link = canvas.getByRole("link", { name });
+    await expect(link).toHaveStyle({ opacity: "0.5", pointerEvents: "none" });
+  }
 });

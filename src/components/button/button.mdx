@@ -201,8 +201,8 @@ Set `dir="rtl"` on a parent and flip directional icons with `rtl:rotate-180`.
 - Give an icon-only button an `aria-label`.
 - The loading spinner has the label `Loading`, which becomes part of the button's name unless you set `aria-label`.
 - A `loading` or `disabled` button is skipped by the keyboard.
-- A disabled `asChild` link gets `aria-disabled` and leaves the tab order, but it is not dimmed and can still be
-  clicked. Remove its `href` or render a disabled `Button` instead when it must not navigate.
+- A disabled `asChild` link gets `aria-disabled`, leaves the tab order, is dimmed and ignores the pointer. It keeps
+  its `href`, so remove it or render a disabled `Button` instead when the link must never navigate.
 
 ### Keyboard Interactions
 

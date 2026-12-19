@@ -45,7 +45,7 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "disabled" | "typ
    */
   loadingPosition?: "start" | "end" | "center";
   /**
-   * Disables the button and dims it. An `asChild` element only gets `aria-disabled` and leaves the tab order.
+   * Disables the button and dims it. An `asChild` element gets `aria-disabled` and leaves the tab order.
    * @default false
    */
   disabled?: React.ComponentProps<"button">["disabled"];
