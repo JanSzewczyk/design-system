@@ -897,7 +897,7 @@ export const WithMenuSub = meta.story({
                     <SidebarMenuSub>
                       {section.items.map((item) => (
                         <SidebarMenuSubItem key={item}>
-                          <SidebarMenuSubButton asChild>
+                          <SidebarMenuSubButton asChild isActive={item === "Data Fetching"}>
                             <a href="#">
                               <span>{item}</span>
                             </a>
@@ -914,6 +914,11 @@ export const WithMenuSub = meta.story({
       </Sidebar>
     </SidebarProvider>
   )
+});
+
+WithMenuSub.test("Marks the current sub item", async ({ canvas }) => {
+  await expect(canvas.getByRole("link", { name: "Data Fetching" })).toHaveAttribute("data-active", "true");
+  await expect(canvas.getByRole("link", { name: "Routing" })).toHaveAttribute("data-active", "false");
 });
 
 export const WithCollapsibleMenu = meta.story({
@@ -994,6 +999,35 @@ WithMenuBadge.test("Only an active item's badge takes the accent colour", async 
   await expect(getComputedStyle(badge).color).not.toBe("rgb(255, 0, 0)");
   canvas.getByRole("link", { name: "Design Engineering" }).setAttribute("data-active", "true");
   await expect(getComputedStyle(badge).color).toBe("rgb(255, 0, 0)");
+});
+
+export const OutlineMenuButtons = meta.story({
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar {...args}>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarMenu className="gap-2">
+              {(["sm", "default", "lg"] as const).map((size) => (
+                <SidebarMenuItem key={size}>
+                  <SidebarMenuButton size={size} variant="outline">
+                    <FrameIcon />
+                    <span>Outline {size}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  )
+});
+
+OutlineMenuButtons.test("Draws the outline as a box shadow", async ({ canvas }) => {
+  const button = canvas.getByRole("button", { name: "Outline default" });
+  await expect(button).toHaveAttribute("data-variant", "outline");
+  await expect(getComputedStyle(button).boxShadow).toContain("0px 0px 0px 1px");
 });
 
 async function fetchProjects() {
