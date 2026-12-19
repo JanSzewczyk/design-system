@@ -88,6 +88,11 @@ import {
 } from ".";
 
 const meta = preview.meta({
+  argTypes: {
+    collapsible: { control: "select", options: ["offcanvas", "icon", "none"] },
+    side: { control: "inline-radio", options: ["left", "right"] },
+    variant: { control: "select", options: ["sidebar", "floating", "inset"] }
+  },
   component: Sidebar,
   parameters: {
     docs: {
