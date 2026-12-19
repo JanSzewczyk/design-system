@@ -33,6 +33,7 @@ export * from "./masonry";
 export * from "./pagination";
 export * from "./popover";
 export * from "./progress";
+export * from "./questionnaire";
 export * from "./radio-group";
 export * from "./scroll-area";
 export * from "./select";

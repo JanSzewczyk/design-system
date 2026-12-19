@@ -29,6 +29,7 @@ export default defineConfig({
     "cmdk",
     "tailwindcss-animate",
     /^@radix-ui\/.*/,
+    /^@shadcn\/.*/,
     /^@dnd-kit\/.*/,
     /^@base-ui\/.*/
   ],
