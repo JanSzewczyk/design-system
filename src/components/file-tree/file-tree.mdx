@@ -1,13 +1,5 @@
 import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
-import {
-  FileTree,
-  FileTreeActions,
-  FileTreeFile,
-  FileTreeFolder,
-  FileTreeIcon,
-  FileTreeName
-} from "./index";
 import * as FileTreeStories from "./file-tree.stories";
 
 <Meta of={FileTreeStories} />
@@ -100,44 +92,36 @@ Pass `icon` to replace the default file icon.
 
 ## API Reference
 
+Pick a part's tab for its props. `FileTreeActions`, `FileTreeIcon` and `FileTreeName` add no props of their own: apart from `className`, the rows on their tabs belong to `FileTree`.
+
+<ArgTypes of={FileTreeStories} />
+
 ### FileTree
 
 The tree root. Renders a `div` and accepts all its props.
-
-<ArgTypes of={FileTree} />
 
 ### FileTreeFolder
 
 A folder that opens and closes. Renders a `div` and accepts all its props except `open`, `defaultOpen`, `onOpenChange` and `asChild`;
 the tree controls the open state. Clicking a folder only opens or closes it, it is never selected.
 
-<ArgTypes of={FileTreeFolder} />
-
 ### FileTreeFile
 
 A selectable file. Renders a `div` with a button inside. Children are rendered after the button, usually a
 `FileTreeActions`.
-
-<ArgTypes of={FileTreeFile} />
 
 ### FileTreeActions
 
 A group of buttons placed at the end of a file row. Renders a `div` with `role="group"` and stops click and key events
 from reaching the row.
 
-<ArgTypes of={FileTreeActions} />
-
 ### FileTreeIcon
 
 Wraps an icon so it does not shrink. Renders a `span`.
 
-<ArgTypes of={FileTreeIcon} />
-
 ### FileTreeName
 
 Shows a name and truncates it when it does not fit. Renders a `span`.
-
-<ArgTypes of={FileTreeName} />
 
 ### Data attributes
 

@@ -1,6 +1,5 @@
 import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
-import { Attachment, AttachmentAction, AttachmentMedia, AttachmentTrigger } from "./index";
 import * as AttachmentStories from "./attachment.stories";
 
 <Meta of={AttachmentStories} />
@@ -119,17 +118,17 @@ the actions stay clickable. Pass `asChild` to render your own element, such as a
 
 ## API Reference
 
+Pick a part's tab for its props. The `orientation`, `size` and `state` rows repeated on other tabs belong to `Attachment`.
+
+<ArgTypes of={AttachmentStories} />
+
 ### Attachment
 
 The attachment root. Renders a `div` and accepts all its props.
 
-<ArgTypes of={Attachment} />
-
 ### AttachmentMedia
 
 The slot for an icon or an image preview. Renders a `div`.
-
-<ArgTypes of={AttachmentMedia} />
 
 ### AttachmentContent
 
@@ -151,13 +150,9 @@ Groups the actions at the end of the attachment, above the trigger. Renders a `d
 
 An action button, `ghost` and `icon-xs` by default. Renders a `Button` and accepts all its props.
 
-<ArgTypes of={AttachmentAction} />
-
 ### AttachmentTrigger
 
 A card-wide overlay that activates the attachment. Renders a `button`.
-
-<ArgTypes of={AttachmentTrigger} />
 
 ### AttachmentGroup
 

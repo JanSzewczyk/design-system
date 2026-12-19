@@ -1,14 +1,5 @@
 import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle
-} from "./index";
 import * as CardStories from "./card.stories";
 
 <Meta of={CardStories} />
@@ -117,47 +108,37 @@ image's top corners.
 
 ## API Reference
 
+Pick a part's tab for its props. The `size` row repeated on other tabs belongs to `Card`.
+
+<ArgTypes of={CardStories} />
+
 ### Card
 
 The card root. Renders a `div` and accepts all its props.
-
-<ArgTypes of={Card} />
 
 ### CardHeader
 
 Holds the title, description and an optional action. Renders a `div`.
 
-<ArgTypes of={CardHeader} />
-
 ### CardTitle
 
 The card's title. Renders a `div`.
-
-<ArgTypes of={CardTitle} />
 
 ### CardDescription
 
 Helper text under the title. Renders a `div`.
 
-<ArgTypes of={CardDescription} />
-
 ### CardAction
 
 Places content, such as a button or a badge, at the top right of the header. Renders a `div`.
-
-<ArgTypes of={CardAction} />
 
 ### CardContent
 
 The main card body. Renders a `div`.
 
-<ArgTypes of={CardContent} />
-
 ### CardFooter
 
 Actions and secondary content at the bottom of the card. Renders a `div` with a top border and a muted background.
-
-<ArgTypes of={CardFooter} />
 
 ### Data attributes
 
