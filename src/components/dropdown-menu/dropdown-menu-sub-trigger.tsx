@@ -24,7 +24,7 @@ export function DropdownMenuSubTrigger({ className, inset, children, ...props }:
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto rtl:rotate-180" />
+      <ChevronRightIcon className="ms-auto rtl:rotate-180" />
     </DropdownMenuPrimitive.SubTrigger>
   );
 }
