@@ -17,6 +17,7 @@ export function SidebarMenuSkeleton({ className, showIcon = false, ...props }: S
   const [width] = React.useState(() => {
     return `${Math.floor(Math.random() * 40) + 50}%`;
   });
+
   return (
     <div
       className={cn("flex h-8 items-center gap-2 rounded px-2", className)}
