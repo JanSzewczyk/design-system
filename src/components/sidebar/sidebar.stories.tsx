@@ -282,10 +282,9 @@ export const CollapsibleIcon = meta.story({
   render: renderNav
 });
 
-CollapsibleIcon.test("Tooltip is hidden while expanded", async ({ canvas, userEvent }) => {
+CollapsibleIcon.test("Tooltip is not rendered while expanded", async ({ canvas, userEvent }) => {
   await userEvent.hover(canvas.getByRole("button", { name: "Projects" }));
-  await waitFor(() => expect(document.querySelector('[data-slot="tooltip-content"]')).not.toBeNull());
-  await expect(document.querySelector('[data-slot="tooltip-content"]')).not.toBeVisible();
+  await expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 });
 
 CollapsibleIcon.test("Tooltip shows once collapsed to icons", async ({ canvas, canvasElement, userEvent, step }) => {
@@ -1290,4 +1289,22 @@ WithInput.test("Accepts a search query", async ({ canvas, userEvent }) => {
   const input = canvas.getByRole("textbox", { name: "Search" });
   await userEvent.type(input, "report");
   await expect(input).toHaveValue("report");
+});
+
+export const Mobile = meta.story({
+  globals: { viewport: { value: "mobile1" } },
+  render: renderNav
+});
+
+Mobile.test("Trigger opens the sidebar as a sheet and Escape closes it", async ({ canvasElement, userEvent, step }) => {
+  await step("Open", async () => {
+    await userEvent.click(getSlot(canvasElement, "sidebar-trigger"));
+    const sheet = await screen.findByRole("dialog", { name: "Sidebar" });
+    await expect(sheet).toHaveAttribute("data-mobile", "true");
+  });
+
+  await step("Close with Escape", async () => {
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
 });

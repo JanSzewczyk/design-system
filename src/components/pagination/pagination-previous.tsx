@@ -10,7 +10,7 @@ export type PaginationPreviousProps = React.ComponentProps<typeof PaginationLink
 export function PaginationPrevious({ className, text = "Previous", ...props }: PaginationPreviousProps) {
   return (
     <PaginationLink aria-label="Go to previous page" className={cn("pl-1.5!", className)} size="default" {...props}>
-      <ChevronLeftIcon className="cn-rtl-flip" data-icon="inline-start" />
+      <ChevronLeftIcon className="rtl:rotate-180" data-icon="inline-start" />
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   );
