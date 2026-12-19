@@ -421,7 +421,11 @@ function NavUser({ labels = userMenuLabels }: { labels?: typeof userMenuLabels }
 }
 
 // The sidebar is a closed sheet below 768px, so examples without a trigger need one there.
-function MobileOpener() {
+function MobileOpener({ collapsible }: Pick<SidebarProps, "collapsible">) {
+  if (collapsible === "none") {
+    return null;
+  }
+
   return (
     <SidebarInset className="md:hidden">
       <header className="flex h-12 items-center px-4">
@@ -719,7 +723,7 @@ export const WithGroup = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -751,7 +755,7 @@ export const WithGroupAction = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -799,7 +803,7 @@ export const WithCollapsibleGroup = meta.story({
           </Collapsible>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -834,7 +838,7 @@ export const WithMenu = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -884,7 +888,7 @@ export const WithMenuAction = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -927,7 +931,7 @@ export const WithMenuSub = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -975,7 +979,7 @@ export const WithCollapsibleMenu = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -1005,7 +1009,7 @@ export const WithMenuBadge = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -1038,7 +1042,7 @@ export const OutlineMenuButtons = meta.story({
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <MobileOpener />
+      <MobileOpener collapsible={args.collapsible} />
     </SidebarProvider>
   )
 });
@@ -1099,7 +1103,7 @@ export const WithMenuSkeleton = meta.story({
             </SidebarGroup>
           </SidebarContent>
         </Sidebar>
-        <MobileOpener />
+        <MobileOpener collapsible={args.collapsible} />
       </SidebarProvider>
     );
   }
@@ -1141,8 +1145,8 @@ export const Controlled = meta.story({
         </Sidebar>
         <SidebarInset>
           <header className="flex h-12 items-center justify-between px-4">
-            <SidebarTrigger className="md:hidden" />
-            <Button onClick={() => setOpen((open) => !open)} size="sm" variant="ghost">
+            {args.collapsible !== "none" && <SidebarTrigger className="md:hidden" />}
+            <Button className="max-md:hidden" onClick={() => setOpen((open) => !open)} size="sm" variant="ghost">
               {open ? <PanelLeftCloseIcon /> : <PanelLeftOpenIcon />}
               <span>{open ? "Close" : "Open"} Sidebar</span>
             </Button>
