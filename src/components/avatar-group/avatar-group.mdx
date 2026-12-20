@@ -1,0 +1,119 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { AvatarGroup } from "./index";
+import * as AvatarGroupStories from "./avatar-group.stories";
+
+<Meta of={AvatarGroupStories} />
+
+<Title>Avatar Group</Title>
+<Subtitle>Stacks avatars with an overlap cut-out to show several people or items in a small space.</Subtitle>
+
+<Canvas of={AvatarGroupStories.Playground} />
+
+<Controls of={AvatarGroupStories.Playground} />
+
+## When to use it
+
+- Showing the people on a project, a thread or a document in a compact row.
+- Listing more items than fit, with a "+N" count for the rest.
+- Grouping icons or other square or round elements the same way avatars are grouped.
+
+Use something else when:
+
+- A single person or item is shown — use an `Avatar`.
+- The items are text labels that wrap onto lines — use a `BadgeOverflow`.
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@szum-tech/design-system";
+```
+
+```tsx
+<AvatarGroup max={4}>
+  <Avatar>
+    <AvatarImage src="/tony-hawk.png" />
+    <AvatarFallback>TH</AvatarFallback>
+  </Avatar>
+  <Avatar>
+    <AvatarImage src="/rodney-mullen.png" />
+    <AvatarFallback>RM</AvatarFallback>
+  </Avatar>
+</AvatarGroup>
+```
+
+- Pass the items as direct children. `AvatarGroup` reads its children one by one, so a wrapper component that returns several avatars counts as a single item.
+- `max` counts the overflow item. With `max={4}` and six avatars the group shows three avatars and `+3`.
+- `size` sets the width and height of every item in pixels and the radius of the overlap cut-out. Keep it equal to the size of your items.
+
+## Anatomy
+
+`AvatarGroup` wraps each child in an item that sets its size and cuts out the overlap:
+
+```text
+AvatarGroup                     data-slot="avatar-group"
+├── item (your Avatar)          data-slot="avatar-group-item"
+├── item (your Avatar)          data-slot="avatar-group-item"
+└── overflow item               data-slot="avatar-group-item"
+```
+
+Style the parts through their `data-slot` selectors.
+
+## Examples
+
+### Truncation
+
+Set `max` to show at most that many items. The last one becomes a count of the hidden items.
+
+<Canvas of={AvatarGroupStories.Truncation} />
+
+### Right to left
+
+Set `dir="rtl"` to stack from the right. Combine it with `reverse` and `orientation="vertical"` for the other layouts.
+
+<Canvas of={AvatarGroupStories.Rtl} />
+
+### Icons
+
+Any element works as an item, not only an `Avatar`. Give each one the same `size` as the group.
+
+<Canvas of={AvatarGroupStories.Icons} />
+
+### Custom overflow
+
+Pass `renderOverflow` to replace the default `+N` item. It receives the number of hidden items.
+
+<Canvas of={AvatarGroupStories.CustomOverflow} />
+
+## API Reference
+
+<ArgTypes of={AvatarGroup} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"avatar-group"</code> on the root, <code>"avatar-group-item"</code> on every item</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on the root</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`AvatarGroup` is a layout container: it adds no role and has no keyboard interaction.
+
+- Give every `AvatarImage` an `alt` and keep an `AvatarFallback`, so each person is named for assistive technology.
+- The default `+N` item is plain text. When the hidden items matter, render a button with an accessible name through `renderOverflow`.
+- `dir` only changes the stacking order. Set `dir` on an ancestor as well when the text direction changes.
