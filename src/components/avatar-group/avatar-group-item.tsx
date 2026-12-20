@@ -39,38 +39,16 @@ export function AvatarGroupItem({
     }
 
     if (shouldMask) {
-      const maskRadius = size / 2;
-      const maskOffset = size / 4 + size / 10;
+      // A straight band instead of a circle: the cut follows the edge of the neighbouring item for any
+      // corner radius, so the separating line stays visible on rounded squares and circles alike.
+      // Same reach as the circular cut-out had at the middle of the edge: size / 2 - (size / 4 + size / 10).
+      const cut = size * 0.15;
+      const direction = orientation === "vertical" ? "to bottom" : "to right";
+      const cutsStart = (dir === "ltr") === !reverse;
 
-      if (orientation === "vertical") {
-        if (dir === "ltr") {
-          if (reverse) {
-            maskImage = `radial-gradient(circle ${maskRadius}px at 50% ${size + maskOffset}px, transparent 99%, white 100%)`;
-          } else {
-            maskImage = `radial-gradient(circle ${maskRadius}px at 50% -${maskOffset}px, transparent 99%, white 100%)`;
-          }
-        } else {
-          if (reverse) {
-            maskImage = `radial-gradient(circle ${maskRadius}px at 50% -${maskOffset}px, transparent 99%, white 100%)`;
-          } else {
-            maskImage = `radial-gradient(circle ${maskRadius}px at 50% ${size + maskOffset}px, transparent 99%, white 100%)`;
-          }
-        }
-      } else {
-        if (dir === "ltr") {
-          if (reverse) {
-            maskImage = `radial-gradient(circle ${maskRadius}px at ${size + maskOffset}px 50%, transparent 99%, white 100%)`;
-          } else {
-            maskImage = `radial-gradient(circle ${maskRadius}px at -${maskOffset}px 50%, transparent 99%, white 100%)`;
-          }
-        } else {
-          if (reverse) {
-            maskImage = `radial-gradient(circle ${maskRadius}px at -${maskOffset}px 50%, transparent 99%, white 100%)`;
-          } else {
-            maskImage = `radial-gradient(circle ${maskRadius}px at ${size + maskOffset}px 50%, transparent 99%, white 100%)`;
-          }
-        }
-      }
+      maskImage = cutsStart
+        ? `linear-gradient(${direction}, transparent ${cut}px, white ${cut}px)`
+        : `linear-gradient(${direction}, white ${size - cut}px, transparent ${size - cut}px)`;
     }
 
     return {
@@ -82,7 +60,7 @@ export function AvatarGroupItem({
 
   return (
     <Slot.Root
-      className={cn("size-full shrink-0 overflow-hidden rounded-full [&_img]:size-full", className)}
+      className={cn("size-full shrink-0 overflow-hidden rounded [&_img]:size-full", className)}
       data-slot="avatar-group-item"
       style={{
         ...maskStyle,

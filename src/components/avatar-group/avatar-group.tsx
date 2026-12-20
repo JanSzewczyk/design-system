@@ -18,7 +18,7 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
    */
   dir?: AvatarGroupDirType;
   /**
-   * Width and height of every item in pixels. Also sets the radius of the overlap cut-out.
+   * Width and height of every item in pixels. Also sets the width of the cut-out between overlapping items.
    * @default 40
    */
   size?: number;
@@ -88,7 +88,7 @@ export function AvatarGroup({
             renderOverflow ? (
               renderOverflow(overflowCount)
             ) : (
-              <div className="bg-muted text-muted-foreground inline-flex size-full items-center justify-center rounded-full text-xs font-medium">
+              <div className="bg-muted text-muted-foreground inline-flex size-full items-center justify-center rounded text-xs font-medium">
                 +{overflowCount}
               </div>
             )
