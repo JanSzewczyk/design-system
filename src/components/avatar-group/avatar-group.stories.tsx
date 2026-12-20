@@ -112,6 +112,44 @@ Truncation.test("Counts the hidden items for each max", async ({ canvas }) => {
   await expect(canvas.getByText("+4")).toBeVisible();
 });
 
+export const MaxEdgeCases = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Max 0 shows every item</h3>
+          <AvatarGroup max={0}>{avatarItems(5)}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Negative max shows every item</h3>
+          <AvatarGroup max={-1}>{avatarItems(5)}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Fractional max rounds down (2.5 → 2)</h3>
+          <AvatarGroup max={2.5}>{avatarItems(5)}</AvatarGroup>
+        </div>
+      </div>
+    );
+  }
+});
+
+MaxEdgeCases.test("Shows every item for a max below 1 and no overflow text", async ({ canvasElement }) => {
+  const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
+  await expect(groups[0]?.querySelectorAll('[data-slot="avatar-group-item"]')).toHaveLength(5);
+  await expect(groups[0]).not.toHaveTextContent("0");
+  await expect(groups[1]?.querySelectorAll('[data-slot="avatar-group-item"]')).toHaveLength(5);
+  await expect(groups[1]).not.toHaveTextContent("+");
+});
+
+MaxEdgeCases.test(
+  "Rounds a fractional max down so the overflow count matches the hidden items",
+  async ({ canvas, canvasElement }) => {
+    const group = canvasElement.querySelectorAll('[data-slot="avatar-group"]')[2];
+    await expect(group?.querySelectorAll('[data-slot="avatar-group-item"]')).toHaveLength(2);
+    await expect(canvas.getByText("+4")).toBeVisible();
+  }
+);
+
 export const Rtl = meta.story({
   render() {
     return (
@@ -142,6 +180,14 @@ export const Rtl = meta.story({
             </AvatarGroup>
           </div>
         </div>
+        <div className="flex flex-col gap-3" dir="rtl">
+          <h3 className="text-sm font-medium">Inside a right-to-left page</h3>
+          <AvatarGroup dir="rtl">{avatarItems(4)}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3" dir="rtl">
+          <h3 className="text-sm font-medium">Inside a right-to-left page, ltr stacking</h3>
+          <AvatarGroup>{avatarItems(4)}</AvatarGroup>
+        </div>
       </div>
     );
   }
@@ -152,6 +198,20 @@ Rtl.test("Reverses the stacking order for rtl and keeps vertical groups vertical
   await expect(groups[0]).toHaveClass("flex-row-reverse");
   await expect(groups[2]).toHaveAttribute("data-orientation", "vertical");
   await expect(groups[2]).toHaveClass("flex-col-reverse");
+});
+
+Rtl.test("Stacking follows dir, not the surrounding text direction", async ({ canvasElement }) => {
+  const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
+  const firstLeft = (group?: Element) =>
+    group?.querySelector('[data-slot="avatar-group-item"]')?.getBoundingClientRect().left ?? 0;
+  const lastLeft = (group?: Element) => {
+    const items = group?.querySelectorAll('[data-slot="avatar-group-item"]');
+    return items?.[items.length - 1]?.getBoundingClientRect().left ?? 0;
+  };
+  // rtl inside an rtl page: the first item is the rightmost one
+  await expect(firstLeft(groups[4])).toBeGreaterThan(lastLeft(groups[4]));
+  // ltr inside an rtl page: the first item is the leftmost one
+  await expect(firstLeft(groups[5])).toBeLessThan(lastLeft(groups[5]));
 });
 
 function iconTiles({ count = iconData.length, size = "size-10", iconSize = 16 } = {}) {

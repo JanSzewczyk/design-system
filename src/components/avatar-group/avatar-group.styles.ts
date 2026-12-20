@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-export const avatarGroupVariants = cva("flex items-center", {
+export const avatarGroupVariants = cva("flex items-center [direction:ltr]", {
   compoundVariants: [
     {
       className: "-space-x-1",

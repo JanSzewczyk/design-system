@@ -13,7 +13,8 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
    */
   orientation?: AvatarGroupOrientationType;
   /**
-   * Direction the avatars are stacked in. Only affects the stacking order, it is not forwarded to the DOM.
+   * Side the first avatar sits on: `ltr` starts on the left, `rtl` on the right. It does not follow the
+   * surrounding text direction, so pass `rtl` in right-to-left layouts. It is not forwarded to the DOM.
    * @default "ltr"
    */
   dir?: AvatarGroupDirType;
@@ -24,6 +25,7 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
   size?: number;
   /**
    * Maximum number of items rendered, the overflow item included. Extra items are replaced by an overflow count.
+   * Fractions are rounded down; a value below 1 shows every item.
    */
   max?: number;
   /**
@@ -61,10 +63,12 @@ export function AvatarGroup({
     React.isValidElement
   );
   const itemCount = childrenArray.length;
-  const shouldTruncate = max && itemCount > max;
-  const visibleItems = shouldTruncate ? childrenArray.slice(0, max - 1) : childrenArray;
-  const overflowCount = shouldTruncate ? itemCount - (max - 1) : 0;
-  const totalRenderedItems = shouldTruncate ? max : itemCount;
+  // Whole numbers from 1 up truncate; 0, negative, fractional-below-1 and NaN values show every item.
+  const limit = max === undefined ? 0 : Math.floor(max);
+  const shouldTruncate = limit > 0 && itemCount > limit;
+  const visibleItems = shouldTruncate ? childrenArray.slice(0, limit - 1) : childrenArray;
+  const overflowCount = shouldTruncate ? itemCount - (limit - 1) : 0;
+  const totalRenderedItems = shouldTruncate ? limit : itemCount;
 
   const overflowContent = shouldTruncate
     ? renderOverflow
