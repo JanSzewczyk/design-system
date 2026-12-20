@@ -45,6 +45,11 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
   asChild?: boolean;
 };
 
+/**
+ * A row or column of overlapping avatars with an optional count of the hidden ones.
+ *
+ * @summary Stacks avatars with an overlap cut-out to show several people or items in a small space.
+ */
 export function AvatarGroup({
   orientation = "horizontal",
   dir = "ltr",
