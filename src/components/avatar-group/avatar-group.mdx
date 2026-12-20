@@ -117,4 +117,4 @@ Pass `renderOverflow` to replace the default `+N` item. It receives the number o
 
 - Give every `AvatarImage` an `alt` and keep an `AvatarFallback`, so each person is named for assistive technology.
 - The default `+N` item is plain text. When the hidden items matter, render a button with an accessible name through `renderOverflow`.
-- `dir` only changes the stacking order. Set `dir` on an ancestor as well when the text direction changes.
+- `dir` only changes the stacking order and assumes a left-to-right CSS context. Inside an ancestor with `direction: rtl` the order and the cut between items do not follow it.
