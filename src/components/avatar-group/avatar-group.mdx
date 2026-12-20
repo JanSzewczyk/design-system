@@ -82,9 +82,15 @@ Any element works as an item, not only an `Avatar`. Give each one the same `size
 
 ### Custom overflow
 
-Pass `renderOverflow` to replace the default `+N` item. It receives the number of hidden items.
+Pass `renderOverflow` to replace the default `+N` item. It receives the number of hidden items. Return an element to use it as the item, or plain text to show it in the default overflow item.
 
 <Canvas of={AvatarGroupStories.CustomOverflow} />
+
+### As a list
+
+Set `asChild` and pass one element, such as a `ul`, to render the group as that element. Its children are the items; give each one the same `size`.
+
+<Canvas of={AvatarGroupStories.AsChild} />
 
 ## API Reference
 
