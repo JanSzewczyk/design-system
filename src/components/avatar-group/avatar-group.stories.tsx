@@ -213,7 +213,10 @@ Icons.test("Masks every item but the first and sizes vertical groups from size",
   const items = groups[0]?.querySelectorAll('[data-slot="avatar-group-item"]');
   await expect(items).toHaveLength(4);
   await expect((items?.[0] as HTMLElement).style.maskImage).toBe("");
-  await expect((items?.[1] as HTMLElement).style.maskImage).toContain("linear-gradient");
+  await expect((items?.[1] as HTMLElement).style.maskImage).toContain("linear-gradient(to right, transparent 6px");
+  // The cut is the 4px overlap plus a 2px gap whatever the size, so small items keep a visible line.
+  const verticalItem = groups[4]?.querySelectorAll('[data-slot="avatar-group-item"]')[1] as HTMLElement;
+  await expect(verticalItem.style.maskImage).toContain("transparent 6px");
   await expect(groups[4]).toHaveAttribute("data-orientation", "vertical");
   await expect(groups[4]?.querySelector('[data-slot="avatar-group-item"]')).toHaveStyle({ width: "32px" });
 });

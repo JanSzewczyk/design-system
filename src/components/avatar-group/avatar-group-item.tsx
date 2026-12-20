@@ -3,6 +3,7 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
+import { AVATAR_GROUP_GAP, AVATAR_GROUP_OVERLAP } from "./avatar-group.constants";
 import { type AvatarGroupDirType, type AvatarGroupOrientationType } from "./avatar-group.types";
 
 type AvatarGroupItemProps = Omit<React.ComponentProps<typeof Slot.Root>, "dir"> & {
@@ -41,8 +42,8 @@ export function AvatarGroupItem({
     if (shouldMask) {
       // A straight band instead of a circle: the cut follows the edge of the neighbouring item for any
       // corner radius, so the separating line stays visible on rounded squares and circles alike.
-      // Same reach as the circular cut-out had at the middle of the edge: size / 2 - (size / 4 + size / 10).
-      const cut = size * 0.15;
+      // It is the overlap (`-space-x-1` / `-space-y-1` in the styles) plus the visible gap, whatever the size.
+      const cut = AVATAR_GROUP_OVERLAP + AVATAR_GROUP_GAP;
       const direction = orientation === "vertical" ? "to bottom" : "to right";
       const cutsStart = (dir === "ltr") === !reverse;
 
