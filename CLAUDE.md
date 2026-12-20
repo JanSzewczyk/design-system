@@ -276,6 +276,9 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 3. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
 4. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
 
+`patches/tsup+9.0.0.patch` (applied by the `prepare` script) makes the declaration build share one TypeScript program.
+Without it tsup creates one per entry and runs out of memory. When upgrading tsup, regenerate or remove the patch.
+
 ## TypeScript Configuration
 
 - **Path Alias:** `~/*` → `./src/*` — use for all cross-directory imports

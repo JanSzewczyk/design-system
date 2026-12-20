@@ -1,0 +1,14 @@
+diff --git a/node_modules/tsup/dist/rollup.js b/node_modules/tsup/dist/rollup.js
+index 114ded6..bb4f2eb 100644
+--- a/node_modules/tsup/dist/rollup.js
++++ b/node_modules/tsup/dist/rollup.js
+@@ -7078,6 +7078,9 @@ TypeScript 7 does not ship a compiler API, so please additionally install the co
+       } else {
+         logCache("HIT", cacheKey);
+       }
++      if (overrideConfigPath) {
++        dirName = path__namespace.dirname(path__namespace.resolve(overrideConfigPath));
++      }
+       const { fileNames, options, errors } = configByPath.get(cacheKey);
+       dtsFiles = fileNames.filter((name) => DTS_EXTENSIONS.test(name));
+       if (errors.length) {
