@@ -1,0 +1,101 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SheetStories from "./sheet.stories";
+
+<Meta of={SheetStories} />
+
+<Title>Sheet</Title>
+<Subtitle>A dialog that slides in from an edge of the screen.</Subtitle>
+
+<Canvas of={SheetStories.SheetStory} />
+
+## When to use it
+
+- A side panel shows details, filters, settings or a form while the page stays in view.
+- Navigation for small screens slides in from the edge.
+
+Use something else when:
+
+- The task is short and focused and needs the user's full attention — use a `Dialog`.
+- The user confirms a destructive action — use an `AlertDialog`.
+- The panel is the app's permanent navigation — use a `Sidebar`.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Sheet>
+  <SheetTrigger asChild>
+    <Button>Open</Button>
+  </SheetTrigger>
+  <SheetContent side="right">
+    <SheetHeader>
+      <SheetTitle>Edit profile</SheetTitle>
+      <SheetDescription>Make changes to your profile.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <SheetClose asChild>
+        <Button variant="outline">Close</Button>
+      </SheetClose>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
+## Anatomy
+
+```text
+Sheet
+├── SheetTrigger
+└── SheetContent
+    ├── SheetHeader
+    │   ├── SheetTitle
+    │   └── SheetDescription
+    └── SheetFooter
+        └── SheetClose
+```
+
+## Examples
+
+### Side
+
+`side` on `SheetContent` sets the edge the sheet slides in from: `top`, `right`, `bottom` or `left`.
+
+<Canvas of={SheetStories.SheetSideVariants} />
+
+### Without Close Button
+
+`showCloseButton={false}` on `SheetContent` removes the X button. It is on by default.
+
+<Canvas of={SheetStories.SheetWithoutCloseButton} />
+
+### Controlled
+
+Control the open state with `open` and `onOpenChange`.
+
+<Canvas of={SheetStories.SheetControlled} />
+
+## API Reference
+
+<ArgTypes of={SheetStories} />
+
+## Accessibility
+
+Built on the Radix UI Dialog primitive.
+
+- Focus moves into the sheet when it opens, stays inside it and returns to the trigger when it closes.
+- Always render a `SheetTitle`; it names the sheet.
+- <kbd>Esc</kbd> and a click on the overlay close the sheet.

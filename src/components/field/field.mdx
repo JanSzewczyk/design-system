@@ -1,0 +1,119 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as FieldStories from "./field.stories";
+
+<Meta of={FieldStories} />
+
+<Title>Field</Title>
+<Subtitle>A wrapper that lays out a form control with its label, description and error message.</Subtitle>
+
+<Canvas of={FieldStories.Example} />
+
+## When to use it
+
+- A form control needs a label, helper text or an error message.
+- Related controls are grouped under a legend, such as an address or a list of checkboxes.
+
+Use something else when:
+
+- The control only needs a name and nothing else — a `Label` is enough.
+- Icons, units or buttons belong inside the border of the text field — use an `InputGroup` inside the `Field`.
+- The form has several steps — use a `Stepper` or a `Questionnaire`.
+
+## Usage
+
+```tsx
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from "@szum-tech/design-system";
+```
+
+```tsx
+<Field>
+  <FieldLabel htmlFor="username">Username</FieldLabel>
+  <Input id="username" />
+  <FieldDescription>Choose a unique username.</FieldDescription>
+  <FieldError>This username is taken.</FieldError>
+</Field>
+```
+
+## Anatomy
+
+```text
+FieldSet
+├── FieldLegend
+├── FieldDescription
+└── FieldGroup
+    ├── Field
+    │   ├── FieldLabel
+    │   ├── (control)
+    │   ├── FieldDescription
+    │   └── FieldError
+    ├── FieldSeparator
+    └── Field
+        ├── (control)
+        └── FieldContent
+            ├── FieldTitle
+            └── FieldDescription
+```
+
+## Examples
+
+### Input
+
+<Canvas of={FieldStories.InputStory} />
+
+### Textarea
+
+<Canvas of={FieldStories.TextareaStory} />
+
+### Select
+
+<Canvas of={FieldStories.SelectStory} />
+
+### Fieldset
+
+`FieldSet` and `FieldLegend` group related fields under one heading.
+
+<Canvas of={FieldStories.FieldsetStory} />
+
+### Checkbox
+
+Set `orientation="horizontal"` to put the control next to its label.
+
+<Canvas of={FieldStories.CheckboxStory} />
+
+### Radio
+
+<Canvas of={FieldStories.RadioStory} />
+
+### Choice Card
+
+Wrap a `Field` in a `FieldLabel` to make the whole card select the checkbox or radio.
+
+<Canvas of={FieldStories.ChoiceCard} />
+
+<Canvas of={FieldStories.ChoiceCardRadioButtons} />
+
+### Horizontal
+
+<Canvas of={FieldStories.Horizontal} />
+
+### Responsive
+
+Inside a `FieldGroup`, `orientation="responsive"` stacks the label above the control in a narrow group and puts
+them side by side from the `md` container width.
+
+<Canvas of={FieldStories.Responsive} />
+
+### Separator and Legend
+
+<Canvas of={FieldStories.WithSeparatorAndLegend} />
+
+### Error Messages
+
+`FieldError` takes an `errors` array, such as the errors of a form library, and shows each distinct message once.
+
+<Canvas of={FieldStories.ErrorDeduplication} />
+
+## API Reference
+
+<ArgTypes of={FieldStories} />

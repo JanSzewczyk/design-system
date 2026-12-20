@@ -1,0 +1,108 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ItemStories from "./item.stories";
+
+<Meta of={ItemStories} />
+
+<Title>Item</Title>
+<Subtitle>A flexible row with media, a title, a description and actions.</Subtitle>
+
+<Canvas of={ItemStories.Example} />
+
+## When to use it
+
+- A list shows entries with the same shape: people, files, songs, settings, notifications.
+- A link or a setting needs a title, a description and an action in one row.
+
+Use something else when:
+
+- Each entry is a larger, self-contained unit with a header, content and footer — use a `Card`.
+- Rows of the same fields are compared column by column — use a `Table`.
+- The list is a menu of actions — use a `DropdownMenu` or a `Command`.
+
+## Usage
+
+```tsx
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@szum-tech/design-system";
+```
+
+```tsx
+<Item variant="outline">
+  <ItemContent>
+    <ItemTitle>Two-factor authentication</ItemTitle>
+    <ItemDescription>Protect your account with a second step.</ItemDescription>
+  </ItemContent>
+  <ItemActions>
+    <Button size="sm" variant="outline">
+      Enable
+    </Button>
+  </ItemActions>
+</Item>
+```
+
+## Anatomy
+
+```text
+ItemGroup
+├── Item
+│   ├── ItemHeader
+│   ├── ItemMedia
+│   ├── ItemContent
+│   │   ├── ItemTitle
+│   │   └── ItemDescription
+│   ├── ItemActions
+│   └── ItemFooter
+└── ItemSeparator
+```
+
+## Examples
+
+### Variants
+
+`variant` sets the style: transparent `default`, `outline` or `muted`.
+
+<Canvas of={ItemStories.Variants} />
+
+### Size
+
+`size="sm"` makes the item more compact.
+
+<Canvas of={ItemStories.Size} />
+
+### Icon
+
+`variant="icon"` on `ItemMedia` frames an icon.
+
+<Canvas of={ItemStories.Icon} />
+
+### Avatar
+
+<Canvas of={ItemStories.AvatarStory} />
+
+### Image
+
+`variant="image"` on `ItemMedia` crops an image to a square.
+
+<Canvas of={ItemStories.Image} />
+
+### Group
+
+`ItemGroup` stacks items; `ItemSeparator` divides them.
+
+<Canvas of={ItemStories.Group} />
+
+### Header
+
+`ItemHeader` puts media above the content, for items in a grid.
+
+<Canvas of={ItemStories.Header} />
+
+### Link
+
+`asChild` renders the item as your own link.
+
+<Canvas of={ItemStories.Link} />
+
+## API Reference
+
+<ArgTypes of={ItemStories} />
