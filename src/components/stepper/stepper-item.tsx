@@ -46,13 +46,15 @@ export function StepperItem({
   const orientation = context.orientation;
   const value = useStore(store, selectors.value);
 
+  // Registers the step once per value; `completed` and `disabled` changes go through `setStep` below, so they
+  // reach `onValueComplete` and keep the step's position in the store.
   useIsomorphicLayoutEffect(() => {
     store.addStep(itemValue, completed, disabled);
 
     return () => {
       store.removeStep(itemValue);
     };
-  }, [itemValue, completed, disabled, store]);
+  }, [itemValue, store]);
 
   useIsomorphicLayoutEffect(() => {
     store.setStep(itemValue, completed, disabled);
