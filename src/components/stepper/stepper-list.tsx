@@ -1,31 +1,51 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { useComposedRefs } from "~/hooks";
+import { useAsRef, useComposedRefs } from "~/hooks";
 import { cn } from "~/utils";
-import { STEPPER_ENTRY_FOCUS, STEPPER_EVENT_OPTIONS, STEPPER_NAV_NAME } from "./stepper.constants";
-import { useStepperContext } from "./stepper.context";
-import { useStepperStore } from "./stepper.store";
-import { focusFirst } from "./stepper.utils";
-import { StepperFocusContext, type StepperFocusContextValue, type StepperItemData } from "./stepper-focus.context";
 
-export type StepperNavProps = React.ComponentProps<"nav"> & {
+import { ENTRY_FOCUS, EVENT_OPTIONS, LIST_NAME } from "./stepper.constants";
+import { useStepperContext } from "./stepper.context";
+import { selectors, useStore, useStoreContext } from "./stepper.store";
+import { focusFirst } from "./stepper.utils";
+import { FocusContext, type FocusContextValue, type ItemData } from "./stepper-focus.context";
+
+type ListElement = HTMLDivElement;
+
+export type StepperListProps = React.ComponentProps<"div"> & {
+  /**
+   * Render the child element instead of a `div`, merging props onto it.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-type StepperNavElement = React.ComponentRef<typeof StepperNav>;
-
-export function StepperNav({ className, children, asChild, ref, ...listProps }: StepperNavProps) {
-  const context = useStepperContext(STEPPER_NAV_NAME);
+export function StepperList({
+  asChild,
+  onBlur: onBlurProp,
+  onFocus: onFocusProp,
+  onMouseDown: onMouseDownProp,
+  className,
+  children,
+  ref,
+  ...props
+}: StepperListProps) {
+  const context = useStepperContext(LIST_NAME);
+  const store = useStoreContext(LIST_NAME);
   const orientation = context.orientation;
-  const currentValue = useStepperStore((state) => state.value);
+  const currentValue = useStore(store, selectors.value);
+
+  const propsRef = useAsRef({
+    onBlur: onBlurProp,
+    onFocus: onFocusProp,
+    onMouseDown: onMouseDownProp
+  });
 
   const [tabStopId, setTabStopId] = React.useState<string | null>(null);
   const [isTabbingBackOut, setIsTabbingBackOut] = React.useState(false);
   const [focusableItemCount, setFocusableItemCount] = React.useState(0);
-
   const isClickFocusRef = React.useRef(false);
-  const itemsRef = React.useRef<Map<string, StepperItemData>>(new Map());
-  const listRef = React.useRef<HTMLElement>(null);
+  const itemsRef = React.useRef<Map<string, ItemData>>(new Map());
+  const listRef = React.useRef<ListElement>(null);
   const composedRef = useComposedRefs(ref, listRef);
 
   const onItemFocus = React.useCallback((tabStopId: string) => {
@@ -44,7 +64,7 @@ export function StepperNav({ className, children, asChild, ref, ...listProps }: 
     setFocusableItemCount((prevCount) => prevCount - 1);
   }, []);
 
-  const onItemRegister = React.useCallback((item: StepperItemData) => {
+  const onItemRegister = React.useCallback((item: ItemData) => {
     itemsRef.current.set(item.id, item);
   }, []);
 
@@ -71,23 +91,23 @@ export function StepperNav({ className, children, asChild, ref, ...listProps }: 
   }, []);
 
   const onBlur = React.useCallback(
-    (event: React.FocusEvent<StepperNavElement>) => {
-      listProps.onBlur?.(event);
+    (event: React.FocusEvent<ListElement>) => {
+      propsRef.current.onBlur?.(event);
       if (event.defaultPrevented) return;
 
       setIsTabbingBackOut(false);
     },
-    [listProps.onBlur]
+    [propsRef]
   );
 
   const onFocus = React.useCallback(
-    (event: React.FocusEvent<StepperNavElement>) => {
-      listProps.onFocus?.(event);
+    (event: React.FocusEvent<ListElement>) => {
+      propsRef.current.onFocus?.(event);
       if (event.defaultPrevented) return;
 
       const isKeyboardFocus = !isClickFocusRef.current;
       if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
-        const entryFocusEvent = new CustomEvent(STEPPER_ENTRY_FOCUS, STEPPER_EVENT_OPTIONS);
+        const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
         event.currentTarget.dispatchEvent(entryFocusEvent);
 
         if (!entryFocusEvent.defaultPrevented) {
@@ -96,29 +116,28 @@ export function StepperNav({ className, children, asChild, ref, ...listProps }: 
           const activeItem = items.find((item) => item.active);
           const currentItem = items.find((item) => item.id === tabStopId);
 
-          const candidateItems = [selectedItem, activeItem, currentItem, ...items].filter(Boolean) as StepperItemData[];
+          const candidateItems = [selectedItem, activeItem, currentItem, ...items].filter(Boolean) as ItemData[];
           const candidateRefs = candidateItems.map((item) => item.ref);
           focusFirst(candidateRefs, false);
         }
       }
       isClickFocusRef.current = false;
     },
-
-    [listProps.onFocus, isTabbingBackOut, currentValue, tabStopId]
+    [propsRef, isTabbingBackOut, currentValue, tabStopId]
   );
 
   const onMouseDown = React.useCallback(
-    (event: React.MouseEvent<StepperNavElement>) => {
-      listProps.onMouseDown?.(event);
+    (event: React.MouseEvent<ListElement>) => {
+      propsRef.current.onMouseDown?.(event);
 
       if (event.defaultPrevented) return;
 
       isClickFocusRef.current = true;
     },
-    [listProps.onMouseDown]
+    [propsRef]
   );
 
-  const focusContextValue = React.useMemo<StepperFocusContextValue>(
+  const focusContextValue = React.useMemo<FocusContextValue>(
     () => ({
       getItems,
       onFocusableItemAdd,
@@ -141,31 +160,38 @@ export function StepperNav({ className, children, asChild, ref, ...listProps }: 
     ]
   );
 
-  const StepperNavPrimitive = asChild ? Slot.Root : "nav";
+  const ListPrimitive = asChild ? Slot.Root : "div";
 
-  // TODO add data-state={state}
   return (
-    <StepperFocusContext.Provider value={focusContextValue}>
-      <StepperNavPrimitive
+    <FocusContext.Provider value={focusContextValue}>
+      <ListPrimitive
         aria-orientation={orientation}
+        data-orientation={orientation}
+        data-slot="stepper-list"
+        dir={context.dir}
+        role="tablist"
+        tabIndex={isTabbingBackOut || focusableItemCount === 0 ? -1 : 0}
+        {...props}
         className={cn(
-          "group/stepper-nav inline-flex gap-4",
-          "data-[orientation=horizontal]:w-full data-[orientation=horizontal]:flex-row data-[orientation=vertical]:flex-col",
+          "flex outline-none",
+          orientation === "horizontal" ? "flex-row items-center" : "flex-col items-start",
           className
         )}
-        data-orientation={orientation}
-        data-slot="stepper-nav"
-        dir={context.dir}
         onBlur={onBlur}
         onFocus={onFocus}
         onMouseDown={onMouseDown}
         ref={composedRef}
-        role="tablist"
-        tabIndex={isTabbingBackOut || focusableItemCount === 0 ? -1 : 0}
-        {...listProps}
       >
         {children}
-      </StepperNavPrimitive>
-    </StepperFocusContext.Provider>
+      </ListPrimitive>
+    </FocusContext.Provider>
   );
 }
+
+/**
+ * @deprecated Use `StepperList`.
+ * @alias
+ */
+export const StepperNav = StepperList;
+/** @deprecated Use `StepperListProps`. */
+export type StepperNavProps = StepperListProps;

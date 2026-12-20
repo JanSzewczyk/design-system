@@ -1,0 +1,307 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as StepperStories from "./stepper.stories";
+
+<Meta of={StepperStories} />
+
+<Title>Stepper</Title>
+<Subtitle>Guides the user through a multi-step process with a visible indicator of their progress.</Subtitle>
+
+<Canvas of={StepperStories.Playground} />
+
+<Controls of={StepperStories.Playground} />
+
+## When to use it
+
+- A task splits into ordered steps, such as onboarding, checkout or a setup wizard.
+- The user needs to see how far they are and what comes next.
+- Each step may be checked before the next one opens.
+- You only display progress through a fixed process, such as order tracking. Use `nonInteractive` for this.
+
+Use something else when:
+
+- The sections are independent and can be visited in any order. Use `Tabs` instead.
+- You ask a short series of questions one at a time, with choices, skipping and shortcuts. Use `Questionnaire` instead.
+- You show events in time without a current step. Use `Timeline` instead.
+
+## Usage
+
+```tsx
+import {
+  Stepper,
+  StepperContent,
+  StepperIndicator,
+  StepperItem,
+  StepperList,
+  StepperNext,
+  StepperPrev,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Stepper defaultValue="account">
+  <StepperList>
+    <StepperItem value="account">
+      <StepperTrigger>
+        <StepperIndicator />
+        <StepperTitle>Account</StepperTitle>
+      </StepperTrigger>
+      <StepperSeparator />
+    </StepperItem>
+    <StepperItem value="profile">
+      <StepperTrigger>
+        <StepperIndicator />
+        <StepperTitle>Profile</StepperTitle>
+      </StepperTrigger>
+    </StepperItem>
+  </StepperList>
+  <StepperContent value="account">Create your account.</StepperContent>
+  <StepperContent value="profile">Complete your profile.</StepperContent>
+  <StepperPrev>Previous</StepperPrev>
+  <StepperNext>Next</StepperNext>
+</Stepper>
+```
+
+- Every `StepperItem` needs a `StepperContent` with the same `value`.
+- Steps are ordered as they are rendered. Steps before the active one show as completed.
+- `StepperPrev` and `StepperNext` must be inside `Stepper`, not inside `StepperList`. Use `asChild` to render them as a `Button`.
+- A trigger that shows only an indicator has no accessible name. Give it an `aria-label`.
+
+## Anatomy
+
+Use the following composition to build `Stepper`:
+
+```text
+Stepper
+├── StepperList
+│   ├── StepperItem
+│   │   ├── StepperTrigger
+│   │   │   ├── StepperIndicator
+│   │   │   ├── StepperTitle
+│   │   │   └── StepperDescription
+│   │   └── StepperSeparator
+│   └── StepperItem
+├── StepperContent
+├── StepperContent
+├── StepperPrev
+└── StepperNext
+```
+
+## Examples
+
+### Vertical
+
+Set `orientation="vertical"` to list steps top to bottom. Here the separator is positioned behind the indicators to draw a continuous line.
+
+<Canvas of={StepperStories.Vertical} />
+
+### Controlled with titles and navigation buttons
+
+Pass `value` and `onValueChange` to keep the active step in your state. `StepperPrev` and `StepperNext` render your `Button` through `asChild`. They are disabled automatically on the first and last step.
+
+<Canvas of={StepperStories.Horizontal} />
+
+### With Validation
+
+Return `false` from `onValidate` to keep the user on the current step. In this example a react-hook-form `trigger()` checks the fields of the step. Moving back (`direction === "prev"`) skips the check.
+
+<Canvas of={StepperStories.WithValidation} />
+
+### With Form
+
+The whole form spans every step and is submitted from the last one.
+
+<Canvas of={StepperStories.WithForm} />
+
+### Completed Steps
+
+Set `completed` on a `StepperItem` to mark it done, whatever the active step is.
+
+<Canvas of={StepperStories.WithCompletedSteps} />
+
+### Disabled Steps
+
+A `disabled` item cannot be activated, and arrow keys skip it.
+
+<Canvas of={StepperStories.WithDisabledSteps} />
+
+### Manual Activation
+
+With `activationMode="manual"`, arrow keys only move focus. <kbd>Enter</kbd> or <kbd>Space</kbd> opens the focused step.
+
+<Canvas of={StepperStories.ManualActivation} />
+
+### Custom Indicator
+
+Pass a function as the children of `StepperIndicator` to render content for each state: `"inactive"`, `"active"` or `"completed"`.
+
+<Canvas of={StepperStories.WithCustomIndicator} />
+
+### Non-interactive
+
+`nonInteractive` turns the stepper into a progress display. Clicking or focusing a trigger does not change the step.
+
+<Canvas of={StepperStories.NonInteractive} />
+
+### Right to Left
+
+With `dir="rtl"`, <kbd>ArrowLeft</kbd> moves forward. `loop` wraps focus from the last step back to the first.
+
+<Canvas of={StepperStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab to see its props.
+
+<ArgTypes of={StepperStories} />
+
+### StepperList
+
+Holds the steps and manages roving focus between their triggers. Renders a `div` with `role="tablist"`.
+
+### StepperItem
+
+A single step that registers its `value`, `completed` and `disabled` state. Renders a `div`.
+
+### StepperTrigger
+
+The focusable control that activates its step. Renders a `button` with `role="tab"`. Its corners are fully rounded unless it contains a title or description.
+
+### StepperIndicator
+
+Shows the step number, a check icon once the step is completed, or your own content. Renders a `div`.
+
+### StepperSeparator
+
+The line to the next step. It is colored once that step is reached, and is not rendered after the last step unless `forceMount` is set. Renders a `div`.
+
+### StepperTitle
+
+The step's title. It also describes the trigger. Renders a `span`.
+
+### StepperDescription
+
+Secondary text for the step. It also describes the trigger. Renders a `span`.
+
+### StepperContent
+
+The panel shown while its step is active. Renders a `div` with `role="tabpanel"`.
+
+### StepperPrev
+
+Moves to the previous step without validation. Disabled on the first step. Renders a `button`.
+
+### StepperNext
+
+Moves to the next step through `onValidate`. Disabled on the last step. Renders a `button`.
+
+### useStepper
+
+`useStepper(selector)` reads `{ steps, value }` from the closest `Stepper`. Use it for custom progress text, for example `useStepper((state) => state.value)`.
+
+### Deprecated
+
+`StepperNav`, `StepperNextTrigger` and `StepperPrevTrigger` are aliases of `StepperList`, `StepperNext` and `StepperPrev`. `StepperPanel` is a plain `div`. These will be removed in a future major version.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>every part</td>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>stepper</code>, <code>stepper-list</code>, <code>stepper-item</code>, <code>stepper-trigger</code>,{" "}
+        <code>stepper-indicator</code>, <code>stepper-separator</code>, <code>title</code>, <code>description</code>,{" "}
+        <code>stepper-content</code>, <code>stepper-prev</code>, <code>stepper-next</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Stepper, StepperList, StepperItem, StepperSeparator</td>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code></td>
+    </tr>
+    <tr>
+      <td>StepperItem, StepperTrigger, StepperIndicator, StepperSeparator</td>
+      <td><code>data-state</code></td>
+      <td><code>"inactive" | "active" | "completed"</code> (a separator is never <code>"active"</code>)</td>
+    </tr>
+    <tr>
+      <td>Stepper, StepperItem, StepperTrigger</td>
+      <td><code>data-disabled</code></td>
+      <td>present when disabled</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The step list uses the tabs pattern:
+
+- `StepperList` has `role="tablist"` and `aria-orientation`.
+- Each trigger has `role="tab"` and the following attributes:
+  - `aria-selected` on the active step;
+  - `aria-current="step"`;
+  - `aria-controls` pointing to its content;
+  - `aria-describedby` pointing to its title and description;
+  - `aria-posinset` and `aria-setsize`.
+- `StepperContent` has `role="tabpanel"` and is labelled by its trigger.
+- Separators are hidden from assistive technology.
+
+Only one trigger is in the tab order. Tabbing into the list focuses the active step.
+
+- Give a trigger without a title an `aria-label`.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus into the list (to the active step) and out of it.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowRight</kbd> / <kbd>ArrowDown</kbd></td>
+      <td>
+        Focuses the next enabled step. Horizontal steppers use <kbd>ArrowRight</kbd>, vertical ones{" "}
+        <kbd>ArrowDown</kbd>. The left and right arrows are swapped in <code>rtl</code>. Focus wraps with{" "}
+        <code>loop</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowLeft</kbd> / <kbd>ArrowUp</kbd></td>
+      <td>Focuses the previous enabled step.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>PageUp</kbd></td>
+      <td>Focuses the first enabled step.</td>
+    </tr>
+    <tr>
+      <td><kbd>End</kbd> / <kbd>PageDown</kbd></td>
+      <td>Focuses the last enabled step.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>
+        Activates the focused step. With the default <code>activationMode="automatic"</code>, focusing a step already
+        activates it.
+      </td>
+    </tr>
+  </tbody>
+</table>

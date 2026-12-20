@@ -1,65 +1,66 @@
+import { CheckIcon } from "lucide-react";
 import { Slot } from "radix-ui";
-import * as React from "react";
+import type * as React from "react";
 import { cn } from "~/utils";
-import { STEPPER_INDICATOR_NAME } from "./stepper.constants";
+
+import { INDICATOR_NAME } from "./stepper.constants";
 import { useStepperContext } from "./stepper.context";
-import { useStepperStore } from "./stepper.store";
+import { selectors, useStore, useStoreContext } from "./stepper.store";
 import { type StepperDataState } from "./stepper.types";
 import { getDataState } from "./stepper.utils";
 import { useStepperItemContext } from "./stepper-item.context";
 
 export type StepperIndicatorProps = Omit<React.ComponentProps<"div">, "children"> & {
-  asChild?: boolean;
+  /**
+   * Content of the indicator, or a function of the step state. Without it the indicator shows a check
+   * when the step is completed and the step number otherwise.
+   */
   children?: React.ReactNode | ((dataState: StepperDataState) => React.ReactNode);
+  /**
+   * Render the child element instead of a `div`, merging props onto it.
+   * @default false
+   */
+  asChild?: boolean;
 };
 
 export function StepperIndicator({ className, children, asChild, ref, ...props }: StepperIndicatorProps) {
-  const { indicators, dir } = useStepperContext(STEPPER_INDICATOR_NAME);
-  const itemContext = useStepperItemContext(STEPPER_INDICATOR_NAME);
-  const value = useStepperStore((state) => state.value);
+  const context = useStepperContext(INDICATOR_NAME);
+  const itemContext = useStepperItemContext(INDICATOR_NAME);
+  const store = useStoreContext(INDICATOR_NAME);
+
+  const value = useStore(store, selectors.value);
   const itemValue = itemContext.value;
-  const stepState = useStepperStore((state) => state.steps.get(itemValue));
-  const steps = useStepperStore((state) => state.steps);
+  const stepState = useStore(store, selectors.step, itemValue);
+  const steps = useStore(store, selectors.steps);
 
   const stepPosition = Array.from(steps.keys()).indexOf(itemValue) + 1;
 
   const dataState = getDataState(value, itemValue, stepState, steps);
 
-  const StepperIndicatorPrimitive = asChild ? Slot.Root : "div";
+  const IndicatorPrimitive = asChild ? Slot.Root : "div";
 
   return (
-    <StepperIndicatorPrimitive
-      className={cn(
-        "border-border bg-muted text-muted-foreground relative flex size-6 shrink-0 items-center justify-center self-end overflow-hidden rounded-t border-x border-t text-xs transition-colors duration-500",
-        "data-[state=completed]:border-success data-[state=completed]:bg-success/50 data-[state=completed]:text-success-foreground",
-        "data-[state=active]:border-primary data-[state=active]:bg-primary/50 data-[state=active]:text-primary-foreground",
-        className
-      )}
+    <IndicatorPrimitive
       data-slot="stepper-indicator"
       data-state={dataState}
-      dir={dir}
-      ref={ref}
+      dir={context.dir}
       {...props}
+      className={cn(
+        "border-muted bg-background text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=completed]:border-primary data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors",
+        className
+      )}
+      ref={ref}
     >
-      <div className="absolute">
-        {typeof children === "function"
-          ? children(dataState)
-          : indicators &&
-              ((itemContext.stepState?.loading && indicators.loading) ||
-                (dataState === "completed" && indicators.completed) ||
-                (dataState === "active" && indicators.active) ||
-                (dataState === "inactive" && indicators.inactive))
-            ? (itemContext.stepState?.loading && indicators.loading) ||
-              (dataState === "completed" && indicators.completed) ||
-              (dataState === "active" && indicators.active) ||
-              (dataState === "inactive" && indicators.inactive)
-            : // biome-ignore lint/nursery/noMisusedPromises: ReactNode includes Promise in React 19 types, but children is never a Promise here
-              children
-              ? children
-              : stepPosition}
-      </div>
-    </StepperIndicatorPrimitive>
+      {typeof children === "function" ? (
+        children(dataState)
+      ) : // biome-ignore lint/nursery/noMisusedPromises: ReactNode includes Promise in React 19 types, but children is never a Promise here
+      children ? (
+        children
+      ) : dataState === "completed" ? (
+        <CheckIcon className="size-4" />
+      ) : (
+        stepPosition
+      )}
+    </IndicatorPrimitive>
   );
 }
-
-// TODO Add loading state
