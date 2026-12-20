@@ -96,6 +96,8 @@ jobs:
         run: npm ci
       - name: Build Check 🏗️
         run: npm run storybook:build
+      - name: Build Agent Docs 🤖
+        run: npm run build:agent-docs
 
   build:
     name: Build 🏗️
