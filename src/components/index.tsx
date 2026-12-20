@@ -3,6 +3,7 @@ export * from "./alert";
 export * from "./alert-dialog";
 export * from "./attachment";
 export * from "./avatar";
+export * from "./avatar-group";
 export * from "./badge";
 export * from "./breadcrump";
 export * from "./button";

@@ -1,0 +1,268 @@
+import { BellIcon, HeartIcon, MessageCircleIcon, SettingsIcon, StarIcon, UserIcon } from "lucide-react";
+import { expect } from "storybook/test";
+import preview from "~/.storybook/preview";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/avatar";
+
+import { AvatarGroup } from "./index";
+
+const avatars = [
+  { fallback: "CN", name: "shadcn", src: "https://github.com/shadcn.png" },
+  { fallback: "EN", name: "Ethan Niser", src: "https://github.com/ethanniser.png" },
+  { fallback: "GR", name: "Guillermo Rauch", src: "https://github.com/rauchg.png" },
+  { fallback: "LR", name: "Lee Robinson", src: "https://github.com/leerob.png" },
+  { fallback: "ER", name: "Evil Rabbit", src: "https://github.com/evilrabbit.png" },
+  { fallback: "TN", name: "Tim Neutkens", src: "https://github.com/timneutkens.png" },
+  { fallback: "DO", name: "Delba de Oliveira", src: "https://github.com/delbaoliveira.png" },
+  { fallback: "SD", name: "Shu Ding", src: "https://github.com/shuding.png" }
+];
+
+const iconData = [
+  { color: "bg-primary text-primary-foreground", icon: UserIcon },
+  { color: "bg-error text-error-foreground", icon: HeartIcon },
+  { color: "bg-warning text-warning-foreground", icon: StarIcon },
+  { color: "bg-success text-success-foreground", icon: MessageCircleIcon },
+  { color: "bg-secondary text-secondary-foreground", icon: SettingsIcon },
+  { color: "bg-accent text-accent-foreground", icon: BellIcon }
+];
+
+// Called as a function, not rendered as a component: AvatarGroup reads its direct children.
+function avatarItems(count = avatars.length) {
+  return avatars.slice(0, count).map((avatar) => (
+    <Avatar key={avatar.name}>
+      <AvatarImage alt={avatar.name} src={avatar.src} />
+      <AvatarFallback>{avatar.fallback}</AvatarFallback>
+    </Avatar>
+  ));
+}
+
+const meta = preview.meta({
+  argTypes: {
+    dir: { control: "inline-radio", options: ["ltr", "rtl"] },
+    max: { control: "number" },
+    orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
+    reverse: { control: "boolean" },
+    size: { control: "number" }
+  },
+  component: AvatarGroup,
+  tags: ["new", "!autodocs"],
+  title: "Components/Avatar Group"
+});
+
+export const Playground = meta.story({
+  render(args) {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Avatar Group</h3>
+          <AvatarGroup {...args}>{avatarItems(4)}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Avatar Group with overflow (max 4)</h3>
+          <AvatarGroup {...args} max={4}>
+            {avatarItems(6)}
+          </AvatarGroup>
+        </div>
+      </div>
+    );
+  }
+});
+
+Playground.test("Marks the root with its data-slot and orientation", async ({ canvasElement }) => {
+  const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
+  await expect(groups).toHaveLength(2);
+  await expect(groups[0]).toHaveAttribute("data-orientation", "horizontal");
+});
+
+Playground.test("Shows every avatar when max is not set", async ({ canvasElement }) => {
+  const group = canvasElement.querySelectorAll('[data-slot="avatar-group"]')[0];
+  await expect(group?.querySelectorAll('[data-slot="avatar-group-item"]')).toHaveLength(4);
+  await expect(group).not.toHaveTextContent("+");
+});
+
+Playground.test("Renders max items, the last one being the overflow count", async ({ canvas, canvasElement }) => {
+  const group = canvasElement.querySelectorAll('[data-slot="avatar-group"]')[1];
+  await expect(group?.querySelectorAll('[data-slot="avatar-group-item"]')).toHaveLength(4);
+  await expect(canvas.getByText("+3")).toBeVisible();
+});
+
+Playground.test("Sizes every item from the size prop", async ({ canvasElement }) => {
+  const item = canvasElement.querySelector('[data-slot="avatar-group"] [data-slot="avatar-group-item"]');
+  await expect(item).toHaveStyle({ height: "40px", width: "40px" });
+});
+
+export const Truncation = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Max 3 items</h3>
+          <AvatarGroup max={3}>{avatarItems()}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Max 5 items</h3>
+          <AvatarGroup max={5}>{avatarItems()}</AvatarGroup>
+        </div>
+      </div>
+    );
+  }
+});
+
+Truncation.test("Counts the hidden items for each max", async ({ canvas }) => {
+  await expect(canvas.getByText("+6")).toBeVisible();
+  await expect(canvas.getByText("+4")).toBeVisible();
+});
+
+export const Rtl = meta.story({
+  render() {
+    return (
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">RTL</h3>
+          <AvatarGroup dir="rtl">{avatarItems(4)}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Reverse RTL</h3>
+          <AvatarGroup dir="rtl" reverse>
+            {avatarItems(4)}
+          </AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Vertical RTL</h3>
+          <div className="flex justify-center">
+            <AvatarGroup dir="rtl" orientation="vertical">
+              {avatarItems(4)}
+            </AvatarGroup>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Vertical reverse RTL</h3>
+          <div className="flex justify-center">
+            <AvatarGroup dir="rtl" orientation="vertical" reverse>
+              {avatarItems(4)}
+            </AvatarGroup>
+          </div>
+        </div>
+      </div>
+    );
+  }
+});
+
+Rtl.test("Reverses the stacking order for rtl and keeps vertical groups vertical", async ({ canvasElement }) => {
+  const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
+  await expect(groups[0]).toHaveClass("flex-row-reverse");
+  await expect(groups[2]).toHaveAttribute("data-orientation", "vertical");
+  await expect(groups[2]).toHaveClass("flex-col-reverse");
+});
+
+function iconTiles({ count = iconData.length, size = "size-10", iconSize = 16 } = {}) {
+  return iconData.slice(0, count).map((item) => {
+    const Icon = item.icon;
+    return (
+      <div className={`flex ${size} items-center justify-center rounded ${item.color}`} key={item.color}>
+        <Icon size={iconSize} />
+      </div>
+    );
+  });
+}
+
+export const Icons = meta.story({
+  render() {
+    return (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Icon Group</h3>
+          <AvatarGroup>{iconTiles({ count: 4 })}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Icon Group with Truncation</h3>
+          <AvatarGroup max={3}>{iconTiles()}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Reverse Icon Group</h3>
+          <AvatarGroup reverse>{iconTiles({ count: 4 })}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Reverse with Truncation</h3>
+          <AvatarGroup max={3} reverse>
+            {iconTiles()}
+          </AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Vertical Icon Group</h3>
+          <div className="flex justify-center">
+            <AvatarGroup orientation="vertical" size={32}>
+              {iconTiles({ count: 4, iconSize: 14, size: "size-8" })}
+            </AvatarGroup>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Vertical Reverse Icon Group</h3>
+          <div className="flex justify-center">
+            <AvatarGroup orientation="vertical" reverse size={32}>
+              {iconTiles({ count: 4, iconSize: 14, size: "size-8" })}
+            </AvatarGroup>
+          </div>
+        </div>
+      </div>
+    );
+  }
+});
+
+Icons.test("Masks every item but the first and sizes vertical groups from size", async ({ canvasElement }) => {
+  const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
+  const items = groups[0]?.querySelectorAll('[data-slot="avatar-group-item"]');
+  await expect(items).toHaveLength(4);
+  await expect((items?.[0] as HTMLElement).style.maskImage).toBe("");
+  await expect((items?.[1] as HTMLElement).style.maskImage).toContain("radial-gradient");
+  await expect(groups[4]).toHaveAttribute("data-orientation", "vertical");
+  await expect(groups[4]?.querySelector('[data-slot="avatar-group-item"]')).toHaveStyle({ width: "32px" });
+});
+
+Icons.test("Truncates plain elements with the overflow count", async ({ canvas }) => {
+  await expect(canvas.getAllByText("+4")).toHaveLength(2);
+});
+
+export const CustomOverflow = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Default Overflow</h3>
+          <AvatarGroup max={4}>{avatarItems()}</AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Custom Overflow with Badge</h3>
+          <AvatarGroup
+            max={4}
+            renderOverflow={(count) => (
+              <div className="border-primary bg-primary/10 text-primary flex size-full items-center justify-center rounded border-2 border-dashed text-xs font-semibold">
+                {count}+
+              </div>
+            )}
+          >
+            {avatarItems()}
+          </AvatarGroup>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Custom Overflow with Solid Fill</h3>
+          <AvatarGroup
+            max={3}
+            renderOverflow={(count) => (
+              <div className="bg-primary text-primary-foreground flex size-full items-center justify-center rounded text-xs font-bold">
+                +{count}
+              </div>
+            )}
+          >
+            {avatarItems()}
+          </AvatarGroup>
+        </div>
+      </div>
+    );
+  }
+});
+
+CustomOverflow.test("Renders renderOverflow in place of the default count", async ({ canvas }) => {
+  await expect(canvas.getByText("5+")).toBeVisible();
+  await expect(canvas.getByText("+6")).toBeVisible();
+  await expect(canvas.getByText("+5")).toBeVisible();
+});
