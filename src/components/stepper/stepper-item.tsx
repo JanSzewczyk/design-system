@@ -2,49 +2,64 @@ import { Slot } from "radix-ui";
 import * as React from "react";
 import { useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
-import { STEPPER_ITEM_NAME } from "./stepper.constants";
+
+import { ITEM_NAME } from "./stepper.constants";
 import { useStepperContext } from "./stepper.context";
-import { useStepperStore, useStepperStoreContext } from "./stepper.store";
+import { selectors, useStore, useStoreContext } from "./stepper.store";
 import { getDataState } from "./stepper.utils";
 import { StepperItemContext, type StepperItemContextValue } from "./stepper-item.context";
 
 export type StepperItemProps = React.ComponentProps<"div"> & {
-  asChild?: boolean;
+  /**
+   * Unique value of the step; matches the `value` of its `StepperContent`.
+   */
   value: string;
+  /**
+   * Marks the step as completed regardless of the active step.
+   * @default false
+   */
   completed?: boolean;
+  /**
+   * Prevents activating the step.
+   * @default false
+   */
   disabled?: boolean;
-  loading?: boolean;
+  /**
+   * Render the child element instead of a `div`, merging props onto it.
+   * @default false
+   */
+  asChild?: boolean;
 };
 
 export function StepperItem({
   value: itemValue,
   completed = false,
   disabled = false,
-  loading = false,
   asChild,
   className,
   children,
+  ref,
   ...props
 }: StepperItemProps) {
-  const { orientation, dir } = useStepperContext(STEPPER_ITEM_NAME);
-
-  const store = useStepperStoreContext(STEPPER_ITEM_NAME);
-  const value = useStepperStore((state) => state.value);
+  const context = useStepperContext(ITEM_NAME);
+  const store = useStoreContext(ITEM_NAME);
+  const orientation = context.orientation;
+  const value = useStore(store, selectors.value);
 
   useIsomorphicLayoutEffect(() => {
-    store.addStep({ completed, disabled, loading, value: itemValue });
+    store.addStep(itemValue, completed, disabled);
 
     return () => {
       store.removeStep(itemValue);
     };
-  }, [itemValue, completed, disabled, loading]);
+  }, [itemValue, completed, disabled, store]);
 
   useIsomorphicLayoutEffect(() => {
-    store.setStep({ completed, disabled, loading, value: itemValue });
-  }, [itemValue, completed, disabled, loading]);
+    store.setStep(itemValue, completed, disabled);
+  }, [itemValue, completed, disabled, store]);
 
-  const stepState = useStepperStore((state) => state.steps.get(itemValue));
-  const steps = useStepperStore((state) => state.steps);
+  const stepState = useStore(store, selectors.step, itemValue);
+  const steps = useStore(store, selectors.steps);
   const dataState = getDataState(value, itemValue, stepState, steps);
 
   const itemContextValue = React.useMemo<StepperItemContextValue>(
@@ -55,33 +70,26 @@ export function StepperItem({
     [itemValue, stepState]
   );
 
-  const StepperItemPrimitive = asChild ? Slot.Root : "div";
+  const ItemPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <StepperItemContext.Provider value={itemContextValue}>
-      <StepperItemPrimitive
-        className={cn(
-          "group/step flex flex-1 flex-col justify-end data-[disabled]:opacity-50",
-          "",
-          // "group-data-[orientation=horizontal]/stepper-nav:flex-row group-data-[orientation=vertical]/stepper-nav:flex-col",
-          className
-        )}
+      <ItemPrimitive
         data-disabled={stepState?.disabled ? "" : undefined}
         data-orientation={orientation}
         data-slot="stepper-item"
         data-state={dataState}
-        dir={dir}
+        dir={context.dir}
         {...props}
+        className={cn(
+          "relative flex items-center not-last:flex-1",
+          orientation === "horizontal" ? "flex-row" : "flex-col",
+          className
+        )}
+        ref={ref}
       >
         {children}
-        <div
-          className={cn(
-            "bg-border h-1 w-full transition-colors duration-500",
-            "data-[state=active]:bg-primary data-[state=completed]:bg-success"
-          )}
-          data-state={dataState}
-        />
-      </StepperItemPrimitive>
+      </ItemPrimitive>
     </StepperItemContext.Provider>
   );
 }

@@ -1,26 +1,14 @@
-import { Slot } from "radix-ui";
-import React from "react";
+import type * as React from "react";
 import { cn } from "~/utils";
 
-import { useStepperStore } from "./stepper.store";
+/**
+ * @deprecated Not part of the Dice UI stepper. Wrap `StepperContent` in your own element instead.
+ */
+export type StepperPanelProps = React.ComponentProps<"div">;
 
-export type StepperPanelProps = React.ComponentProps<"div"> & {
-  asChild?: boolean;
-};
-
-export function StepperPanel({ children, asChild = false, className, ...props }: StepperPanelProps) {
-  const currentValue = useStepperStore((state) => state.value);
-
-  const StepperPanelPrimitive = asChild ? Slot.Root : "div";
-
-  return (
-    <StepperPanelPrimitive
-      className={cn("w-full", className)}
-      data-slot="stepper-panel"
-      data-state={currentValue}
-      {...props}
-    >
-      {children}
-    </StepperPanelPrimitive>
-  );
+/**
+ * @deprecated Not part of the Dice UI stepper. Wrap `StepperContent` in your own element instead.
+ */
+export function StepperPanel({ className, ...props }: StepperPanelProps) {
+  return <div className={cn("w-full", className)} data-slot="stepper-panel" {...props} />;
 }

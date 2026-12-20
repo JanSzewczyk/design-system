@@ -1,34 +1,81 @@
 import { Direction, Slot } from "radix-ui";
 import * as React from "react";
-import { useIsomorphicLayoutEffect, useLazyRef } from "~/hooks";
+import { useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
 
 import { StepperContext, type StepperContextValue } from "./stepper.context";
-import { createStepperStore, StepperStoreContext, type StepperStoreState } from "./stepper.store";
+import { createStepperStore, type StepperStoreContext, StoreContext } from "./stepper.store";
 import {
-  type StepIndicators,
   type StepperActivationMode,
   type StepperDirection,
   type StepperNavigationDirection,
   type StepperOrientation
 } from "./stepper.types";
+import { NOOP } from "./stepper.utils";
 
 export type StepperProps = React.ComponentProps<"div"> & {
-  asChild?: boolean;
+  /**
+   * The active step value. Use with `onValueChange` to control the stepper.
+   */
   value?: string;
+  /**
+   * The step active on first render when the stepper is uncontrolled.
+   */
   defaultValue?: string;
+  /**
+   * Called when navigation asks for another step.
+   */
   onValueChange?: (value: string) => void;
+  /**
+   * Called when a step's `completed` prop changes.
+   */
   onValueComplete?: (value: string, completed: boolean) => void;
+  /**
+   * Called when a step registers.
+   */
   onValueAdd?: (value: string) => void;
+  /**
+   * Called when a step unregisters.
+   */
   onValueRemove?: (value: string) => void;
+  /**
+   * Checks whether navigation to `value` may happen. Return `false` (or a promise of it) to stay on the current step.
+   */
   onValidate?: (value: string, direction: StepperNavigationDirection) => boolean | Promise<boolean>;
+  /**
+   * `automatic` activates a step when its trigger receives keyboard focus; `manual` waits for Enter or Space.
+   * @default "automatic"
+   */
   activationMode?: StepperActivationMode;
+  /**
+   * Reading direction. Defaults to the closest `DirectionProvider`, else `ltr`.
+   */
   dir?: StepperDirection;
+  /**
+   * Layout and arrow-key axis of the stepper.
+   * @default "horizontal"
+   */
   orientation?: StepperOrientation;
+  /**
+   * Disables every step.
+   * @default false
+   */
   disabled?: boolean;
+  /**
+   * Keyboard focus wraps from the last trigger to the first and back.
+   * @default false
+   */
   loop?: boolean;
+  /**
+   * Triggers only show progress; clicking or focusing them does not change the step.
+   * @default false
+   */
   nonInteractive?: boolean;
-  indicators?: StepIndicators;
+  /**
+   * Render the child element instead of a `div`, merging props onto it.
+   * @default false
+   */
+  asChild?: boolean;
 };
 
 export function Stepper({
@@ -39,7 +86,6 @@ export function Stepper({
   onValueAdd,
   onValueRemove,
   onValidate,
-  id: idProp,
   dir: dirProp,
   orientation = "horizontal",
   activationMode = "automatic",
@@ -48,50 +94,65 @@ export function Stepper({
   nonInteractive = false,
   loop = false,
   className,
-  indicators = {},
-  ...rootProps
+  id,
+  ...props
 }: StepperProps) {
-  const id = React.useId();
-  const rootId = idProp ?? id;
+  const storeContext: StepperStoreContext = {
+    isValueControlled: value !== undefined,
+    onValidate,
+    onValueAdd: onValueAdd ?? NOOP,
+    onValueChange: onValueChange ?? NOOP,
+    onValueComplete: onValueComplete ?? NOOP,
+    onValueRemove: onValueRemove ?? NOOP
+  };
 
-  const listenersRef = useLazyRef(() => new Set<() => void>());
-  const stateRef = useLazyRef<StepperStoreState>(() => ({
-    steps: new Map(),
-    value: value ?? defaultValue
-  }));
-
-  const store = React.useMemo(
-    () =>
-      createStepperStore(listenersRef, stateRef, onValueChange, onValueComplete, onValueAdd, onValueRemove, onValidate),
-    [listenersRef, stateRef, onValueChange, onValueComplete, onValueAdd, onValueRemove, onValidate]
-  );
+  const [store] = React.useState(() => {
+    const store = createStepperStore({
+      hasValidate: onValidate !== undefined,
+      steps: new Map(),
+      value: value ?? defaultValue ?? ""
+    });
+    store.setContext(storeContext);
+    return store;
+  });
 
   useIsomorphicLayoutEffect(() => {
-    if (value !== undefined) {
-      store.setState("value", value);
-    }
-  }, [value]);
+    store.setContext(storeContext);
+  });
+
+  useIsomorphicLayoutEffect(() => {
+    if (value === undefined) return;
+    store.set("value", value);
+  }, [store, value]);
+
+  const hasValidate = onValidate !== undefined;
+
+  useIsomorphicLayoutEffect(() => {
+    store.update({ hasValidate });
+  }, [store, hasValidate]);
 
   const dir = Direction.useDirection(dirProp);
+
+  const instanceId = React.useId();
+  const rootId = id ?? instanceId;
 
   const contextValue = React.useMemo<StepperContextValue>(
     () => ({
       activationMode,
       dir,
       disabled,
-      id: rootId,
-      indicators,
       loop,
       nonInteractive,
-      orientation
+      orientation,
+      rootId
     }),
-    [rootId, dir, orientation, activationMode, disabled, nonInteractive, loop, indicators]
+    [rootId, dir, orientation, activationMode, disabled, nonInteractive, loop]
   );
 
   const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
-    <StepperStoreContext.Provider value={store}>
+    <StoreContext.Provider value={store}>
       <StepperContext.Provider value={contextValue}>
         <RootPrimitive
           data-disabled={disabled ? "" : undefined}
@@ -99,10 +160,10 @@ export function Stepper({
           data-slot="stepper"
           dir={dir}
           id={rootId}
-          {...rootProps}
-          className={cn("flex w-full flex-col gap-4 data-[orientation=vertical]:flex-row", className)}
+          {...props}
+          className={cn("flex gap-6", orientation === "horizontal" ? "w-full flex-col" : "flex-row", className)}
         />
       </StepperContext.Provider>
-    </StepperStoreContext.Provider>
+    </StoreContext.Provider>
   );
 }
