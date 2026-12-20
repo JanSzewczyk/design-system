@@ -88,7 +88,7 @@ export function AvatarGroup({
             renderOverflow ? (
               renderOverflow(overflowCount)
             ) : (
-              <div className="bg-muted text-muted-foreground inline-flex size-full items-center justify-center rounded text-xs font-medium">
+              <div className="bg-muted text-muted-foreground inline-flex size-full items-center justify-center rounded-full text-xs font-medium">
                 +{overflowCount}
               </div>
             )

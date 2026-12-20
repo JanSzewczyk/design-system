@@ -16,7 +16,7 @@ import * as AvatarGroupStories from "./avatar-group.stories";
 
 - Showing the people on a project, a thread or a document in a compact row.
 - Listing more items than fit, with a "+N" count for the rest.
-- Grouping icons or other square or round elements the same way avatars are grouped.
+- Grouping icons or other round elements the same way avatars are grouped.
 
 Use something else when:
 
@@ -45,6 +45,7 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@szum-tech/des
 - Pass the items as direct children. `AvatarGroup` reads its children one by one, so a wrapper component that returns several avatars counts as a single item.
 - `max` counts the overflow item. With `max={4}` and six avatars the group shows three avatars and `+3`.
 - `size` sets the width and height of every item in pixels and the radius of the overlap cut-out. Keep it equal to the size of your items.
+- The overlap cut-out is circular and the items are clipped to a circle. Round items (`rounded-full`) show a clean separating line; square items get a cut-out only in the middle of each edge.
 
 ## Anatomy
 
