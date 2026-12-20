@@ -158,7 +158,7 @@ function iconTiles({ count = iconData.length, size = "size-10", iconSize = 16 } 
   return iconData.slice(0, count).map((item) => {
     const Icon = item.icon;
     return (
-      <div className={`flex ${size} items-center justify-center rounded-full ${item.color}`} key={item.color}>
+      <div className={`flex ${size} items-center justify-center rounded ${item.color}`} key={item.color}>
         <Icon size={iconSize} />
       </div>
     );
@@ -213,7 +213,7 @@ Icons.test("Masks every item but the first and sizes vertical groups from size",
   const items = groups[0]?.querySelectorAll('[data-slot="avatar-group-item"]');
   await expect(items).toHaveLength(4);
   await expect((items?.[0] as HTMLElement).style.maskImage).toBe("");
-  await expect((items?.[1] as HTMLElement).style.maskImage).toContain("radial-gradient");
+  await expect((items?.[1] as HTMLElement).style.maskImage).toContain("linear-gradient");
   await expect(groups[4]).toHaveAttribute("data-orientation", "vertical");
   await expect(groups[4]?.querySelector('[data-slot="avatar-group-item"]')).toHaveStyle({ width: "32px" });
 });
@@ -235,7 +235,7 @@ export const CustomOverflow = meta.story({
           <AvatarGroup
             max={4}
             renderOverflow={(count) => (
-              <div className="border-primary bg-primary/10 text-primary flex size-full items-center justify-center rounded-full border-2 border-dashed text-xs font-semibold">
+              <div className="border-primary bg-primary/10 text-primary flex size-full items-center justify-center rounded border-2 border-dashed text-xs font-semibold">
                 {count}+
               </div>
             )}
@@ -248,7 +248,7 @@ export const CustomOverflow = meta.story({
           <AvatarGroup
             max={3}
             renderOverflow={(count) => (
-              <div className="bg-primary text-primary-foreground flex size-full items-center justify-center rounded-full text-xs font-bold">
+              <div className="bg-primary text-primary-foreground flex size-full items-center justify-center rounded text-xs font-bold">
                 +{count}
               </div>
             )}
