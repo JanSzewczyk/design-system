@@ -30,6 +30,7 @@
       "!/components/**",
       "!/tailwind/**",
       "!/icons/**",
+      "!/agent/**",
       "!src/styles/**",
       "!**/chunk-*.{js,mjs}",
       "!**/CHANGELOG.mdx",

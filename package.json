@@ -84,7 +84,11 @@
   "main": "./dist/components/index.cjs",
   "module": "./dist/components/index.js",
   "types": "./dist/components/index.d.ts",
+  "bin": {
+    "szum-ds": "./dist/cli/index.js"
+  },
   "files": [
+    "agent/**",
     "dist/**",
     "tailwind/**"
   ],
@@ -96,7 +100,8 @@
     "biome:format:fix": "biome format --write .",
     "biome:lint": "biome lint .",
     "biome:lint:fix": "biome lint --write .",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsup && cpy \"src/tailwind/*.css\" \"./tailwind\" --flat && npm run post-build",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsup && tsup --config tsup.cli.config.ts && cpy \"src/tailwind/*.css\" \"./tailwind\" --flat && npm run post-build",
+    "build:agent-docs": "node src/scripts/build-agent-docs.ts",
     "knip": "knip",
     "knip:ci": "knip --reporter github-actions",
     "post-build": "node src/scripts/post-build.ts",
@@ -131,6 +136,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.9",
     "@biomejs/biome": "^2.6.11",
     "@hookform/resolvers": "^7.0.24",
     "@semantic-release/changelog": "^8.0.0",

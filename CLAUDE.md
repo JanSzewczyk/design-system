@@ -272,9 +272,26 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 ## Build Process
 
 1. **tsup** bundles components, utils, hooks, contexts, icons separately
-2. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
-3. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
-4. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
+2. **tsup** (`tsup.cli.config.ts`) bundles the `szum-ds` CLI (`src/cli/`) to `dist/cli/index.js`
+3. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
+4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
+5. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
+
+## Agent Docs and CLI
+
+The package ships documentation and tooling for AI agents in consumer repositories:
+
+- `agent/` (published, gitignored) — built by `npm run build:agent-docs` after `npm run storybook:build`
+  (`src/scripts/build-agent-docs.ts`). `index.md` and `components/*.md` are generated from the Storybook components
+  manifest, the component `*.mdx` pages and the token CSS; `foundations.md` and `patterns/*.md` are written by hand in
+  `src/agent/`. A component's summary comes from its MDX `<Subtitle>` or a JSDoc `@summary`; "When to use it" sections
+  in the MDX page reach the agent as written.
+- `szum-ds check [paths]` — design-system rules for consumer code (native controls, palette and raw colors, radius
+  sizes, raw font sizes, inline styles, restricted imports). `szum-ds init` — adds the `AGENTS.md` block,
+  `@AGENTS.md` in `CLAUDE.md`, the `design@szum-tech` Claude Code plugin in `.claude/settings.json` and the
+  `ds:check` script.
+
+When a design rule changes, update `src/agent/foundations.md` and, if it can be checked, `src/cli/check.ts`.
 
 ## TypeScript Configuration
 
