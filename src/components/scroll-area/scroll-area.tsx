@@ -26,6 +26,11 @@ export type ScrollAreaProps = Omit<ScrollAreaRootProps, "type" | "dir" | "scroll
   scrollHideDelay?: ScrollAreaRootProps["scrollHideDelay"];
 };
 
+/**
+ * Augments native scrolling with a styled, theme-aware scrollbar that looks the same in every browser.
+ *
+ * @summary Gives a scrollable region of fixed size a consistent scrollbar.
+ */
 export function ScrollArea({ className, children, type = "hover", scrollHideDelay = 600, ...props }: ScrollAreaProps) {
   return (
     <ScrollAreaPrimitive.Root

@@ -28,6 +28,11 @@ export type FileTreeProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   onExpandedChange?: (expanded: Set<string>) => void;
 };
 
+/**
+ * A list of files grouped in folders that open and close, with one file selected at a time.
+ *
+ * @summary Shows a hierarchy of files and folders and lets the user select one.
+ */
 export function FileTree({
   expanded: controlledExpanded,
   defaultExpanded,

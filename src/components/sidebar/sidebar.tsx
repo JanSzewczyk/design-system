@@ -28,7 +28,11 @@ export type SidebarProps = React.ComponentProps<"div"> & {
   dir?: string;
 };
 
-/** The sidebar panel. Becomes a sheet below 768px, unless `collapsible="none"`. */
+/**
+ * The sidebar panel. Becomes a sheet below 768px, unless `collapsible="none"`.
+ *
+ * @summary Holds an application's main navigation in a collapsible panel at the edge of the screen.
+ */
 export function Sidebar({
   side = "left",
   variant = "sidebar",

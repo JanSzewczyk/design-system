@@ -23,6 +23,11 @@ export type AttachmentProps = React.ComponentProps<"div"> & {
   orientation?: AttachmentOrientationType;
 };
 
+/**
+ * A file or image with its media, name, metadata, upload state and actions.
+ *
+ * @summary Shows a file attached to a message or a form, with its upload progress and actions.
+ */
 export function Attachment({
   className,
   state = "done",

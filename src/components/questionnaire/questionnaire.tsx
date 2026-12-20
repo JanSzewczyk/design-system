@@ -38,6 +38,11 @@ export type QuestionnaireProps = Omit<
   onSubmit?: PrimitiveProps["onSubmit"];
 };
 
+/**
+ * A multi-step form with single-choice, multiple-choice, freeform and skippable questions.
+ *
+ * @summary Collects answers to a sequence of questions, one question at a time.
+ */
 export function Questionnaire({ className, ...props }: QuestionnaireProps) {
   return (
     <QuestionnairePrimitive.Root

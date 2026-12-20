@@ -4,6 +4,11 @@ import { cn } from "~/utils";
 
 export type EmptyProps = React.ComponentProps<"div">;
 
+/**
+ * A centred placeholder for a view that has nothing to show yet, with a title, a description and next steps.
+ *
+ * @summary Shows the empty state of a list, table, search result or page, with what the user can do next.
+ */
 export function Empty({ className, ...props }: EmptyProps) {
   return (
     <div

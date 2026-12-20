@@ -45,6 +45,11 @@ export type MarqueeProps = React.ComponentPropsWithoutRef<"div"> & {
   ariaRole?: string;
 };
 
+/**
+ * Content that scrolls continuously in a loop.
+ *
+ * @summary Shows a moving row of logos, testimonials or announcements.
+ */
 export function Marquee({
   className,
   reverse = false,

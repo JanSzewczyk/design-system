@@ -61,6 +61,11 @@ export type ButtonProps = Omit<React.ComponentProps<"button">, "disabled" | "typ
   asChild?: boolean;
 };
 
+/**
+ * A button, or an element that looks like a button.
+ *
+ * @summary Starts an action, such as submitting a form, opening a dialog or deleting an item.
+ */
 export function Button({
   asChild = false,
   variant = "default",

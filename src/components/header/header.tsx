@@ -15,6 +15,11 @@ export type HeaderProps = React.ComponentProps<"header"> & {
   variant?: "full" | "container";
 };
 
+/**
+ * A sticky bar at the top of the page with a bottom border and a blurred background.
+ *
+ * @summary Holds the site's logo, main navigation and global actions.
+ */
 export function Header({ children, variant = "container", ...props }: HeaderProps) {
   return (
     <header

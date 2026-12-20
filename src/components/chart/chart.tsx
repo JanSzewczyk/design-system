@@ -28,6 +28,11 @@ export type ChartContainerProps = Omit<React.ComponentProps<"div">, "children"> 
   initialDimension?: { width: number; height: number };
 };
 
+/**
+ * The root of a chart: wraps a Recharts chart and themes it with the design system's colours, tooltip and legend.
+ *
+ * @summary Visualises numeric data as a chart.
+ */
 export function ChartContainer({
   id,
   className,

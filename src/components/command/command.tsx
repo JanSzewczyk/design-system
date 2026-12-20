@@ -59,6 +59,11 @@ export type CommandProps = Omit<
   vimBindings?: CommandRootProps["vimBindings"];
 };
 
+/**
+ * A menu with a search field that filters a list of actions as the user types and runs the one they pick.
+ *
+ * @summary Lets the user find and run an action by name, such as in a command palette.
+ */
 export function Command({
   className,
   disablePointerSelection = false,

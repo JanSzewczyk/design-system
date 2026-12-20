@@ -5,6 +5,11 @@ import { Spinner } from "~/components/spinner";
 
 export type ToasterProps = ReactToasterProps;
 
+/**
+ * The container for toast notifications, built on Sonner. Render it once at the root of the app and call `toast()` to show a toast.
+ *
+ * @summary Shows brief, non-blocking notifications about the result of an action.
+ */
 export const Toaster = ({ theme = "system", ...props }: ToasterProps) => {
   return (
     <ReactToster

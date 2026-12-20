@@ -3,9 +3,18 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type InputGroupProps = React.ComponentProps<"div"> & {
+  /**
+   * Marks the field as invalid: sets `aria-invalid` and shows the error styles.
+   * @default false
+   */
   invalid?: boolean;
 };
 
+/**
+ * A container that joins an input or a textarea with addons such as icons, text and buttons.
+ *
+ * @summary Puts icons, units, prefixes or buttons inside the border of a text field.
+ */
 export function InputGroup({ className, invalid = false, ...props }: InputGroupProps) {
   return (
     <div

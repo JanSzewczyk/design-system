@@ -6,6 +6,11 @@ import { cn } from "~/utils";
 
 export type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root>;
 
+/**
+ * A control that toggles between checked and unchecked.
+ *
+ * @summary Lets the user select any number of independent options, or accept a single statement, in a form.
+ */
 export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
     <CheckboxPrimitive.Root

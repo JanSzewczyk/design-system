@@ -111,6 +111,11 @@ export type SliderProps = Omit<SliderRootProps, DocumentedRootProps> & {
   thumbLabels?: string[];
 };
 
+/**
+ * An input where the user selects one value, or a range, by dragging a thumb along a track.
+ *
+ * @summary Lets the user pick a value or a range on a continuous scale.
+ */
 export function Slider({
   className,
   defaultValue,

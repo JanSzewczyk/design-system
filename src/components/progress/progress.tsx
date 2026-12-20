@@ -5,6 +5,11 @@ import { cn } from "~/utils";
 
 export type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root>;
 
+/**
+ * A bar that shows how much of a task is done.
+ *
+ * @summary Shows the progress of a task with a known length, such as an upload.
+ */
 export function Progress({ className, value, ...props }: ProgressProps) {
   return (
     <ProgressPrimitive.Root
