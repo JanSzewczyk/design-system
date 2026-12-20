@@ -82,7 +82,7 @@ export function AvatarGroupItem({
 
   return (
     <Slot.Root
-      className={cn("size-full shrink-0 overflow-hidden rounded [&_img]:size-full", className)}
+      className={cn("size-full shrink-0 overflow-hidden rounded-full [&_img]:size-full", className)}
       data-slot="avatar-group-item"
       style={{
         ...maskStyle,
