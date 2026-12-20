@@ -78,6 +78,11 @@ export type StepperProps = React.ComponentProps<"div"> & {
   asChild?: boolean;
 };
 
+/**
+ * A sequence of steps with indicators, titles, panels and navigation between them.
+ *
+ * @summary Guides the user through a multi-step process, such as a wizard or a checkout.
+ */
 export function Stepper({
   value,
   defaultValue,

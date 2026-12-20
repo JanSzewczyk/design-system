@@ -5,6 +5,7 @@ import { cn } from "~/utils";
 import { type WordRotateAnimationStyle } from "./word-rotate.types";
 
 export type WordRotateProps = Omit<MotionProps, "children"> & {
+  /** Words to cycle through, in order */
   words: string[];
   /** Duration in ms each word is visible */
   duration?: number;
@@ -26,6 +27,11 @@ export type WordRotateProps = Omit<MotionProps, "children"> & {
   inViewMargin?: UseInViewOptions["margin"];
 };
 
+/**
+ * A word that animates in place by cycling through a list of words.
+ *
+ * @summary Rotates a keyword in a headline, such as a list of features.
+ */
 export function WordRotate({
   words,
   duration = 1500,

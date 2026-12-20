@@ -80,6 +80,7 @@ export type MasonryElement = React.ComponentRef<"div">;
  * A performant masonry layout component that efficiently arranges items of varying heights
  * into columns. Features virtualization, resize observation, and smooth scrolling performance.
  *
+ * @summary Lays out cards or images of different heights in columns without gaps.
  * @component
  * @example
  * // Basic usage

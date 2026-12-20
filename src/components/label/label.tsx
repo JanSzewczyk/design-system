@@ -5,6 +5,11 @@ import { cn } from "~/utils";
 
 export type LabelProps = React.ComponentProps<typeof ReactLabel.Root>;
 
+/**
+ * An accessible text label for a form control.
+ *
+ * @summary Names a form control; clicking it focuses or toggles the control.
+ */
 export function Label({ className, ...props }: LabelProps) {
   return (
     <ReactLabel.Root

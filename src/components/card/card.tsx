@@ -14,6 +14,11 @@ export type CardProps = React.ComponentProps<"div"> & {
   size?: CardSizeType;
 };
 
+/**
+ * A container that groups a header, content and footer into one bordered surface.
+ *
+ * @summary Groups related content and actions, such as a form, a plan or a summary, on one surface.
+ */
 export function Card({ className, size = "default", ...props }: CardProps) {
   return <div className={cn(cardVariants({ size }), className)} data-size={size} data-slot="card" {...props} />;
 }

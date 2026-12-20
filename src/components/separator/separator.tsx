@@ -5,6 +5,11 @@ import { cn } from "~/utils";
 
 export type SeparatorProps = React.ComponentProps<typeof SeparatorPrimitive.Root>;
 
+/**
+ * A horizontal or vertical line between pieces of content.
+ *
+ * @summary Divides groups of content or menu items.
+ */
 export function Separator({ className, orientation = "horizontal", decorative = false, ...props }: SeparatorProps) {
   return (
     <SeparatorPrimitive.Root

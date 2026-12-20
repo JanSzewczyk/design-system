@@ -5,12 +5,24 @@ import { type CarouselApi, CarouselContext, type CarouselOptions, type CarouselP
 import { carouselVariants } from "./carousel.styles";
 
 export type CarouselProps = React.ComponentProps<"div"> & {
+  /** Embla Carousel options, such as `loop` or `align`. The axis comes from `orientation`. */
   opts?: CarouselOptions;
+  /** Embla Carousel plugins, such as autoplay. */
   plugins?: CarouselPlugin;
+  /**
+   * Direction the slides scroll in.
+   * @default "horizontal"
+   */
   orientation?: "horizontal" | "vertical";
+  /** Receives the Embla Carousel API, to control the carousel or listen to its events. */
   setApi?: (api: CarouselApi) => void;
 };
 
+/**
+ * A slideshow of items that scrolls horizontally or vertically, with previous and next buttons, built on Embla Carousel.
+ *
+ * @summary Shows a set of images or cards one view at a time in limited space.
+ */
 export function Carousel({
   orientation = "horizontal",
   opts,

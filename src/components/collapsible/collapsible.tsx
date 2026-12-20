@@ -3,6 +3,11 @@ import * as React from "react";
 
 export type CollapsibleProps = React.ComponentProps<typeof CollapsiblePrimitive.Root>;
 
+/**
+ * An element that shows and hides one section of content.
+ *
+ * @summary Hides secondary content behind a trigger until the user asks for it.
+ */
 export function Collapsible({ ...props }: CollapsibleProps) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
 }

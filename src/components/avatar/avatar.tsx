@@ -5,6 +5,11 @@ import { cn } from "~/utils";
 
 export type AvatarProps = React.ComponentProps<typeof ReactAvatar.Root>;
 
+/**
+ * A round image of a user, with a fallback shown when the image is missing.
+ *
+ * @summary Represents a user or an entity by their picture or initials.
+ */
 export function Avatar({ className, ...props }: AvatarProps) {
   return (
     <ReactAvatar.Root

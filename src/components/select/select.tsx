@@ -6,11 +6,25 @@ import { cn } from "~/utils";
 
 export type SelectProps = React.ComponentProps<typeof SelectPrimitive.Root> &
   React.ComponentProps<typeof SelectPrimitive.Trigger> & {
+    /**
+     * Height of the trigger.
+     * @default "default"
+     */
     size?: "sm" | "default";
+    /**
+     * Marks the select as invalid: sets `aria-invalid` on the trigger and shows the error styles.
+     * @default false
+     */
     invalid?: boolean;
+    /** Content shown in the trigger while no value is selected. */
     placeholder?: React.ReactNode;
   };
 
+/**
+ * A button that opens a list of options and shows the selected one.
+ *
+ * @summary Lets the user pick one value from a list of predefined options in a form.
+ */
 export function Select({
   children,
   disabled,
