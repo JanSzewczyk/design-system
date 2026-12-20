@@ -1,0 +1,87 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as AlertStories from "./alert.stories";
+
+<Meta of={AlertStories} />
+
+<Title>Alert</Title>
+<Subtitle>A callout box with an optional icon, a title and a description.</Subtitle>
+
+<Canvas of={AlertStories.Example} />
+
+## When to use it
+
+- A message must be noticed next to the content it concerns: a form error, a warning about a setting, a notice
+  about an account.
+- The message stays on the page until its cause is fixed.
+
+Use something else when:
+
+- The message reports the result of an action and can disappear on its own — use a `toast` with the `Toaster`.
+- The user must confirm something before going on — use an `AlertDialog`.
+- A view has no data to show — use `Empty`.
+- The message is a short label — use a `Badge` or a `Status`.
+
+## Usage
+
+```tsx
+import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
+import { CircleAlertIcon } from "lucide-react";
+```
+
+```tsx
+<Alert variant="destructive">
+  <CircleAlertIcon />
+  <AlertTitle>Payment failed</AlertTitle>
+  <AlertDescription>Check your card details and try again.</AlertDescription>
+</Alert>
+```
+
+## Anatomy
+
+```text
+Alert
+├── (icon)
+├── AlertTitle
+└── AlertDescription
+```
+
+## Examples
+
+### Default
+
+<Canvas of={AlertStories.Default} />
+
+### Destructive
+
+<Canvas of={AlertStories.Destructive} />
+
+### Without Icon
+
+<Canvas of={AlertStories.WithoutIcon} />
+
+### Icons
+
+<Canvas of={AlertStories.WithDifferentIcons} />
+
+### Title Only
+
+<Canvas of={AlertStories.TitleOnly} />
+
+### Description Only
+
+<Canvas of={AlertStories.DescriptionOnly} />
+
+### Long Content
+
+<Canvas of={AlertStories.LongContent} />
+
+## API Reference
+
+`Alert` also accepts the props of a native `div`.
+
+<ArgTypes of={AlertStories} />
+
+## Accessibility
+
+`Alert` has `role="alert"`, so a screen reader announces it when it appears.

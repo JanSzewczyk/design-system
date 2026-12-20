@@ -1,0 +1,78 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as BadgeStories from "./badge.stories";
+
+<Meta of={BadgeStories} />
+
+<Title>Badge</Title>
+<Subtitle>A small inline label with a coloured background.</Subtitle>
+
+<Canvas of={BadgeStories.Example} />
+
+## When to use it
+
+- An item needs a short label: a category, a tag, a count, a state such as "New" or "Paid".
+- A removable filter or tag, with a `BadgeButton`.
+
+Use something else when:
+
+- The label is the live state of a system or a process, such as online or failed — use a `Status`.
+- Many tags must fit in limited space — use `BadgeOverflow`.
+- The label is an action — use a `Button` with `size="xs"`.
+- The message needs a sentence or more — use an `Alert`.
+
+## Usage
+
+```tsx
+import { Badge } from "@szum-tech/design-system";
+```
+
+```tsx
+<Badge variant="success">Paid</Badge>
+```
+
+## Examples
+
+### Variants
+
+`variant` sets the colour: `primary`, `secondary`, `outline`, `success`, `warning` or `error`.
+
+<Canvas of={BadgeStories.Variants} />
+
+### With Icons
+
+<Canvas of={BadgeStories.WithIcons} />
+
+### With Dot
+
+Put a `BadgeDot` before the label.
+
+<Canvas of={BadgeStories.WithDot} />
+
+### Remove Button
+
+Put a `BadgeButton` after the label for a removable tag. Give it an `aria-label`.
+
+<Canvas of={BadgeStories.RemoveButton} />
+
+### Custom Styles
+
+<Canvas of={BadgeStories.CustomStyles} />
+
+### Notification Badges
+
+Position a round badge over the corner of a button to show a count.
+
+<Canvas of={BadgeStories.NotificationBadges} />
+
+### As a Link
+
+`asChild` styles your own link.
+
+<Canvas of={BadgeStories.AsLink} />
+
+## API Reference
+
+`Badge` also accepts the props of a native `span`.
+
+<ArgTypes of={BadgeStories} />

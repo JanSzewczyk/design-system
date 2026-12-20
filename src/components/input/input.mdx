@@ -1,0 +1,57 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as InputStories from "./input.stories";
+
+<Meta of={InputStories} />
+
+<Title>Input</Title>
+<Subtitle>A styled native text input.</Subtitle>
+
+<Canvas of={InputStories.Example} />
+
+## When to use it
+
+- The user enters a single line of free text: a name, an email address, a password, a number.
+- The user picks a file with `type="file"`.
+
+Use something else when:
+
+- The text spans several lines — use a `Textarea`.
+- The value comes from a fixed list — use a `Select`, or a `Combobox` when the list is long.
+- The input needs icons, units or buttons inside its border — use an `InputGroup`.
+- Files are dropped in or uploaded with progress — use `FileUpload`.
+- The value is an approximate number in a range — use a `Slider`.
+
+## Usage
+
+```tsx
+import { Input } from "@szum-tech/design-system";
+```
+
+```tsx
+<Input placeholder="Email" type="email" />
+```
+
+Wrap it in a `Field` with a `FieldLabel` to give it a label, helper text and an error message.
+
+## Examples
+
+### File
+
+<Canvas of={InputStories.File} />
+
+### Disabled
+
+<Canvas of={InputStories.Disabled} />
+
+### Invalid
+
+`invalid` sets `aria-invalid` and shows the error styles.
+
+<Canvas of={InputStories.Invalid} />
+
+## API Reference
+
+`Input` also accepts the props of a native `input`.
+
+<ArgTypes of={InputStories} />

@@ -1,0 +1,77 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as TooltipStories from "./tooltip.stories";
+
+<Meta of={TooltipStories} />
+
+<Title>Tooltip</Title>
+<Subtitle>A short text label that appears next to an element on hover or keyboard focus.</Subtitle>
+
+<Canvas of={TooltipStories.Example} />
+
+## When to use it
+
+- An icon button or a control needs a name or a short hint that its look does not give.
+- A truncated text needs its full value on hover.
+
+Use something else when:
+
+- The content is interactive, such as links, buttons or a form — use a `Popover`.
+- The information is needed to complete the task — show it on the page, such as with a `FieldDescription`.
+- The message reports an error or a warning — use an `Alert`.
+
+## Usage
+
+```tsx
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@szum-tech/design-system";
+```
+
+```tsx
+<Tooltip>
+  <TooltipTrigger asChild>
+    <Button aria-label="Add to library" size="icon" variant="outline">
+      <PlusIcon />
+    </Button>
+  </TooltipTrigger>
+  <TooltipContent>Add to library</TooltipContent>
+</Tooltip>
+```
+
+## Anatomy
+
+```text
+Tooltip
+├── TooltipTrigger
+└── TooltipContent
+```
+
+## Examples
+
+### Positions
+
+`side` on `TooltipContent` places the tooltip: `top`, `right`, `bottom` or `left`.
+
+<Canvas of={TooltipStories.Positions} />
+
+### Delay
+
+`delayDuration` on `Tooltip` sets how long the pointer must rest on the trigger before the tooltip opens. Each
+`Tooltip` has its own provider with no delay.
+
+<Canvas of={TooltipStories.WithDelay} />
+
+### Controlled
+
+Control the open state with `open` and `onOpenChange`.
+
+<Canvas of={TooltipStories.Controlled} />
+
+## API Reference
+
+<ArgTypes of={TooltipStories} />
+
+## Accessibility
+
+Built on the Radix UI Tooltip primitive. The tooltip opens on hover and on keyboard focus, closes on
+<kbd>Esc</kbd>, and its content describes the trigger. It is not reachable on touch screens, so never put the only
+copy of important information in it.
