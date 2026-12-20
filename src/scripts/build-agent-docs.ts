@@ -70,6 +70,7 @@ export function summaryOf(source: Pick<ComponentSource, "docgen" | "mdx">) {
 
 const escapeCell = (value: string) =>
   value
+    .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .replace(/\s*\n\s*/g, " ")
     .trim();
@@ -112,16 +113,23 @@ export function renderPropsTable(name: string, docgen: Docgen | undefined) {
   ].join("\n");
 }
 
+/** Removes HTML tags, repeating until none is left so a nested `<<b>script>` cannot leave a tag behind. */
+export function stripTags(html: string) {
+  let text = html;
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, "");
+  } while (text !== previous);
+  return text.replace(/[<>]/g, "");
+}
+
 /** Converts an HTML `<table>` from an MDX page to a Markdown table. */
 export function htmlTableToMarkdown(html: string) {
   const rows = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((row) =>
     [...row[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) =>
       escapeCell(
-        cell[1]
-          .replace(/\{"\s*"\}/g, " ")
-          .replace(/<code>([\s\S]*?)<\/code>/g, "`$1`")
-          .replace(/<[^>]+>/g, "")
-          .replace(/\s+/g, " ")
+        stripTags(cell[1].replace(/\{"\s*"\}/g, " ").replace(/<code>([\s\S]*?)<\/code>/g, "`$1`")).replace(/\s+/g, " ")
       )
     )
   );

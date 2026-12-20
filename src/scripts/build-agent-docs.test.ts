@@ -12,6 +12,7 @@ import {
   renderFoundations,
   renderIndex,
   renderPropsTable,
+  stripTags,
   summaryOf
 } from "./build-agent-docs";
 
@@ -91,6 +92,16 @@ describe("build-agent-docs", () => {
     expect(htmlTableToMarkdown(html)).toBe(
       ["| Attribute | Values |", "| --- | --- |", '| `data-slot` | `"card"`, `"card-title"` |'].join("\n")
     );
+  });
+
+  test("stripTags leaves no tag behind, also from nested input", () => {
+    expect(stripTags("<b>bold</b> text")).toBe("bold text");
+    expect(stripTags("<<b>script>alert(1)<</b>/script>")).toBe("scriptalert(1)/script");
+  });
+
+  test("table cells escape backslashes and pipes", () => {
+    const html = "<table><tr><th>A</th></tr><tr><td><code>a\\|b</code></td></tr></table>";
+    expect(htmlTableToMarkdown(html)).toContain("| `a\\\\\\|b` |");
   });
 
   test("mdxToMarkdown drops Storybook blocks and inlines story code", () => {
