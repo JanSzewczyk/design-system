@@ -678,13 +678,14 @@ const releaseSteps = [
 ];
 
 export const WithCompletedSteps = meta.story({
-  render() {
+  args: { onValueComplete: fn() },
+  render(args) {
     const [completed, setCompleted] = React.useState(() =>
       Object.fromEntries(releaseSteps.map((step) => [step.value, step.completed]))
     );
 
     return (
-      <Stepper defaultValue="test">
+      <Stepper defaultValue="test" onValueComplete={args.onValueComplete}>
         <StepperList>
           {releaseSteps.map((step) => (
             <StepperItem completed={completed[step.value]} key={step.value} value={step.value}>
@@ -991,13 +992,18 @@ WithForm.test("Next shows the errors of the current step", async ({ canvas, user
   await expect(canvas.getByText("Step 1 of 3")).toBeInTheDocument();
 });
 
-WithCompletedSteps.test("The completed prop marks steps completed", async ({ canvas, canvasElement, userEvent }) => {
-  const items = canvasElement.querySelectorAll("[data-slot=stepper-item]");
-  await expect(items[0]).toHaveAttribute("data-state", "completed");
-  await expect(items[2]).toHaveAttribute("data-state", "active");
-  await userEvent.click(canvas.getByRole("button", { name: "Mark Test as done" }));
-  await expect(items[2]).toHaveAttribute("data-state", "completed");
-});
+WithCompletedSteps.test(
+  "Toggling completed calls onValueComplete and keeps the step order",
+  async ({ args, canvas, canvasElement, userEvent }) => {
+    const items = canvasElement.querySelectorAll("[data-slot=stepper-item]");
+    await expect(items[0]).toHaveAttribute("data-state", "completed");
+    await expect(items[2]).toHaveAttribute("data-state", "active");
+    await userEvent.click(canvas.getByRole("button", { name: "Mark Test as done" }));
+    await expect(items[2]).toHaveAttribute("data-state", "completed");
+    await expect(args.onValueComplete).toHaveBeenCalledWith("test", true);
+    await expect(canvas.getAllByRole("tab")[2]).toHaveAttribute("aria-posinset", "3");
+  }
+);
 
 WithDisabledSteps.test("A disabled step cannot be reached", async ({ canvas, userEvent }) => {
   const tabs = canvas.getAllByRole("tab");
