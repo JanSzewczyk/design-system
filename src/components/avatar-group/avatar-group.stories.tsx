@@ -259,6 +259,12 @@ export const CustomOverflow = meta.story({
             {avatarItems()}
           </AvatarGroup>
         </div>
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium">Custom Overflow with Text</h3>
+          <AvatarGroup max={2} renderOverflow={(count) => `${count}+`}>
+            {avatarItems()}
+          </AvatarGroup>
+        </div>
       </div>
     );
   }
@@ -268,4 +274,36 @@ CustomOverflow.test("Renders renderOverflow in place of the default count", asyn
   await expect(canvas.getByText("5+")).toBeVisible();
   await expect(canvas.getByText("+6")).toBeVisible();
   await expect(canvas.getByText("+5")).toBeVisible();
+});
+
+CustomOverflow.test("Wraps text returned by renderOverflow in the default overflow item", async ({ canvas }) => {
+  const overflow = canvas.getByText("7+");
+  await expect(overflow).toBeVisible();
+  await expect(overflow).toHaveClass("bg-muted");
+});
+
+export const AsChild = meta.story({
+  render() {
+    return (
+      <AvatarGroup asChild>
+        <ul aria-label="Project members">
+          {avatars.slice(0, 4).map((avatar) => (
+            <li key={avatar.name}>
+              <Avatar className="size-full">
+                <AvatarImage alt={avatar.name} src={avatar.src} />
+                <AvatarFallback>{avatar.fallback}</AvatarFallback>
+              </Avatar>
+            </li>
+          ))}
+        </ul>
+      </AvatarGroup>
+    );
+  }
+});
+
+AsChild.test("Renders the group as the child element with the avatars inside", async ({ canvas, canvasElement }) => {
+  const list = canvas.getByRole("list", { name: "Project members" });
+  await expect(list).toHaveAttribute("data-slot", "avatar-group");
+  await expect(list.tagName).toBe("UL");
+  await expect(canvasElement.querySelectorAll('li[data-slot="avatar-group-item"]')).toHaveLength(4);
 });

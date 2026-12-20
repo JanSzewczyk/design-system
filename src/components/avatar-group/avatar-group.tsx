@@ -32,11 +32,13 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
    */
   reverse?: boolean;
   /**
-   * Renders a custom overflow item. Receives the number of hidden items.
+   * Renders a custom overflow item. Receives the number of hidden items. An element is used as the item,
+   * any other content (text, a number) is wrapped in the default overflow item.
    */
   renderOverflow?: (count: number) => React.ReactNode;
   /**
-   * Renders the group as its child element, merging props onto it.
+   * Renders the group as its child element, merging props onto it. Pass a single element whose
+   * children are the avatars.
    */
   asChild?: boolean;
 };
@@ -53,22 +55,27 @@ export function AvatarGroup({
   children,
   ...props
 }: AvatarGroupProps) {
-  const childrenArray = React.Children.toArray(children).filter(React.isValidElement);
+  // With `asChild` the single child element is the root and its children are the items.
+  const rootElement = asChild && React.isValidElement<{ children?: React.ReactNode }>(children) ? children : undefined;
+  const childrenArray = React.Children.toArray(rootElement ? rootElement.props.children : children).filter(
+    React.isValidElement
+  );
   const itemCount = childrenArray.length;
   const shouldTruncate = max && itemCount > max;
   const visibleItems = shouldTruncate ? childrenArray.slice(0, max - 1) : childrenArray;
   const overflowCount = shouldTruncate ? itemCount - (max - 1) : 0;
   const totalRenderedItems = shouldTruncate ? max : itemCount;
 
+  const overflowContent = shouldTruncate
+    ? renderOverflow
+      ? renderOverflow(overflowCount)
+      : `+${overflowCount}`
+    : null;
+
   const RootPrimitive = asChild ? Slot.Root : "div";
 
-  return (
-    <RootPrimitive
-      data-orientation={orientation}
-      data-slot="avatar-group"
-      {...props}
-      className={cn(avatarGroupVariants({ dir, orientation }), className)}
-    >
+  const items = (
+    <>
       {visibleItems.map((child, index) => (
         <AvatarGroupItem
           child={child}
@@ -85,11 +92,12 @@ export function AvatarGroup({
       {shouldTruncate && (
         <AvatarGroupItem
           child={
-            renderOverflow ? (
-              renderOverflow(overflowCount)
+            // The slot needs an element: elements keep their props, anything else gets the default overflow item.
+            React.isValidElement(overflowContent) ? (
+              overflowContent
             ) : (
               <div className="bg-muted text-muted-foreground inline-flex size-full items-center justify-center rounded text-xs font-medium">
-                +{overflowCount}
+                {overflowContent}
               </div>
             )
           }
@@ -102,6 +110,17 @@ export function AvatarGroup({
           size={size}
         />
       )}
+    </>
+  );
+
+  return (
+    <RootPrimitive
+      data-orientation={orientation}
+      data-slot="avatar-group"
+      {...props}
+      className={cn(avatarGroupVariants({ dir, orientation }), className)}
+    >
+      {rootElement ? React.cloneElement(rootElement, undefined, items) : items}
     </RootPrimitive>
   );
 }
