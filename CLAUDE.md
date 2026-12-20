@@ -49,7 +49,7 @@ npm test                 # Run all tests
 npm run test:unit        # Unit tests only (happy-dom)
 npm run test:storybook   # Storybook integration tests (Playwright)
 npm run test:coverage    # Generate coverage report
-npm run test:ci          # All tests with coverage (used in CI)
+npm run test:ci          # All tests with coverage, single run (CI runs unit and Storybook as separate jobs)
 npx playwright install --with-deps  # Install Playwright browsers (required for integration tests)
 ```
 
@@ -284,7 +284,7 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 ## CI/CD
 
-**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests, Storybook tests, Storybook build, library build, dependency review.
+**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests and Storybook tests (separate parallel jobs, coverage merged in a `report-coverage` job), Storybook build, library build, dependency review.
 
 **Publishing:** semantic-release on main branch, version bumps from conventional commits. Release tags must be reachable from `main`: semantic-release derives the last version from tags in `main`'s history, and a tag on a diverged commit makes every release fail with "tag already exists".
 
