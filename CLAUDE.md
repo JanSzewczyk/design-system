@@ -211,6 +211,28 @@ When adding new colors, add to both `:root` and `.dark`, then register in `@them
 
 After creating a component, add it to `src/components/index.tsx`.
 
+### Component Documentation
+
+The Storybook components manifest (docgen) and the `*.mdx` pages are the source of the docs shipped for AI agents, so
+every new component needs both:
+
+- **JSDoc on the main component** (the one the stories `component:` points to): a description sentence (what it is)
+  and `@summary` (one sentence: what it is for). Every prop declared in the component's own props type gets a JSDoc
+  description, with `@default` when it has one.
+
+  ```typescript
+  /**
+   * A small inline label with a coloured background.
+   *
+   * @summary Labels an item with a short status, category or count.
+   */
+  export function Badge(...) {}
+  ```
+
+- **A `component-name.mdx` page** with a `## When to use it` section: when to use the component, then a
+  `Use something else when:` list that names the design-system component to use instead. Follow
+  `src/components/button/button.mdx`.
+
 ### Testing Strategy
 
 **Two test projects:**
