@@ -221,8 +221,9 @@ export default function ThemeToggle() {
 ### 🎨 Design Tokens
 
 - **Colors** — `background`, `foreground`, `primary`, `secondary`, `muted`, `accent`, `success`, `warning`, `error`,
-  `card`, `popover`, `border`, `input`, `ring`, `sidebar-*`; every surface has a `-foreground` pair
-  (`bg-primary text-primary-foreground`)
+  `card`, `popover`, `border`, `input`, `ring`, `sidebar-*`; `primary`, `secondary`, `muted`, `accent`, `success`,
+  `warning`, `error`, `card`, `popover` and `sidebar` have a `-foreground` pair for content on them
+  (`bg-primary text-primary-foreground`); `background` has none and takes `foreground` (`bg-background text-foreground`)
 - **Typography** — `text-display-{xl,lg,md,sm}`, `text-heading-{h1..h4}`, `text-body-{xl,lg,default,sm,xs}`;
   fonts Poppins (`font-poppins`) and JetBrains Mono (`font-code`)
 - **Radius** — `rounded` (`0.25rem`) for components and their parts; `rounded-full` for avatars, pills and switches
@@ -247,15 +248,15 @@ npx szum-ds check
 npx szum-ds check src/features --format json
 ```
 
-| Rule                   | Flags                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------- |
+| Rule                   | Flags                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
 | `no-native-element`    | Native `button`, `input`, `select`, `textarea`, `dialog` (errors); `hr`, `progress`, `table` (warnings) |
-| `no-palette-color`     | Tailwind palette colors such as `bg-gray-100`, `text-white`                             |
-| `no-raw-color`         | Hex, `rgb()`, `hsl()`, `oklch()` values, also in arbitrary values                       |
-| `no-radius-size`       | `rounded-sm`, `rounded-md`, `rounded-lg` and other radius sizes                         |
-| `no-raw-font-size`     | `text-sm`, `text-3xl` and other raw font sizes                                          |
-| `no-inline-style`      | `style` props                                                                           |
-| `no-restricted-import` | Imports from `radix-ui`, `@radix-ui/*`, `@base-ui/*`, or the package's `dist`/`src`     |
+| `no-palette-color`     | Tailwind palette colors such as `bg-gray-100`, `text-white`                                             |
+| `no-raw-color`         | Hex, `rgb()`, `hsl()`, `oklch()` values, also in arbitrary values                                       |
+| `no-radius-size`       | `rounded-sm`, `rounded-md`, `rounded-lg` and other radius sizes                                         |
+| `no-raw-font-size`     | `text-sm`, `text-3xl` and other raw font sizes                                                          |
+| `no-inline-style`      | `style` props                                                                                           |
+| `no-restricted-import` | Imports from `radix-ui`, `@radix-ui/*`, `@base-ui/*`, or the package's `dist`/`src`                     |
 
 Silence a deliberate exception with a `szum-ds-ignore <rule>` comment on the line or the line above.
 
@@ -403,31 +404,31 @@ Storybook runs at [http://localhost:6006](http://localhost:6006).
 
 ### 📃 Scripts
 
-| Script                     | Description                                                            |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `npm run storybook:dev`    | Start Storybook on port 6006                                           |
-| `npm run storybook:build`  | Build static Storybook with docs to `storybook-static/`                |
-| `npm run storybook:serve`  | Serve the built Storybook                                              |
-| `npm run build`            | Build the library (tsup + CLI bundle + CSS copy + post-build)          |
-| `npm run build:agent-docs` | Generate `agent/` docs (run after `storybook:build`)                   |
-| `npm run post-build`       | Add `"use client"` to component entry files                            |
-| `npm run type-check`       | TypeScript type checking                                               |
-| `npm run biome:check`      | Biome lint + format check                                              |
-| `npm run biome:ci`         | Biome check with GitHub reporter                                       |
-| `npm run biome:lint`       | Biome lint                                                             |
-| `npm run biome:lint:fix`   | Auto-fix lint issues                                                   |
-| `npm run biome:format`     | Biome format check                                                     |
-| `npm run biome:format:fix` | Auto-format code                                                       |
-| `npm run biome:fix`        | Apply lint, format and assist fixes in one pass                        |
-| `npm run knip`             | Find unused files, exports and dependencies                            |
-| `npm run knip:ci`          | Knip with GitHub Actions reporter                                      |
-| `npm test`                 | Run all tests                                                          |
-| `npm run test:watch`       | Run tests in watch mode                                                |
-| `npm run test:ui`          | Run tests with the Vitest UI                                           |
-| `npm run test:unit`        | Unit tests with coverage                                               |
-| `npm run test:storybook`   | Storybook integration tests with coverage                              |
-| `npm run test:coverage`    | All tests with coverage                                                |
-| `npm run test:ci`          | All tests with coverage in CI mode                                     |
+| Script                     | Description                                                   |
+| -------------------------- | ------------------------------------------------------------- |
+| `npm run storybook:dev`    | Start Storybook on port 6006                                  |
+| `npm run storybook:build`  | Build static Storybook with docs to `storybook-static/`       |
+| `npm run storybook:serve`  | Serve the built Storybook                                     |
+| `npm run build`            | Build the library (tsup + CLI bundle + CSS copy + post-build) |
+| `npm run build:agent-docs` | Generate `agent/` docs (run after `storybook:build`)          |
+| `npm run post-build`       | Add `"use client"` to component entry files                   |
+| `npm run type-check`       | TypeScript type checking                                      |
+| `npm run biome:check`      | Biome lint + format check                                     |
+| `npm run biome:ci`         | Biome check with GitHub reporter                              |
+| `npm run biome:lint`       | Biome lint                                                    |
+| `npm run biome:lint:fix`   | Auto-fix lint issues                                          |
+| `npm run biome:format`     | Biome format check                                            |
+| `npm run biome:format:fix` | Auto-format code                                              |
+| `npm run biome:fix`        | Apply lint, format and assist fixes in one pass               |
+| `npm run knip`             | Find unused files, exports and dependencies                   |
+| `npm run knip:ci`          | Knip with GitHub Actions reporter                             |
+| `npm test`                 | Run all tests                                                 |
+| `npm run test:watch`       | Run tests in watch mode                                       |
+| `npm run test:ui`          | Run tests with the Vitest UI                                  |
+| `npm run test:unit`        | Unit tests with coverage                                      |
+| `npm run test:storybook`   | Storybook integration tests with coverage                     |
+| `npm run test:coverage`    | All tests with coverage                                       |
+| `npm run test:ci`          | All tests with coverage in CI mode                            |
 
 ---
 
