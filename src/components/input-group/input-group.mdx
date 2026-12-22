@@ -1,0 +1,255 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as InputGroupStories from "./input-group.stories";
+
+<Meta of={InputGroupStories} />
+
+<Title>Input Group</Title>
+<Subtitle>A container that joins an input or a textarea with addons such as icons, text and buttons.</Subtitle>
+
+<Canvas of={InputGroupStories.Playground} />
+
+<Controls of={InputGroupStories.Playground} />
+
+## When to use it
+
+- An icon, a unit or a prefix helps the user fill in the field, such as a search icon, `USD` or `https://`.
+- An action belongs to one field: copy its value, clear it, show a password.
+- A textarea needs a header or a footer, such as a file name, a character count or a Send button.
+
+Use something else when:
+
+- The field has nothing inside its border — use an `Input` or a `Textarea`.
+- A button or a select sits next to the input with its own border — use a `ButtonGroup`.
+- The user picks from a list while typing — use a `Combobox`.
+- The field needs a label, helper text or an error message — wrap the `InputGroup` in a `Field`.
+
+## Usage
+
+```tsx
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<InputGroup>
+  <InputGroupInput aria-label="Search" placeholder="Search..." />
+  <InputGroupAddon>
+    <SearchIcon />
+  </InputGroupAddon>
+</InputGroup>
+```
+
+Place `InputGroupAddon` after the input or the textarea, so focus reaches the control first, and position it with
+`align`.
+
+## Anatomy
+
+Use the following composition to build an `InputGroup`:
+
+```text
+InputGroup
+├── InputGroupInput or InputGroupTextarea
+├── InputGroupAddon
+│   ├── InputGroupText
+│   └── InputGroupButton
+└── InputGroupAddon
+```
+
+## Examples
+
+### Inline Start
+
+`align="inline-start"` puts the addon at the start of the input. This is the default.
+
+<Canvas of={InputGroupStories.InlineStart} />
+
+### Inline End
+
+`align="inline-end"` puts the addon at the end of the input.
+
+<Canvas of={InputGroupStories.InlineEnd} />
+
+### Block Start
+
+`align="block-start"` puts the addon above the control, as a header.
+
+<Canvas of={InputGroupStories.BlockStart} />
+
+### Block End
+
+`align="block-end"` puts the addon below the control, as a footer.
+
+<Canvas of={InputGroupStories.BlockEnd} />
+
+### Icon
+
+Place icons directly in the addon. They get their size from it.
+
+<Canvas of={InputGroupStories.Icon} />
+
+### Text
+
+`InputGroupText` shows static text, such as a currency or a domain.
+
+<Canvas of={InputGroupStories.Text} />
+
+### Button
+
+`InputGroupButton` is a `Button` sized to fit inside the group.
+
+<Canvas of={InputGroupStories.Button} />
+
+### Button Sizes
+
+Use `xs` and `icon-xs` next to an input, `sm` and `icon-sm` above or below a textarea.
+
+<Canvas of={InputGroupStories.ButtonSizes} />
+
+### Kbd
+
+Show the shortcut that focuses the field.
+
+<Canvas of={InputGroupStories.WithKbd} />
+
+### Dropdown
+
+Open a `DropdownMenu` from a button in the addon.
+
+<Canvas of={InputGroupStories.Dropdown} />
+
+### Spinner
+
+Show a `Spinner` while the value is being loaded or saved.
+
+<Canvas of={InputGroupStories.WithSpinner} />
+
+### Textarea
+
+Combine a header and a footer around an `InputGroupTextarea`. Add `border-b` or `border-t` to divide them from the
+text.
+
+<Canvas of={InputGroupStories.Textarea} />
+
+### Custom Control
+
+Set `data-slot="input-group-control"` on your own control, and remove its border and ring, so the group shows the focus
+ring for it.
+
+<Canvas of={InputGroupStories.CustomControl} />
+
+### Right to Left
+
+With `dir="rtl"` the addons switch sides. Their side padding does not: swap it with `className`.
+
+<Canvas of={InputGroupStories.RightToLeft} />
+
+### Disabled
+
+Set `disabled` on the control. The group dims itself; `data-disabled="true"` on the group also dims the addons.
+
+<Canvas of={InputGroupStories.Disabled} />
+
+### Invalid
+
+Set `invalid` on the control, which sets `aria-invalid`. The group shows the error styles. Connect the message with
+`aria-describedby`.
+
+<Canvas of={InputGroupStories.Invalid} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={InputGroupStories} />
+
+### InputGroup
+
+The container with the border and the focus ring. Renders a `div` with `role="group"` and accepts the props of a `div`.
+
+### InputGroupAddon
+
+Holds icons, text or buttons beside the control. Renders a `div`.
+
+### InputGroupButton
+
+A button inside an addon. Renders a `Button` and accepts its props, with its own sizes.
+
+### InputGroupInput
+
+The input of the group. Renders an `Input` without its border and ring and accepts its props.
+
+### InputGroupText
+
+Static text inside an addon. Renders a `span`.
+
+### InputGroupTextarea
+
+The textarea of the group. Renders a `Textarea` without its border and ring and accepts its props.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"input-group"</code>, <code>"input-group-addon"</code>, <code>"input-group-text"</code>, <code>"input-group-control"</code> on the input and the textarea, <code>"button"</code> on <code>InputGroupButton</code></td>
+    </tr>
+    <tr>
+      <td><code>data-align</code></td>
+      <td><code>"inline-start" | "inline-end" | "block-start" | "block-end"</code> on <code>InputGroupAddon</code></td>
+    </tr>
+    <tr>
+      <td><code>data-invalid</code></td>
+      <td>Present on <code>InputGroup</code> when <code>invalid</code> is set</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"xs" | "sm" | "icon-xs" | "icon-sm"</code> on <code>InputGroupButton</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td>The button's <code>variant</code> on <code>InputGroupButton</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`InputGroup` has `role="group"`. Clicking an addon outside its buttons focuses the group's input; it does not focus a
+textarea.
+
+- Name the control with a `FieldLabel` or `aria-label`. Text in an addon does not name it.
+- Give every icon-only button an `aria-label`.
+- Set `invalid` on the control, not only on the group: the group's `invalid` changes the styles alone.
+
+### Keyboard Interactions
+
+The group adds no keys of its own.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous control or button, in DOM order.</td>
+    </tr>
+  </tbody>
+</table>
