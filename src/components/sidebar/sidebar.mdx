@@ -1,0 +1,323 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SidebarStories from "./sidebar.stories";
+
+<Meta of={SidebarStories} />
+
+<Title>Sidebar</Title>
+<Subtitle>A composable, collapsible navigation panel that becomes a sheet on small screens.</Subtitle>
+
+<Canvas of={SidebarStories.Playground} />
+
+A sidebar that collapses to icons. Set `tooltip` on each menu button so it can still be identified when collapsed.
+
+Change the props in the Controls panel of the Playground story.
+
+## When to use it
+
+- An application with many destinations that must stay reachable from every screen.
+- Navigation that users collapse to get more room for content.
+
+Use something else when:
+
+- There are only a few top-level destinations — use `Tabs` or a `Header`.
+- The panel is temporary, such as filters or details — use a `Sheet`.
+
+## Usage
+
+```tsx
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<SidebarProvider>
+  <Sidebar collapsible="icon">
+    <SidebarContent>{/* groups and menus */}</SidebarContent>
+  </Sidebar>
+  <SidebarInset>
+    <SidebarTrigger />
+  </SidebarInset>
+</SidebarProvider>
+```
+
+Every part must be inside `SidebarProvider`. The provider stores the desktop state in the
+`sidebar_state` cookie for 7 days but does not read it: read the cookie on the server and pass it as
+`defaultOpen`.
+
+Change the widths with the `--sidebar-width` (16rem) and `--sidebar-width-icon` (3rem) CSS variables
+on `SidebarProvider`.
+
+### useSidebar
+
+`useSidebar()` returns `state`, `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile` and
+`toggleSidebar`. Call it in a component rendered inside `SidebarProvider`.
+
+## Anatomy
+
+Use the following composition to build a `Sidebar`:
+
+```text
+SidebarProvider
+├── Sidebar
+│   ├── SidebarHeader
+│   │   └── SidebarInput
+│   ├── SidebarContent
+│   │   ├── SidebarGroup
+│   │   │   ├── SidebarGroupLabel
+│   │   │   ├── SidebarGroupAction
+│   │   │   └── SidebarGroupContent
+│   │   │       └── SidebarMenu
+│   │   │           ├── SidebarMenuItem
+│   │   │           │   ├── SidebarMenuButton
+│   │   │           │   ├── SidebarMenuAction
+│   │   │           │   └── SidebarMenuBadge
+│   │   │           └── SidebarMenuItem
+│   │   │               ├── SidebarMenuButton
+│   │   │               └── SidebarMenuSub
+│   │   │                   └── SidebarMenuSubItem
+│   │   │                       └── SidebarMenuSubButton
+│   │   ├── SidebarSeparator
+│   │   └── SidebarGroup
+│   ├── SidebarFooter
+│   └── SidebarRail
+└── SidebarInset
+    └── SidebarTrigger
+```
+
+`SidebarMenuSkeleton` takes the place of a `SidebarMenuButton` while loading.
+
+## Examples
+
+### Header
+
+A workspace switcher in `SidebarHeader`.
+
+<Canvas of={SidebarStories.WithHeader} />
+
+### Footer
+
+A user menu in `SidebarFooter`.
+
+<Canvas of={SidebarStories.WithFooter} />
+
+### Group
+
+`SidebarGroup` with a `SidebarGroupLabel` and `SidebarGroupContent`.
+
+<Canvas of={SidebarStories.WithGroup} />
+
+### Group action
+
+`SidebarGroupAction` adds a button to the corner of the group.
+
+<Canvas of={SidebarStories.WithGroupAction} />
+
+### Collapsible group
+
+Wrap the group in `Collapsible` and render `SidebarGroupLabel` as its trigger with `asChild`.
+
+<Canvas of={SidebarStories.WithCollapsibleGroup} />
+
+### Menu
+
+Use `asChild` on `SidebarMenuButton` to render links.
+
+<Canvas of={SidebarStories.WithMenu} />
+
+### Menu action
+
+`SidebarMenuAction` adds an independent button to an item, here a dropdown menu. `showOnHover` hides it until the item is hovered or focused.
+
+<Canvas of={SidebarStories.WithMenuAction} />
+
+### Menu badge
+
+Put `SidebarMenuBadge` right after the menu button.
+
+<Canvas of={SidebarStories.WithMenuBadge} />
+
+### Submenu
+
+Nest links with `SidebarMenuSub` and mark the current one with `isActive`.
+
+<Canvas of={SidebarStories.WithMenuSub} />
+
+### Collapsible submenu
+
+Wrap a menu item in `Collapsible` to expand its submenu on demand.
+
+<Canvas of={SidebarStories.WithCollapsibleMenu} />
+
+### Outline buttons
+
+`variant="outline"` in all three sizes.
+
+<Canvas of={SidebarStories.OutlineMenuButtons} />
+
+### Loading
+
+Show `SidebarMenuSkeleton` while the items load.
+
+<Canvas of={SidebarStories.WithMenuSkeleton} />
+
+### Controlled
+
+Use `open` and `onOpenChange` to drive the desktop sidebar from your own state.
+
+<Canvas of={SidebarStories.Controlled} />
+
+### Floating
+
+A detached card with a ring and shadow: `variant="floating"`.
+
+<Canvas of={SidebarStories.VariantFloating} />
+
+### Inset
+
+`variant="inset"` frames the main content. Wrap the content in `SidebarInset`.
+
+<Canvas of={SidebarStories.VariantInset} />
+
+### Collapse off screen
+
+The default `collapsible="offcanvas"` slides the sidebar out of view.
+
+<Canvas of={SidebarStories.CollapsibleOffcanvas} />
+
+### Not collapsible
+
+`collapsible="none"` keeps the sidebar always visible. It takes the height of its parent; set `className="h-svh"` to fill the screen.
+
+<Canvas of={SidebarStories.CollapsibleNone} />
+
+### Right to left
+
+Set `dir="rtl"` on `SidebarProvider` and `Sidebar`, and `side="right"`.
+
+<Canvas of={SidebarStories.RightToLeft} />
+
+### Mobile
+
+Below 768px the sidebar is a sheet, opened with `SidebarTrigger`. With `collapsible="none"` it stays in place.
+
+## API Reference
+
+Pick a part's tab for its props. Every part also accepts the props of the element it renders.
+The `dir`, `side`, `variant` and `collapsible` rows repeated on other tabs belong to `Sidebar`.
+
+<ArgTypes of={SidebarStories} />
+
+- `SidebarProvider` — Holds the state and lays out the page. Renders a `div`.
+- `Sidebar` — The panel. A `div` on desktop, a sheet below 768px. On the sheet `className` is not applied and `dir` is passed to it; on desktop `dir` is ignored, so set it on an ancestor. With `collapsible="none"` it is always a `div`.
+- `SidebarTrigger` — A `Button` that toggles the sidebar.
+- `SidebarRail` — A `button` along the sidebar edge. A custom `onClick` replaces the toggle.
+- `SidebarInset` — A `main` element for the page content.
+- `SidebarHeader` — A `div` above the content.
+- `SidebarContent` — The scrollable `div` between header and footer.
+- `SidebarFooter` — A `div` below the content.
+- `SidebarInput` — An `Input` styled for the sidebar.
+- `SidebarSeparator` — A `Separator`.
+- `SidebarGroup` — A `div` around one section.
+- `SidebarGroupLabel` — A `div` with the section heading.
+- `SidebarGroupAction` — A `button` in the corner of a group. Give it an `aria-label`.
+- `SidebarGroupContent` — A `div` with the body of a group.
+- `SidebarMenu` — A `ul`.
+- `SidebarMenuItem` — An `li`.
+- `SidebarMenuButton` — A `button`, or your element with `asChild`.
+- `SidebarMenuAction` — A `button` beside the menu button. Give it an `aria-label`.
+- `SidebarMenuBadge` — A `div` for a count or status.
+- `SidebarMenuSkeleton` — A loading placeholder row.
+- `SidebarMenuSub` — A nested `ul`.
+- `SidebarMenuSubItem` — An `li`.
+- `SidebarMenuSubButton` — An `a`, or your element with `asChild`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>The part name in kebab case on every part, e.g. <code>sidebar-menu-button</code>. The provider uses <code>sidebar-wrapper</code>; the desktop sidebar also renders <code>sidebar-gap</code>, <code>sidebar-container</code> and <code>sidebar-inner</code>.</td>
+    </tr>
+    <tr>
+      <td><code>data-sidebar</code></td>
+      <td>Part name without the prefix on most parts, e.g. <code>menu-button</code>.</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"expanded" | "collapsed"</code> on the desktop sidebar.</td>
+    </tr>
+    <tr>
+      <td><code>data-collapsible</code></td>
+      <td><code>"offcanvas" | "icon"</code> while collapsed, empty while expanded.</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"sidebar" | "floating" | "inset"</code> on the desktop sidebar; <code>"default" | "outline"</code> on menu buttons.</td>
+    </tr>
+    <tr>
+      <td><code>data-side</code></td>
+      <td><code>"left" | "right"</code> on the desktop sidebar and the mobile sheet.</td>
+    </tr>
+    <tr>
+      <td><code>data-mobile</code></td>
+      <td><code>"true"</code> on the mobile sheet.</td>
+    </tr>
+    <tr>
+      <td><code>data-active</code></td>
+      <td><code>"true" | "false"</code> on menu buttons and sub buttons.</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"sm" | "default" | "lg"</code> on menu buttons, <code>"sm" | "md"</code> on sub buttons.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+- On mobile the sidebar, unless `collapsible="none"`, is a modal dialog with a hidden title and description; focus stays inside it.
+- `SidebarTrigger` and `SidebarRail` are named "Toggle Sidebar".
+- Give icon-only `SidebarMenuAction` and `SidebarGroupAction` an `aria-label`, and `SidebarInput` a label.
+- `isActive` only styles the item. Add `aria-current="page"` to the current link yourself.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Cmd</kbd> + <kbd>B</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd></td>
+      <td>Toggles the sidebar from anywhere on the page.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves between the focusable parts. The rail is skipped.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Activates the focused button.</td>
+    </tr>
+    <tr>
+      <td><kbd>Escape</kbd></td>
+      <td>Closes the mobile sheet. While a menu button with a <code>tooltip</code> has focus, the first press closes only the tooltip.</td>
+    </tr>
+  </tbody>
+</table>

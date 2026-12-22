@@ -1,6 +1,6 @@
 {
   "name": "@szum-tech/design-system",
-  "version": "3.22.0",
+  "version": "5.11.0",
   "description": "Szum-Tech design system with tailwindcss support",
   "keywords": [
     "szum-tech",
@@ -84,7 +84,11 @@
   "main": "./dist/components/index.cjs",
   "module": "./dist/components/index.js",
   "types": "./dist/components/index.d.ts",
+  "bin": {
+    "szum-ds": "./dist/cli/index.js"
+  },
   "files": [
+    "agent/**",
     "dist/**",
     "tailwind/**"
   ],
@@ -96,7 +100,8 @@
     "biome:format:fix": "biome format --write .",
     "biome:lint": "biome lint .",
     "biome:lint:fix": "biome lint --write .",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsup && cpy \"src/tailwind/*.css\" \"./tailwind\" --flat && npm run post-build",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsup && tsup --config tsup.cli.config.ts && cpy \"src/tailwind/*.css\" \"./tailwind\" --flat && npm run post-build",
+    "build:agent-docs": "node src/scripts/build-agent-docs.ts",
     "knip": "knip",
     "knip:ci": "knip --reporter github-actions",
     "post-build": "node src/scripts/post-build.ts",
@@ -117,18 +122,23 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@shadcn/react": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "radix-ui": "^1.9.0",
+    "recharts": "^3.11.3",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.9",
     "@biomejs/biome": "^2.6.11",
+    "@hookform/resolvers": "^7.0.24",
     "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/git": "^12.0.0",
     "@storybook-community/storybook-dark-mode": "^8.0.0",
@@ -156,6 +166,7 @@
     "playwright": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
     "semantic-release": "^26.0.2",
     "serve": "^14.2.8",
     "storybook": "^11.0.7",
@@ -164,7 +175,8 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": ">=19",

@@ -7,13 +7,37 @@ import { getHasAlpha, getIsCssColor } from "~/components/color-swatch/color-swat
 import { cn } from "~/utils";
 
 export type ColorSwatchProps = React.ComponentProps<"div"> & {
+  /**
+   * Size of the swatch.
+   * @default "default"
+   */
   size?: ColorSwatchSize;
+  /**
+   * Any CSS colour to show. Without a value the swatch shows a diagonal line for "no colour".
+   */
   color?: string;
+  /**
+   * Renders the single child element with the swatch's styles and background instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
+  /**
+   * Marks the swatch as disabled with `aria-disabled` and `data-disabled`.
+   * @default false
+   */
   disabled?: boolean;
+  /**
+   * Shows a colour with alpha as opaque, without the checkerboard behind it.
+   * @default false
+   */
   withoutTransparency?: boolean;
 };
 
+/**
+ * A square that shows a colour, with a checkerboard behind transparent colours.
+ *
+ * @summary Previews a colour value, such as in a colour picker or a palette.
+ */
 export function ColorSwatch({
   color,
   size = "default",

@@ -54,7 +54,7 @@ const meta = preview.meta({
     )
   ],
   subcomponents: { MasonryItem },
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Masonry"
 });
 

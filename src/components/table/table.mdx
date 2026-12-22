@@ -1,0 +1,101 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as TableStories from "./table.stories";
+
+<Meta of={TableStories} />
+
+<Title>Table</Title>
+<Subtitle>A responsive table with a header, a body, a footer and a caption.</Subtitle>
+
+<Canvas of={TableStories.BasicTable} />
+
+## When to use it
+
+- Structured data has the same fields for every row and the user compares values across rows: invoices, orders,
+  users.
+- Rows carry actions, such as edit or delete.
+
+Use something else when:
+
+- Each entry is a card-like row with media, a title and a description — use an `Item` in an `ItemGroup`.
+- Entries are self-contained units in a grid — use a `Card`.
+- There is no data yet — show `Empty` in place of the table.
+
+## Usage
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Table>
+  <TableCaption>Recent invoices.</TableCaption>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Invoice</TableHead>
+      <TableHead className="text-right">Amount</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow>
+      <TableCell>INV001</TableCell>
+      <TableCell className="text-right">$250.00</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+## Anatomy
+
+```text
+Table
+├── TableCaption
+├── TableHeader
+│   └── TableRow
+│       └── TableHead
+├── TableBody
+│   └── TableRow
+│       └── TableCell
+└── TableFooter
+    └── TableRow
+        └── TableCell
+```
+
+## Examples
+
+### Caption
+
+<Canvas of={TableStories.WithCaption} />
+
+### Footer
+
+<Canvas of={TableStories.WithFooter} />
+
+### Actions
+
+<Canvas of={TableStories.Actions} />
+
+### Full Table
+
+<Canvas of={TableStories.FullTable} />
+
+### Custom Class Names
+
+Every part accepts `className`.
+
+<Canvas of={TableStories.CustomClassName} />
+
+## API Reference
+
+Every part renders its native table element and accepts its props.
+
+<ArgTypes of={TableStories} />

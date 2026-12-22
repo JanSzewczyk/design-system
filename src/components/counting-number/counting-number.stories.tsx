@@ -60,7 +60,7 @@ const meta = preview.meta({
     }
   },
   component: CountingNumber,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Counting Number"
 });
 

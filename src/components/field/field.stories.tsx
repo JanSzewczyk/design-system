@@ -19,7 +19,7 @@ import {
 const meta = preview.meta({
   component: Field,
   decorators: [(Story) => <div className="w-full max-w-md">{Story()}</div>],
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Field"
 });
 

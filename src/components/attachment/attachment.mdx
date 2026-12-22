@@ -1,0 +1,237 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as AttachmentStories from "./attachment.stories";
+
+<Meta of={AttachmentStories} />
+
+<Title>Attachment</Title>
+<Subtitle>A file or image with its media, name, metadata, upload state and actions.</Subtitle>
+
+<Canvas of={AttachmentStories.Playground} />
+
+<Controls of={AttachmentStories.Playground} />
+
+## When to use it
+
+- Files or images the user attached to a message, a form or a composer.
+- Upload lists that show progress, failure and a retry or remove action per file.
+- A preview card that opens a link or a dialog.
+
+Use something else when:
+
+- The user picks or drops files — use `FileUpload`, which tracks the files and their progress for you.
+- The content is a generic row in a list — use an `Item`.
+- A short label is enough — use a `Badge`.
+
+## Usage
+
+```tsx
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Attachment>
+  <AttachmentMedia>
+    <FileTextIcon />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
+    <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction aria-label="Remove sales-dashboard.pdf">
+      <XIcon />
+    </AttachmentAction>
+  </AttachmentActions>
+</Attachment>
+```
+
+The component only displays a file. It does not upload anything: set `state` from your own upload logic.
+
+## Anatomy
+
+Use the following composition to build an `Attachment`:
+
+```text
+Attachment
+├── AttachmentMedia
+├── AttachmentContent
+│   ├── AttachmentTitle
+│   └── AttachmentDescription
+├── AttachmentActions
+│   └── AttachmentAction
+└── AttachmentTrigger
+```
+
+Use `AttachmentGroup` to lay out several attachments in a scrollable row:
+
+```text
+AttachmentGroup
+├── Attachment
+└── Attachment
+```
+
+## Examples
+
+### Image Previews
+
+Set `variant="image"` on `AttachmentMedia` and render an `img` inside it. Use `orientation="vertical"` to stack the
+media above the content.
+
+<Canvas of={AttachmentStories.ImagePreviews} />
+
+### Upload States
+
+Set `state` to follow the upload: `idle`, `uploading`, `processing`, `error` or `done`. `uploading` and `processing`
+shimmer the title, `idle` gets a dashed border and `error` a red treatment. Put the failure reason in
+`AttachmentDescription` so the state is never carried by colour alone.
+
+<Canvas of={AttachmentStories.UploadStates} />
+
+### Sizes
+
+Use `size` to switch between `default`, `sm` and `xs`.
+
+<Canvas of={AttachmentStories.Sizes} />
+
+### Scrollable Group
+
+Wrap attachments in `AttachmentGroup` for a horizontally scrollable, snapping row that fades at the edges it can
+still scroll towards.
+
+<Canvas of={AttachmentStories.ScrollableGroup} />
+
+### Dialog Trigger
+
+Add an `AttachmentTrigger` to make the whole card open a link or a dialog. It fills the card behind the actions, so
+the actions stay clickable. Pass `asChild` to render your own element, such as a link or a `DialogTrigger` child.
+
+<Canvas of={AttachmentStories.DialogTriggerCard} />
+
+## API Reference
+
+Pick a part's tab for its props. The `orientation`, `size` and `state` rows repeated on other tabs belong to `Attachment`. The exception is
+`AttachmentAction`, whose `size` is the button size (`icon-xs` by default).
+
+<ArgTypes of={AttachmentStories} />
+
+### Attachment
+
+The attachment root. Renders a `div` and accepts all its props.
+
+### AttachmentMedia
+
+The slot for an icon or an image preview. Renders a `div`.
+
+### AttachmentContent
+
+Wraps the title and the description. Renders a `div`.
+
+### AttachmentTitle
+
+The file name, truncated to one line. Renders a `span`.
+
+### AttachmentDescription
+
+Secondary text such as the file type, size or upload status. Renders a `span`.
+
+### AttachmentActions
+
+Groups the actions at the end of the attachment, above the trigger. Renders a `div`.
+
+### AttachmentAction
+
+An action button, `ghost` and `icon-xs` by default. Renders a `Button` and accepts all its props.
+
+### AttachmentTrigger
+
+A card-wide overlay that activates the attachment. Renders a `button`.
+
+### AttachmentGroup
+
+Lays out attachments in a horizontally scrollable, snapping row. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"attachment"</code>, <code>"attachment-media"</code>, <code>"attachment-content"</code>,{" "}
+        <code>"attachment-title"</code>, <code>"attachment-description"</code>, <code>"attachment-actions"</code>,{" "}
+        <code>"attachment-action"</code>, <code>"attachment-trigger"</code>, <code>"attachment-group"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"idle" | "uploading" | "processing" | "error" | "done"</code> on <code>Attachment</code></td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm" | "xs"</code> on <code>Attachment</code></td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on <code>Attachment</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"icon" | "image"</code> on <code>AttachmentMedia</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`AttachmentAction` renders a `Button` and `AttachmentTrigger` renders a real `button` (or your element through
+`asChild`), so both are focusable and announced as buttons. The trigger sits behind the actions, so the two never
+block each other and each has its own tab stop.
+
+- Give every icon-only `AttachmentAction` an `aria-label` that names the action and the file, for example
+  `Remove sales-dashboard.pdf`.
+- Give `AttachmentTrigger` an `aria-label` for what activating it does, since it has no text of its own.
+- A group of attachments that are only displayed (no trigger, no actions) scrolls with the mouse only. Add
+  `tabIndex={0}`, `role="group"` and an `aria-label` to the `AttachmentGroup` so keyboard users can scroll it. When
+  the attachments have a trigger or actions, tabbing to them scrolls them into view.
+- The `error` state uses a red treatment. Keep the failure reason in `AttachmentDescription`.
+- The shimmer on `uploading` and `processing` titles is turned off when the user prefers reduced motion.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the next action or trigger.</td>
+    </tr>
+    <tr>
+      <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the previous action or trigger.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Activates the focused action or trigger.</td>
+    </tr>
+  </tbody>
+</table>

@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { InputGroupAddon } from "~/components";
+import { Button, InputGroupAddon } from "~/components";
 import {
   Combobox,
   ComboboxChip,
@@ -18,15 +18,50 @@ import {
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
+  ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor
 } from "./index";
 
 const meta = preview.meta({
+  component: ComboboxInput,
+  subcomponents: { Combobox, ComboboxChip, ComboboxContent },
+  tags: ["new", "!autodocs"],
   title: "Components/Combobox"
 });
 
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"] as const;
+
+export const Playground = meta.story({
+  args: {
+    disabled: false,
+    placeholder: "Select a framework",
+    showClear: false,
+    showTrigger: true
+  },
+  render(args) {
+    return (
+      <Combobox items={frameworks}>
+        <ComboboxInput {...args} />
+        <ComboboxContent>
+          <ComboboxEmpty>No items found.</ComboboxEmpty>
+          <ComboboxList>
+            {(item) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+});
+
+Playground.test("Renders the placeholder from args and the trigger button", async ({ canvas, args }) => {
+  await expect(canvas.getByPlaceholderText(String(args.placeholder))).toBeVisible();
+  await expect(canvas.getByRole("button", { hidden: true })).toHaveAttribute("data-slot", "input-group-button");
+});
 
 export const SingleSelect = meta.story({
   name: "Single Select",
@@ -95,6 +130,59 @@ SingleSelect.test("selects an option on click and updates input value", async ({
 
   await step("Verify input shows selected value", async () => {
     await expect(input).toHaveValue("Remix");
+  });
+});
+
+SingleSelect.test("Arrow Down opens the list and sets aria-expanded", async ({ canvas, userEvent }) => {
+  const input = canvas.getByPlaceholderText(/select a framework/i);
+  await userEvent.tab();
+  await expect(input).toHaveFocus();
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+
+  await userEvent.keyboard("{ArrowDown}");
+
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(frameworks.length);
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+SingleSelect.test("Arrow Down then Enter selects the highlighted item", async ({ canvas, userEvent, step }) => {
+  const input = canvas.getByPlaceholderText(/select a framework/i);
+  let highlighted = "";
+
+  await step("Open the list and move the highlight", async () => {
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(async () => {
+      await expect(screen.queryAllByRole("option")).toHaveLength(frameworks.length);
+    });
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(async () => {
+      const option = screen.queryAllByRole("option").find((opt) => opt.hasAttribute("data-highlighted"));
+      await expect(option).not.toBeUndefined();
+      highlighted = option?.textContent ?? "";
+    });
+  });
+
+  await step("Press Enter", async () => {
+    await userEvent.keyboard("{Enter}");
+    await expect(input).toHaveValue(highlighted);
+  });
+});
+
+SingleSelect.test("Escape closes the list", async ({ canvas, userEvent }) => {
+  const input = canvas.getByPlaceholderText(/select a framework/i);
+  await userEvent.click(input);
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(frameworks.length);
+  });
+
+  await userEvent.keyboard("{Escape}");
+
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(0);
+    await expect(input).toHaveAttribute("aria-expanded", "false");
   });
 });
 
@@ -176,6 +264,27 @@ MultipleSelect.test("chip has remove button", async ({ canvas, userEvent, step }
     const chipContainer = chip.closest('[data-slot="combobox-chip"]');
     const removeBtn = chipContainer?.querySelector('[data-slot="combobox-chip-remove"]');
     await expect(removeBtn).not.toBeNull();
+  });
+});
+
+MultipleSelect.test("Backspace in the empty input removes the last chip", async ({ canvas, userEvent, step }) => {
+  const input = canvas.getByPlaceholderText(/add language/i);
+
+  await step("Select Rust and Go", async () => {
+    await userEvent.click(input);
+    await userEvent.click(await screen.findByRole("option", { name: /rust/i }));
+    await userEvent.click(await screen.findByRole("option", { name: /^go$/i }));
+    await expect(canvas.getByText("Go")).toBeVisible();
+  });
+
+  await step("Press Backspace", async () => {
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(input);
+    await userEvent.keyboard("{Backspace}");
+    await waitFor(async () => {
+      await expect(canvas.queryByText("Go")).toBeNull();
+      await expect(canvas.getByText("Rust")).toBeVisible();
+    });
   });
 });
 
@@ -488,4 +597,175 @@ EmptyState.test("shows matching options when search has results", async ({ canva
     await expect(options).toHaveLength(1);
     await expect(options[0]).toHaveTextContent("Next.js");
   });
+});
+
+type Country = { continent: string; label: string; value: string };
+
+const countries: Country[] = [
+  { continent: "Europe", label: "Poland", value: "pl" },
+  { continent: "Europe", label: "Portugal", value: "pt" },
+  { continent: "Asia", label: "Japan", value: "jp" },
+  { continent: "Americas", label: "Canada", value: "ca" },
+  { continent: "Africa", label: "Kenya", value: "ke" }
+];
+
+export const CustomItems = meta.story({
+  render: () => {
+    return (
+      <Combobox items={countries} itemToStringValue={(country: Country) => country.label}>
+        <ComboboxInput placeholder="Select a country" />
+        <ComboboxContent>
+          <ComboboxEmpty>No countries found.</ComboboxEmpty>
+          <ComboboxList>
+            {(country: Country) => (
+              <ComboboxItem key={country.value} value={country}>
+                {country.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+});
+
+CustomItems.test("Selecting an object item shows its label in the input", async ({ canvas, userEvent }) => {
+  const input = canvas.getByPlaceholderText(/select a country/i);
+  await userEvent.click(input);
+  await userEvent.click(await screen.findByRole("option", { name: /japan/i }));
+  await expect(input).toHaveValue("Japan");
+});
+
+export const CustomItemContent = meta.story({
+  render: () => {
+    return (
+      <Combobox items={countries} itemToStringValue={(country: Country) => country.label}>
+        <ComboboxInput placeholder="Select a country" />
+        <ComboboxContent>
+          <ComboboxEmpty>No countries found.</ComboboxEmpty>
+          <ComboboxList>
+            {(country: Country) => (
+              <ComboboxItem key={country.value} value={country}>
+                <div className="flex flex-col">
+                  <span>{country.label}</span>
+                  <span className="text-muted-foreground text-xs">{country.continent}</span>
+                </div>
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+});
+
+CustomItemContent.test("Renders the custom content inside each item", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByPlaceholderText(/select a country/i));
+  const option = await screen.findByRole("option", { name: /poland/i });
+  await expect(option).toHaveTextContent("Europe");
+  await expect(option).toHaveAttribute("data-slot", "combobox-item");
+});
+
+export const Popup = meta.story({
+  render: () => {
+    return (
+      <Combobox items={countries} itemToStringValue={(country: Country) => country.label}>
+        <ComboboxTrigger
+          aria-label="Select country"
+          render={<Button className="w-56 justify-between font-normal" variant="outline" />}
+        >
+          <ComboboxValue placeholder="Select country" />
+        </ComboboxTrigger>
+        <ComboboxContent className="w-56">
+          <ComboboxInput aria-label="Search countries" placeholder="Search countries" showTrigger={false} />
+          <ComboboxEmpty>No countries found.</ComboboxEmpty>
+          <ComboboxList>
+            {(country: Country) => (
+              <ComboboxItem key={country.value} value={country}>
+                {country.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    );
+  }
+});
+
+Popup.test("Opens the list from the button and filters in the popup input", async ({ canvas, userEvent, step }) => {
+  await step("Open from the trigger", async () => {
+    await userEvent.click(canvas.getByRole("combobox"));
+    await waitFor(async () => {
+      await expect(await screen.findByPlaceholderText(/search countries/i)).toBeVisible();
+    });
+  });
+
+  await step("Type to filter", async () => {
+    await userEvent.type(screen.getByPlaceholderText(/search countries/i), "Pol");
+    await waitFor(async () => {
+      const options = screen.queryAllByRole("option");
+      await expect(options).toHaveLength(1);
+      await expect(options[0]).toHaveTextContent("Poland");
+    });
+  });
+});
+
+Popup.test("Selecting an item closes the popup and shows it on the button", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("combobox"));
+  await userEvent.click(await screen.findByRole("option", { name: /kenya/i }));
+
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+  await expect(canvas.getByRole("combobox")).toHaveTextContent("Kenya");
+});
+
+Popup.test("Names the trigger and the popup input before and after selection", async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole("combobox", { name: "Select country" })).toBeVisible();
+
+  await userEvent.click(canvas.getByRole("combobox", { name: "Select country" }));
+  await waitFor(async () => {
+    await expect(await screen.findByRole("combobox", { name: "Search countries" })).toBeVisible();
+  });
+
+  await userEvent.click(await screen.findByRole("option", { name: /kenya/i }));
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+  await expect(canvas.getByRole("combobox", { name: "Select country" })).toHaveTextContent("Kenya");
+});
+
+const arabicFrameworks = ["نكست جي إس", "سفيلت كيت", "نكست", "ريميكس", "أسترو"] as const;
+
+export const RTL = meta.story({
+  render: () => {
+    return (
+      <div className="w-full max-w-xs" dir="rtl">
+        <Combobox items={arabicFrameworks}>
+          <ComboboxInput placeholder="اختر إطار عمل" />
+          <ComboboxContent dir="rtl">
+            <ComboboxEmpty>لا توجد عناصر.</ComboboxEmpty>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+    );
+  }
+});
+
+RTL.test("Lays out right to left and lists the items", async ({ canvas, userEvent }) => {
+  const input = canvas.getByPlaceholderText("اختر إطار عمل");
+  await expect(input.closest("[dir=rtl]")).not.toBeNull();
+
+  await userEvent.click(input);
+  await waitFor(async () => {
+    await expect(screen.queryAllByRole("option")).toHaveLength(arabicFrameworks.length);
+  });
+  await expect(screen.getAllByRole("option")[0].closest("[dir=rtl]")).not.toBeNull();
 });

@@ -1,0 +1,211 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as PaginationStories from "./pagination.stories";
+
+<Meta of={PaginationStories} />
+
+<Title>Pagination</Title>
+<Subtitle>Navigation between the pages of a paged list, with previous, next and page links.</Subtitle>
+
+<Canvas of={PaginationStories.Playground} />
+
+<Controls of={PaginationStories.Playground} />
+
+## When to use it
+
+- A list or table is split into pages and the user moves between them.
+- Each page has its own address, so the user can share it or come back to it.
+
+Use something else when:
+
+- All the items fit in a box that scrolls — use a `ScrollArea`.
+- The items switch between views of the same page — use `Tabs`.
+- The items are steps of a process in a fixed order — use a `Stepper`.
+- The links lead to the pages above the current one — use a `Breadcrumb`.
+
+## Usage
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href="?page=1" />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href="?page=1">1</PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href="?page=2" isActive>
+        2
+      </PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationEllipsis />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext href="?page=3" />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+```
+
+`Pagination` only renders the links: you work out which pages to show and set `isActive` on the current one.
+`PaginationPrevious` and `PaginationNext` always render an `a`. For a router link, use `PaginationLink` with `asChild`.
+
+## Anatomy
+
+Use the following composition to build a `Pagination`:
+
+```text
+Pagination
+└── PaginationContent
+    ├── PaginationItem
+    │   └── PaginationPrevious
+    ├── PaginationItem
+    │   └── PaginationLink
+    ├── PaginationItem
+    │   └── PaginationEllipsis
+    └── PaginationItem
+        └── PaginationNext
+```
+
+## Examples
+
+### Simple
+
+Page numbers only, for a list with a few pages.
+
+<Canvas of={PaginationStories.Simple} />
+
+### Icons only
+
+Previous and next without page numbers, for a data table with a rows per page `Select`. The labels are hidden on narrow
+screens.
+
+<Canvas of={PaginationStories.IconsOnly} />
+
+### Link component
+
+`asChild` on `PaginationLink` styles your own link, such as the one from your router. Build the previous and next links
+the same way, with `size="default"` and an `aria-label`.
+
+<Canvas of={PaginationStories.LinkComponent} />
+
+### With buttons
+
+When the page is kept in state and has no address, pass a `Button` with `asChild`. Give it `variant="ghost"` and
+`size="icon"`, so its styles match the link's.
+
+<Canvas of={PaginationStories.WithButtons} />
+
+### Right to left
+
+Set `dir="rtl"` on `Pagination` or a parent: the chevrons are mirrored. `text` replaces the visible label of
+`PaginationPrevious` and `PaginationNext`, and `aria-label` their accessible name.
+
+<Canvas of={PaginationStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab for its own props.
+
+<ArgTypes of={PaginationStories} />
+
+### PaginationContent
+
+The list of links. Renders a `ul`.
+
+### PaginationItem
+
+One entry of the list. Renders an `li`.
+
+### PaginationLink
+
+A link to a page. Renders an `a`, or your element with `asChild`.
+
+### PaginationPrevious
+
+A link to the previous page, with a chevron and a label. Renders an `a`.
+
+### PaginationNext
+
+A link to the next page, with a label and a chevron. Renders an `a`.
+
+### PaginationEllipsis
+
+An icon that stands for the pages left out. Renders a `span`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"pagination" | "pagination-content" | "pagination-item" | "pagination-link" | "pagination-ellipsis"</code>. <code>PaginationPrevious</code> and <code>PaginationNext</code> have <code>"pagination-link"</code>.</td>
+    </tr>
+    <tr>
+      <td><code>data-active</code></td>
+      <td>The value of <code>isActive</code> on a link, otherwise not set</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"outline"</code> on the current page's link, <code>"ghost"</code> on the others</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"</code> on a link</td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code> on the chevrons; set it on your own icon to tighten the padding on its side</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Pagination` renders a `nav` with the label `pagination`. The link with `isActive` has `aria-current="page"`.
+
+- `PaginationPrevious` and `PaginationNext` have the names `Go to previous page` and `Go to next page`. `text` does not
+  change them, so set `aria-label` as well when you translate the label.
+- `PaginationEllipsis` is hidden from screen readers.
+- When a page has two paginations, give each its own `aria-label`.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous link. The ellipsis is skipped.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Opens the focused link, or activates the focused button.</td>
+    </tr>
+  </tbody>
+</table>

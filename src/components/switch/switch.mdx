@@ -1,0 +1,175 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Switch } from "./index";
+import * as SwitchStories from "./switch.stories";
+
+<Meta of={SwitchStories} />
+
+<Title>Switch</Title>
+<Subtitle>A control that turns a setting on or off.</Subtitle>
+
+<Canvas of={SwitchStories.Playground} />
+
+<Controls of={SwitchStories.Playground} />
+
+## When to use it
+
+- A single setting is either on or off, such as notifications or airplane mode.
+- The change takes effect at once, without a separate save step.
+- A settings page lists several independent options that the user turns on or off.
+
+Use something else when:
+
+- The user accepts a statement, such as terms and conditions, or picks options to submit with a form — use a `Checkbox`.
+- The user picks one of several options — use a `RadioGroup` or a `Select`.
+- A toolbar button stays pressed, such as bold text — use a `Toggle`.
+- The control runs an action instead of keeping a state — use a `Button`.
+
+## Usage
+
+```tsx
+import { Field, FieldLabel, Switch } from "@szum-tech/design-system";
+```
+
+```tsx
+<Field orientation="horizontal">
+  <Switch id="airplane-mode" />
+  <FieldLabel htmlFor="airplane-mode">Airplane Mode</FieldLabel>
+</Field>
+```
+
+- Always give the switch a label: match `htmlFor` with its `id`, or set `aria-label` when there is no visible text.
+- Write the label for the "on" state and keep it the same when the switch changes.
+
+## Anatomy
+
+`Switch` renders all of its parts for you:
+
+```text
+Switch       data-slot="switch"
+└── Thumb    data-slot="switch-thumb"
+```
+
+Style the track with `className`, and the thumb with a `data-slot` selector, for example
+`[&_[data-slot=switch-thumb]]:bg-foreground`.
+
+## Examples
+
+### Checked
+
+Set `defaultChecked` to start on without controlling the state.
+
+<Canvas of={SwitchStories.Checked} />
+
+### Description
+
+Add helper text with `FieldContent` and `FieldDescription`.
+
+<Canvas of={SwitchStories.Description} />
+
+### Choice card
+
+Wrap the whole `Field` in a `FieldLabel` to make the card clickable.
+
+<Canvas of={SwitchStories.ChoiceCard} />
+
+### Controlled
+
+Keep the state yourself with `checked` and `onCheckedChange`.
+
+<Canvas of={SwitchStories.Controlled} />
+
+### Sizes
+
+Set `size="sm"` for a smaller switch.
+
+<Canvas of={SwitchStories.Sizes} />
+
+### In a form
+
+`name` and `value` are submitted when the switch is on. `required` stops the form until it is.
+
+<Canvas of={SwitchStories.InForm} />
+
+### Invalid
+
+Set `aria-invalid` on the switch and `data-invalid` on the `Field`. Link the text that explains the problem with
+`aria-describedby`.
+
+<Canvas of={SwitchStories.Invalid} />
+
+### Disabled
+
+Set `disabled` on the switch and `data-disabled` on the `Field` to dim the label too.
+
+<Canvas of={SwitchStories.Disabled} />
+
+### Right to left
+
+The switch follows the direction of the layout around it: the thumb moves to the left when it is on.
+
+<Canvas of={SwitchStories.RightToLeft} />
+
+## API Reference
+
+Renders a `button` and accepts all its props.
+
+<ArgTypes of={Switch} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"switch"</code> on the root, <code>"switch-thumb"</code> on the thumb</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm"</code> on the root</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"checked" | "unchecked"</code> on both parts</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on both parts when <code>disabled</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The switch follows the WAI-ARIA switch pattern. It has `role="switch"` with `aria-checked`, and `aria-required` when
+`required` is set.
+
+- A switch without a label is announced only as "switch". Use a `FieldLabel` or `aria-label`.
+- The clickable area is larger than the track: 12px on each side, 8px above and below. Keep other controls out of it.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the next switch or control.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd> / <kbd>Enter</kbd></td>
+      <td>Turns the focused switch on or off.</td>
+    </tr>
+  </tbody>
+</table>

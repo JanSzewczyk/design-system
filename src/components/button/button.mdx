@@ -1,0 +1,230 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Button } from "./index";
+import * as ButtonStories from "./button.stories";
+
+<Meta of={ButtonStories} />
+
+<Title>Button</Title>
+<Subtitle>A button, or an element that looks like a button.</Subtitle>
+
+<Canvas of={ButtonStories.Playground} />
+
+<Controls of={ButtonStories.Playground} />
+
+## When to use it
+
+- To start an action: submit a form, open a dialog, delete an item.
+- To give a link the weight of an action, with `asChild`.
+
+Use something else when:
+
+- The control stays on or off — use a `Toggle` or a `Switch`.
+- The link sits inside a sentence — use a plain `a`.
+
+## Usage
+
+```tsx
+import { Button } from "@szum-tech/design-system";
+```
+
+```tsx
+<Button variant="outline">Save</Button>
+```
+
+`type` is `"button"` by default, so set `type="submit"` on the button that submits a form. Give an icon
+`data-icon="inline-start"` or `data-icon="inline-end"` to tighten the padding on its side:
+
+```tsx
+<Button startIcon={<PlusIcon data-icon="inline-start" />}>New project</Button>
+```
+
+## Examples
+
+### Sizes
+
+`size` sets the height: `xs`, `sm`, `default` or `lg`. Each has a square `icon` counterpart.
+
+<Canvas of={ButtonStories.Sizes} />
+
+### Variants
+
+`variant` sets the visual weight. All six side by side.
+
+<Canvas of={ButtonStories.Variants} />
+
+### Default
+
+The primary action of a view.
+
+<Canvas of={ButtonStories.DefaultVariant} />
+
+### Outline
+
+A secondary action with a border.
+
+<Canvas of={ButtonStories.OutlineVariant} />
+
+### Secondary
+
+A secondary action with a filled, muted background.
+
+<Canvas of={ButtonStories.SecondaryVariant} />
+
+### Ghost
+
+A low-emphasis action, such as in a toolbar.
+
+<Canvas of={ButtonStories.GhostVariant} />
+
+### Error
+
+A destructive action.
+
+<Canvas of={ButtonStories.ErrorVariant} />
+
+### Link
+
+A button that looks like a text link.
+
+<Canvas of={ButtonStories.LinkVariant} />
+
+### Icon Only
+
+Use an `icon` size for a single icon and name the button with `aria-label`.
+
+<Canvas of={ButtonStories.IconOnly} />
+
+### With Icon
+
+Put the icon next to the label as a child.
+
+<Canvas of={ButtonStories.WithIcon} />
+
+### Start and End Icon
+
+`startIcon` and `endIcon` place an icon before or after the label.
+
+<Canvas of={ButtonStories.StartAndEndIcon} />
+
+### Rounded
+
+Add `className="rounded-full"` for a round button.
+
+<Canvas of={ButtonStories.Rounded} />
+
+### With Spinner
+
+Compose your own pending state with a `Spinner` and `disabled`.
+
+<Canvas of={ButtonStories.WithSpinner} />
+
+### Loading
+
+`loading` shows a spinner and disables the button. `loadingPosition` places it; icon sizes always show it in the middle.
+
+<Canvas of={ButtonStories.Loading} />
+
+### In a Button Group
+
+Group related actions with `ButtonGroup`.
+
+<Canvas of={ButtonStories.InButtonGroup} />
+
+### As a Link
+
+`asChild` styles your own link. The child keeps its `className` and event handlers.
+
+<Canvas of={ButtonStories.AsLink} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent and flip directional icons with `rtl:rotate-180`.
+
+<Canvas of={ButtonStories.RightToLeft} />
+
+### Full Width
+
+`fullWidth` stretches the button to its container.
+
+<Canvas of={ButtonStories.FullWidth} />
+
+### Disabled
+
+`disabled` dims every variant and stops interaction.
+
+<Canvas of={ButtonStories.Disabled} />
+
+## API Reference
+
+`Button` also accepts the props of a native `button`.
+
+<ArgTypes of={Button} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"button"</code>. With <code>asChild</code>, a <code>data-slot</code> on the child wins.</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "outline" | "secondary" | "ghost" | "error" | "link"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"loading"</code> while <code>loading</code>, otherwise not set</td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code>: you set it on an icon; the loading spinner sets it itself</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Button` renders a native `button`, or your element with `asChild`, so it keeps that element's role.
+
+- Give an icon-only button an `aria-label`.
+- The loading spinner has the label `Loading`, which becomes part of the button's name unless you set `aria-label`.
+- A `loading` or `disabled` button is skipped by the keyboard.
+- A disabled `asChild` link gets `aria-disabled`, leaves the tab order, is dimmed and ignores the pointer. It keeps
+  its `href`, so remove it or render a disabled `Button` instead when the link must never navigate.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Activates the button or link.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd></td>
+      <td>Activates the button. It does not activate a link rendered with <code>asChild</code>.</td>
+    </tr>
+  </tbody>
+</table>

@@ -96,6 +96,7 @@ __tests__/runner/*
 /components
 /tailwind
 /icons
+/agent
 
 /chunk-*.mjs
 /chunk-*.js

@@ -1,49 +1,44 @@
 import { SearchIcon } from "lucide-react";
+
 import preview from "~/.storybook/preview";
-import {
-  Button,
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  Kbd,
-  KbdGroup,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
-} from "~/components";
+import { Button } from "~/components/button";
+import { ButtonGroup } from "~/components/button-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/input-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
+import { Kbd, KbdGroup } from "./";
 
 const meta = preview.meta({
   component: Kbd,
-  decorators: [(Story) => <div className="w-full max-w-sm">{Story()}</div>],
+  subcomponents: { KbdGroup },
+  tags: ["new", "!autodocs"],
   title: "Components/Kbd"
 });
 
-export const KbdStory = meta.story({
-  name: "Kbd",
-  render() {
+export const Playground = meta.story({
+  render(args) {
     return (
       <div className="flex flex-col items-center gap-4">
         <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>⇧</Kbd>
-          <Kbd>⌥</Kbd>
-          <Kbd>⌃</Kbd>
+          <Kbd {...args}>⌘</Kbd>
+          <Kbd {...args}>⇧</Kbd>
+          <Kbd {...args}>⌥</Kbd>
+          <Kbd {...args}>⌃</Kbd>
         </KbdGroup>
         <KbdGroup>
-          <Kbd>Ctrl</Kbd>
+          <Kbd {...args}>Ctrl</Kbd>
           <span>+</span>
-          <Kbd>B</Kbd>
+          <Kbd {...args}>B</Kbd>
         </KbdGroup>
       </div>
     );
   }
 });
 
-export const Group = meta.story({
+export const KeyGroup = meta.story({
   render() {
     return (
       <div className="flex flex-col items-center gap-4">
-        <p className="text-small">
+        <p className="text-muted-foreground text-sm">
           Use{" "}
           <KbdGroup>
             <Kbd>Ctrl + B</Kbd>
@@ -56,8 +51,7 @@ export const Group = meta.story({
   }
 });
 
-export const ButtonStory = meta.story({
-  name: "Button with Kbd",
+export const InButton = meta.story({
   render() {
     return (
       <Button variant="outline">
@@ -70,24 +64,38 @@ export const ButtonStory = meta.story({
   }
 });
 
-export const TooltipStory = meta.story({
-  name: "Tooltip",
+export const InTooltip = meta.story({
   render() {
     return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="outline">Save</Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          Save Changes <Kbd>S</Kbd>
-        </TooltipContent>
-      </Tooltip>
+      <div className="flex flex-wrap gap-4">
+        <ButtonGroup>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline">Save</Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Save Changes <Kbd>S</Kbd>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="outline">Print</Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Print Document{" "}
+              <KbdGroup>
+                <Kbd>Ctrl</Kbd>
+                <Kbd>P</Kbd>
+              </KbdGroup>
+            </TooltipContent>
+          </Tooltip>
+        </ButtonGroup>
+      </div>
     );
   }
 });
 
-export const InputGroupStory = meta.story({
-  name: "Input Group",
+export const InInputGroup = meta.story({
   render() {
     return (
       <div className="flex w-full max-w-xs flex-col gap-6">
@@ -101,6 +109,26 @@ export const InputGroupStory = meta.story({
             <Kbd>K</Kbd>
           </InputGroupAddon>
         </InputGroup>
+      </div>
+    );
+  }
+});
+
+export const RightToLeft = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col items-center gap-4" dir="rtl">
+        <KbdGroup>
+          <Kbd>⌘</Kbd>
+          <Kbd>⇧</Kbd>
+          <Kbd>⌥</Kbd>
+          <Kbd>⌃</Kbd>
+        </KbdGroup>
+        <KbdGroup>
+          <Kbd>Ctrl</Kbd>
+          <span>+</span>
+          <Kbd>B</Kbd>
+        </KbdGroup>
       </div>
     );
   }

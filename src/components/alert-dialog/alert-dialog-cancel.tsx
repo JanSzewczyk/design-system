@@ -4,8 +4,18 @@ import * as React from "react";
 import { Button, type ButtonProps } from "~/components/button";
 import { cn } from "~/utils";
 
-export type AlertDialogCancelProps = React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
-  Pick<ButtonProps, "variant" | "size">;
+export type AlertDialogCancelProps = React.ComponentProps<typeof AlertDialogPrimitive.Cancel> & {
+  /**
+   * Visual style of the button, as on `Button`.
+   * @default "outline"
+   */
+  variant?: ButtonProps["variant"];
+  /**
+   * Height and padding of the button, as on `Button`.
+   * @default "default"
+   */
+  size?: ButtonProps["size"];
+};
 
 export function AlertDialogCancel({
   className,

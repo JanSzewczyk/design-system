@@ -1,0 +1,122 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as DropdownMenuStories from "./dropdown-menu.stories";
+
+<Meta of={DropdownMenuStories} />
+
+<Title>Dropdown Menu</Title>
+<Subtitle>A menu of actions or options that opens from a trigger.</Subtitle>
+
+<Canvas of={DropdownMenuStories.Basic} />
+
+## When to use it
+
+- A set of actions on an item or a page would crowd the layout: an account menu, a "more" button on a row.
+- A few view options are switched with checkboxes or radios in a menu.
+
+Use something else when:
+
+- The user picks a value for a form field — use a `Select`, or a `Combobox` for a long list.
+- The user searches a long list of actions by name — use a `Command`.
+- The panel holds a form or other content, not a list of actions — use a `Popover`.
+- There are only one or two actions — show them as `Button`s.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">Open</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+    <DropdownMenuItem>Profile</DropdownMenuItem>
+    <DropdownMenuItem>Settings</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem variant="error">Log out</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Anatomy
+
+```text
+DropdownMenu
+├── DropdownMenuTrigger
+└── DropdownMenuContent
+    ├── DropdownMenuLabel
+    ├── DropdownMenuGroup
+    │   └── DropdownMenuItem
+    │       └── DropdownMenuShortcut
+    ├── DropdownMenuSeparator
+    ├── DropdownMenuCheckboxItem
+    ├── DropdownMenuRadioGroup
+    │   └── DropdownMenuRadioItem
+    └── DropdownMenuSub
+        ├── DropdownMenuSubTrigger
+        └── DropdownMenuSubContent
+```
+
+## Examples
+
+### Submenu
+
+<Canvas of={DropdownMenuStories.Submenu} />
+
+### Shortcuts
+
+`DropdownMenuShortcut` shows a keyboard shortcut at the end of an item. It does not bind the keys.
+
+<Canvas of={DropdownMenuStories.Shortcuts} />
+
+### Icons
+
+<Canvas of={DropdownMenuStories.Icons} />
+
+### Checkboxes
+
+<Canvas of={DropdownMenuStories.Checkboxes} />
+
+<Canvas of={DropdownMenuStories.CheckboxesIcons} />
+
+### Radio Group
+
+<Canvas of={DropdownMenuStories.RadioGroup} />
+
+<Canvas of={DropdownMenuStories.RadioIcons} />
+
+### Destructive Item
+
+`variant="error"` on `DropdownMenuItem` marks a destructive action.
+
+<Canvas of={DropdownMenuStories.Error} />
+
+### Avatar Trigger
+
+<Canvas of={DropdownMenuStories.AvatarDemo} />
+
+### Complex
+
+<Canvas of={DropdownMenuStories.Complex} />
+
+## API Reference
+
+<ArgTypes of={DropdownMenuStories} />
+
+## Accessibility
+
+Built on the Radix UI Dropdown Menu primitive. The trigger opens the menu with a click, <kbd>Enter</kbd>,
+<kbd>Space</kbd> or <kbd>ArrowDown</kbd>; arrow keys move between items, <kbd>ArrowRight</kbd> opens a submenu,
+typing jumps to a matching item and <kbd>Esc</kbd> closes the menu and returns focus to the trigger.

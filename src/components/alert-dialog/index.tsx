@@ -7,5 +7,7 @@ export * from "./alert-dialog-description";
 export * from "./alert-dialog-footer";
 export * from "./alert-dialog-header";
 export * from "./alert-dialog-media";
+export * from "./alert-dialog-overlay";
+export * from "./alert-dialog-portal";
 export * from "./alert-dialog-title";
 export * from "./alert-dialog-trigger";

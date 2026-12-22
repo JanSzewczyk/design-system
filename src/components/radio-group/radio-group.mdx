@@ -1,0 +1,205 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as RadioGroupStories from "./radio-group.stories";
+
+<Meta of={RadioGroupStories} />
+
+<Title>Radio Group</Title>
+<Subtitle>A set of radio buttons where only one can be checked at a time.</Subtitle>
+
+<Canvas of={RadioGroupStories.Playground} />
+
+<Controls of={RadioGroupStories.Playground} />
+
+## When to use it
+
+- The user picks exactly one option from a short list, about two to six.
+- The options should all be visible, so the user can compare them before choosing.
+- Each option needs a description or a card, such as a pricing plan.
+
+Use something else when:
+
+- The user can pick more than one option — use a `Checkbox` for each.
+- The list is long or space is tight — use a `Select`, or a `Combobox` when the user needs to search.
+- The setting is on or off and takes effect at once — use a `Switch`.
+- The choice changes a view from a toolbar, such as a list or a grid — use a `ToggleGroup`.
+- The choice shows a different panel of content — use `Tabs`.
+
+## Usage
+
+```tsx
+import { Label, RadioGroup, RadioGroupItem } from "@szum-tech/design-system";
+```
+
+```tsx
+<RadioGroup aria-label="Density" defaultValue="comfortable">
+  <div className="flex items-center gap-3">
+    <RadioGroupItem id="comfortable" value="comfortable" />
+    <Label htmlFor="comfortable">Comfortable</Label>
+  </div>
+  <div className="flex items-center gap-3">
+    <RadioGroupItem id="compact" value="compact" />
+    <Label htmlFor="compact">Compact</Label>
+  </div>
+</RadioGroup>
+```
+
+- Give every radio a label: match `htmlFor` with its `id`.
+- Name the whole group with a `FieldLegend` in a `FieldSet`, or with `aria-label`.
+- A checked radio cannot be unchecked by clicking it. Add an option such as "None" when no choice is a valid answer.
+
+## Anatomy
+
+Use the following composition to build a `RadioGroup`:
+
+```text
+RadioGroup
+├── RadioGroupItem
+└── RadioGroupItem
+```
+
+## Examples
+
+### Description
+
+Add helper text to each option with `Field`, `FieldContent` and `FieldDescription`.
+
+<Canvas of={RadioGroupStories.Description} />
+
+### Choice Card
+
+Wrap the whole `Field` in a `FieldLabel` to make the card clickable.
+
+<Canvas of={RadioGroupStories.ChoiceCard} />
+
+### Fieldset
+
+Name the group with a `FieldLegend` and explain it with a `FieldDescription`.
+
+<Canvas of={RadioGroupStories.Fieldset} />
+
+### Controlled
+
+Keep the value yourself with `value` and `onValueChange`. Set `value` to `null` to check nothing.
+
+<Canvas of={RadioGroupStories.Controlled} />
+
+### Horizontal
+
+The group is a grid with one column. For a row, set `className="flex gap-6"`, and `orientation="horizontal"` so assistive
+technology announces it.
+
+<Canvas of={RadioGroupStories.Horizontal} />
+
+### In a form
+
+The value of the checked radio is submitted under `name`. `required` stops the form until a radio is checked.
+
+<Canvas of={RadioGroupStories.InForm} />
+
+### Invalid
+
+Set `aria-invalid` on every `RadioGroupItem` and `data-invalid` on its `Field`. Link the `FieldError` with
+`aria-describedby` on the `RadioGroup`.
+
+<Canvas of={RadioGroupStories.Invalid} />
+
+### Disabled
+
+Set `disabled` on a `RadioGroupItem` to disable one option, and `data-disabled` on its `Field` to dim the label too.
+
+<Canvas of={RadioGroupStories.Disabled} />
+
+### Disabled Group
+
+Set `disabled` on the `RadioGroup` to disable every option. A `Label` right after its radio dims by itself.
+
+<Canvas of={RadioGroupStories.DisabledGroup} />
+
+### Right to Left
+
+Set `dir="rtl"` on the `RadioGroup`. The left and right arrow keys follow the reading direction.
+
+<Canvas of={RadioGroupStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={RadioGroupStories} />
+
+### RadioGroup
+
+Holds the value and lays out the options. Renders a `div` and accepts all its props.
+
+### RadioGroupItem
+
+One radio button with its indicator. Renders a `button` and accepts all its props.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"radio-group"</code> on the group, <code>"radio-group-item"</code> on a radio, <code>"radio-group-indicator"</code> on the dot of the checked radio</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"checked" | "unchecked"</code> on the radio, <code>"checked"</code> on the indicator</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on the group when it is disabled, and on every disabled radio and its indicator</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on the group and the radios, only when <code>orientation</code> is set</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The group follows the WAI-ARIA radio group pattern. It has `role="radiogroup"`, with `aria-required` and `aria-disabled`
+from its props. Each radio has `role="radio"` with `aria-checked`.
+
+- A radio without a label is announced only as "radio button". Use a `Label`, a `FieldLabel` or `aria-label`.
+- A group without a name leaves the options without a question. Use a `FieldLegend` or `aria-label`.
+- The whole group is one Tab stop.
+- The clickable area is larger than the circle: 12px on each side, 8px above and below. Keep other controls out of it.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the checked radio, or to the first one when none is checked. Pressed again, leaves the group.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd></td>
+      <td>Checks the focused radio.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Down</kbd> / <kbd>Arrow Right</kbd></td>
+      <td>Moves focus to the next radio and checks it. After the last one, goes back to the first.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Up</kbd> / <kbd>Arrow Left</kbd></td>
+      <td>Moves focus to the previous radio and checks it. Before the first one, goes to the last.</td>
+    </tr>
+  </tbody>
+</table>

@@ -4,7 +4,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel } from ".";
 const meta = preview.meta({
   component: Select,
   decorators: [(story) => <div className="max-w-md">{story()}</div>],
-  tags: ["autodocs", "beta"],
+  tags: ["autodocs"],
   title: "Components/Select"
 });
 

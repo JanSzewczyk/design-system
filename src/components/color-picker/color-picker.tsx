@@ -21,21 +21,48 @@ type RootElement = React.ComponentRef<typeof ColorPicker>;
 
 export type ColorPickerProps = Omit<React.ComponentProps<"div">, "onValueChange"> &
   Pick<React.ComponentProps<typeof Popover>, "defaultOpen" | "open" | "onOpenChange" | "modal"> & {
+    /** Selected colour, when the picker is controlled. */
     value?: string;
+    /**
+     * Colour selected on the first render, when the picker is uncontrolled.
+     * @default "#000000"
+     */
     defaultValue?: string;
+    /** Called with the new colour when the user changes it. */
     onValueChange?: (value: string) => void;
+    /** Reading direction. Defaults to the direction of the nearest `Direction` provider. */
     dir?: Direction;
+    /** Format the inputs show, when the format is controlled: `hex`, `rgb`, `hsl` or `hsb`. */
     format?: ColorFormat;
+    /**
+     * Format the inputs show on the first render, when the format is uncontrolled.
+     * @default "hex"
+     */
     defaultFormat?: ColorFormat;
+    /** Called with the new format when the user changes it. */
     onFormatChange?: (format: ColorFormat) => void;
+    /** Name of the value when the picker is submitted in a form. */
     name?: string;
+    /**
+     * Renders the single child element with the root's props instead of a `div`.
+     * @default false
+     */
     asChild?: boolean;
+    /** Disables the picker. */
     disabled?: boolean;
+    /** Renders the picker's content in place instead of in a popover. */
     inline?: boolean;
+    /** Shows the colour but stops the user from changing it. */
     readOnly?: boolean;
+    /** Requires a colour before the form can be submitted. */
     required?: boolean;
   };
 
+/**
+ * A colour picker with a colour area, hue and alpha sliders, a format select and inputs, shown in a popover or inline.
+ *
+ * @summary Lets the user choose a colour.
+ */
 export function ColorPicker(props: ColorPickerProps) {
   const {
     value: valueProp,

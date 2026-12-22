@@ -12,7 +12,7 @@ export function ComboboxTrigger({ className, children, ...props }: ComboboxTrigg
       {...props}
     >
       {children}
-      <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" />
+      <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" data-slot="combobox-trigger-icon" />
     </ComboboxPrimitive.Trigger>
   );
 }

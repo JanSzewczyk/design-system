@@ -1,0 +1,85 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SelectStories from "./select.stories";
+
+<Meta of={SelectStories} />
+
+<Title>Select</Title>
+<Subtitle>A button that opens a list of options and shows the selected one.</Subtitle>
+
+<Canvas of={SelectStories.Example} />
+
+## When to use it
+
+- The user picks one value from a list of predefined options in a form.
+- The list is too long to show every option at once, but short enough to scroll.
+
+Use something else when:
+
+- There are only a few options and they should stay visible — use a `RadioGroup` or a `ToggleGroup`.
+- The list is long and the user should filter it by typing, or pick several values — use a `Combobox`.
+- The options are actions, not values — use a `DropdownMenu`.
+
+## Usage
+
+`Select` renders its own trigger: pass `placeholder` and put the options in `SelectContent`.
+
+```tsx
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel } from "@szum-tech/design-system";
+```
+
+```tsx
+<Select placeholder="Select a fruit">
+  <SelectContent>
+    <SelectGroup>
+      <SelectLabel>Fruits</SelectLabel>
+      <SelectItem value="apple">Apple</SelectItem>
+      <SelectItem value="banana">Banana</SelectItem>
+    </SelectGroup>
+  </SelectContent>
+</Select>
+```
+
+## Anatomy
+
+```text
+Select
+└── SelectContent
+    ├── SelectGroup
+    │   ├── SelectLabel
+    │   └── SelectItem
+    ├── SelectSeparator
+    └── SelectItem
+```
+
+## Examples
+
+### Default Value
+
+<Canvas of={SelectStories.DefaultValue} />
+
+### Disabled
+
+<Canvas of={SelectStories.Disabled} />
+
+### Invalid
+
+`invalid` sets `aria-invalid` on the trigger and shows the error styles.
+
+<Canvas of={SelectStories.Invalid} />
+
+### Sizes
+
+`size` sets the height of the trigger: `default` or `sm`.
+
+<Canvas of={SelectStories.Sizes} />
+
+## API Reference
+
+<ArgTypes of={SelectStories} />
+
+## Accessibility
+
+Built on the Radix UI Select primitive: the trigger is a `combobox`, the options a `listbox`. Arrow keys move
+between options, typing jumps to a matching option, <kbd>Enter</kbd> or <kbd>Space</kbd> selects and <kbd>Esc</kbd>
+closes the list. Give the select a label with a `FieldLabel` or `aria-label`.

@@ -1,345 +1,508 @@
 import * as React from "react";
 
-import { expect, within } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Button } from "~/components";
-import { Checkbox } from ".";
+import {
+  Button,
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "~/components";
+
+import { Checkbox } from "./index";
 
 const meta = preview.meta({
+  args: {
+    onCheckedChange: fn()
+  },
   argTypes: {
-    checked: {
-      control: "boolean",
-      description: "The controlled checked state of checkbox"
-    },
-    defaultChecked: {
-      control: "boolean",
-      description: "The initial checked state when uncontrolled"
-    },
-    disabled: {
-      control: "boolean",
-      description: "When true, prevents interaction with checkbox"
-    },
-    name: {
-      control: "text",
-      description: "The name of checkbox (used in form submission)"
-    },
-    required: {
-      control: "boolean",
-      description: "When true, indicates that user must check checkbox before submitting"
-    }
+    asChild: { control: false },
+    checked: { control: "inline-radio", options: [undefined, true, false, "indeterminate"] },
+    defaultChecked: { control: "boolean" },
+    disabled: { control: "boolean" },
+    form: { control: "text" },
+    name: { control: "text" },
+    required: { control: "boolean" },
+    value: { control: "text" }
   },
   component: Checkbox,
-  tags: ["autodocs", "new"],
+  tags: ["new", "!autodocs"],
   title: "Components/Checkbox"
 });
 
-export const Default = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkbox = canvas.getByRole("checkbox");
-
-    // Verify initial unchecked state
-    await expect(checkbox).toHaveAttribute("data-state", "unchecked");
-
-    // Click to check
-    await userEvent.click(checkbox);
-    await expect(checkbox).toHaveAttribute("data-state", "checked");
-
-    // Click to uncheck
-    await userEvent.click(checkbox);
-    await expect(checkbox).toHaveAttribute("data-state", "unchecked");
+export const Playground = meta.story({
+  args: {
+    defaultChecked: false,
+    disabled: false,
+    name: "terms",
+    required: false,
+    value: "accepted"
   },
-  render: () => (
-    <div className="flex items-center gap-2">
-      <Checkbox name="asd asd as dasd" required />
-      <label className="cursor-pointer text-sm" htmlFor="terms">
-        Accept terms and conditions
-      </label>
-    </div>
-  )
+  render(args) {
+    return (
+      <FieldGroup className="mx-auto w-56">
+        <Field data-disabled={args.disabled} orientation="horizontal">
+          <Checkbox {...args} id="playground-terms" />
+          <FieldLabel htmlFor="playground-terms">Accept terms and conditions</FieldLabel>
+        </Field>
+      </FieldGroup>
+    );
+  }
+});
+
+Playground.test("Clicking toggles the checkbox and reports the new state", async ({ args, canvas, userEvent }) => {
+  const checkbox = canvas.getByRole("checkbox", { name: "Accept terms and conditions" });
+  await expect(checkbox).not.toBeChecked();
+
+  await userEvent.click(checkbox);
+  await expect(checkbox).toBeChecked();
+  await expect(checkbox).toHaveAttribute("data-state", "checked");
+  await expect(args.onCheckedChange).toHaveBeenLastCalledWith(true);
+
+  await userEvent.click(checkbox);
+  await expect(checkbox).not.toBeChecked();
+  await expect(checkbox).toHaveAttribute("data-state", "unchecked");
+  await expect(args.onCheckedChange).toHaveBeenLastCalledWith(false);
+});
+
+Playground.test("Clicking the label toggles the checkbox", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByText("Accept terms and conditions"));
+  await expect(canvas.getByRole("checkbox")).toBeChecked();
+});
+
+Playground.test("Enter does not toggle the checkbox", async ({ canvas, userEvent }) => {
+  const checkbox = canvas.getByRole("checkbox");
+  await userEvent.tab();
+  await expect(checkbox).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect(checkbox).not.toBeChecked();
+});
+
+Playground.test("The clickable area extends past the box", async ({ canvas }) => {
+  const checkbox = canvas.getByRole("checkbox");
+  const { left, top, height } = checkbox.getBoundingClientRect();
+  await expect(document.elementFromPoint(left - 10, top + height / 2)).toBe(checkbox);
 });
 
 export const Checked = meta.story({
-  play: async ({ canvas }) => {
-    const checkbox = canvas.getByRole("checkbox");
-
-    // Verify initially checked
-    await expect(checkbox).toHaveAttribute("data-state", "checked");
-  },
-  render: () => (
-    <div className="flex items-center gap-2">
-      <Checkbox defaultChecked id="checked" />
-      <label className="cursor-pointer text-sm" htmlFor="checked">
-        Already checked
-      </label>
-    </div>
-  )
+  args: { defaultChecked: true },
+  render(args) {
+    return (
+      <Field className="mx-auto w-56" orientation="horizontal">
+        <Checkbox {...args} id="checked-updates" name="updates" />
+        <FieldLabel htmlFor="checked-updates">Install updates automatically</FieldLabel>
+      </Field>
+    );
+  }
 });
 
-export const Disabled = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const checkboxes = canvas.getAllByRole("checkbox");
-
-    // Verify both checkboxes are disabled
-    await expect(checkboxes[0]).toBeDisabled();
-    await expect(checkboxes[1]).toBeDisabled();
-
-    // Verify unchecked state for first checkbox
-    await expect(checkboxes[0]).toHaveAttribute("data-state", "unchecked");
-
-    // Verify checked state for second checkbox
-    await expect(checkboxes[1]).toHaveAttribute("data-state", "checked");
-  },
-  render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Checkbox disabled id="disabled-unchecked" />
-        <label className="cursor-not-allowed text-sm opacity-50" htmlFor="disabled-unchecked">
-          Disabled (unchecked)
-        </label>
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox defaultChecked disabled id="disabled-checked" />
-        <label className="cursor-not-allowed text-sm opacity-50" htmlFor="disabled-checked">
-          Disabled (checked)
-        </label>
-      </div>
-    </div>
-  )
+Checked.test("Starts checked", async ({ canvas }) => {
+  await expect(canvas.getByRole("checkbox")).toBeChecked();
 });
 
-export const Invalid = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const checkbox = canvas.getByRole("checkbox");
-
-    // Verify aria-invalid attribute is present
-    await expect(checkbox).toHaveAttribute("aria-invalid", "true");
-  },
+export const Description = meta.story({
   render: () => (
-    <div className="flex items-center gap-2">
-      <Checkbox aria-invalid id="invalid" />
-      <label className="cursor-pointer text-sm" htmlFor="invalid">
-        This field is required
-      </label>
-    </div>
+    <FieldGroup className="mx-auto w-72">
+      <Field orientation="horizontal">
+        <Checkbox defaultChecked id="description-terms" name="description-terms" />
+        <FieldContent>
+          <FieldLabel htmlFor="description-terms">Accept terms and conditions</FieldLabel>
+          <FieldDescription>By clicking this checkbox, you agree to the terms and conditions.</FieldDescription>
+        </FieldContent>
+      </Field>
+    </FieldGroup>
   )
 });
 
 export const Controlled = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkbox = canvas.getByRole("checkbox");
-    const stateText = canvas.getByText(/State:/);
-
-    // Initial state
-    await expect(checkbox).toHaveAttribute("data-state", "unchecked");
-    await expect(stateText).toHaveTextContent("State: Unchecked");
-
-    // Click to check
-    await userEvent.click(checkbox);
-    await expect(checkbox).toHaveAttribute("data-state", "checked");
-    await expect(stateText).toHaveTextContent("State: Checked");
-
-    // Click to uncheck
-    await userEvent.click(checkbox);
-    await expect(checkbox).toHaveAttribute("data-state", "unchecked");
-    await expect(stateText).toHaveTextContent("State: Unchecked");
-  },
   render: function ControlledCheckbox() {
     const [checked, setChecked] = React.useState(false);
 
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-          <Checkbox checked={checked} id="controlled" onCheckedChange={(value) => setChecked(!!value)} />
-          <label className="cursor-pointer text-sm" htmlFor="controlled">
-            Controlled checkbox
-          </label>
-        </div>
-        <p className="text-muted-foreground text-xs">
-          State: <span className="font-medium">{checked ? "Checked" : "Unchecked"}</span>
-        </p>
-      </div>
+      <Field className="mx-auto w-72" orientation="horizontal">
+        <Checkbox
+          checked={checked}
+          id="controlled-newsletter"
+          onCheckedChange={(value) => setChecked(value === true)}
+        />
+        <FieldContent>
+          <FieldLabel htmlFor="controlled-newsletter">Subscribe to the newsletter</FieldLabel>
+          <FieldDescription>
+            {checked ? "You will get one email a week." : "You will not get any emails."}
+          </FieldDescription>
+        </FieldContent>
+      </Field>
     );
   }
 });
 
-export const WithForm = meta.story({
-  play: async ({ canvas }) => {
-    // Verify form attributes
-    await expect(canvas.getByRole("checkbox", { name: /Subscribe to newsletter/ })).toBeVisible();
+Controlled.test("The text next to the checkbox follows its state", async ({ canvas, userEvent }) => {
+  const checkbox = canvas.getByRole("checkbox");
+  await expect(canvas.getByText("You will not get any emails.")).toBeVisible();
 
-    await expect(canvas.getByRole("checkbox", { name: /I agree to terms and conditions */ })).toBeVisible();
-    await expect(canvas.getByRole("checkbox", { name: /I agree to terms and conditions */ })).toBeRequired();
-  },
-  render: () => (
-    <form className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Checkbox id="newsletter" name="newsletter" value="subscribed" />
-        <label className="cursor-pointer text-sm" htmlFor="newsletter">
-          Subscribe to newsletter
-        </label>
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="terms-form" name="terms" required />
-        <label className="cursor-pointer text-sm" htmlFor="terms-form">
-          I agree to terms and conditions <span className="text-error">*</span>
-        </label>
-      </div>
-      <Button fullWidth type="submit">
-        Submit
-      </Button>
-    </form>
-  )
+  await userEvent.click(checkbox);
+  await expect(checkbox).toBeChecked();
+  await expect(canvas.getByText("You will get one email a week.")).toBeVisible();
+
+  await userEvent.click(checkbox);
+  await expect(checkbox).not.toBeChecked();
+  await expect(canvas.getByText("You will not get any emails.")).toBeVisible();
 });
 
-export const MultipleCheckboxes = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkboxes = canvas.getAllByRole("checkbox");
+const desktopItems = [
+  { defaultChecked: true, id: "group-hard-disks", label: "Hard disks" },
+  { defaultChecked: true, id: "group-external-disks", label: "External disks" },
+  { defaultChecked: false, id: "group-cds-dvds", label: "CDs, DVDs, and iPods" },
+  { defaultChecked: false, id: "group-connected-servers", label: "Connected servers" }
+];
 
-    // Verify all checkboxes are rendered
-    await expect(checkboxes).toHaveLength(5);
-
-    // Select first and third checkbox
-    await userEvent.click(checkboxes[0]);
-    await userEvent.click(checkboxes[2]);
-
-    await expect(checkboxes[0]).toHaveAttribute("data-state", "checked");
-    await expect(checkboxes[1]).toHaveAttribute("data-state", "unchecked");
-    await expect(checkboxes[2]).toHaveAttribute("data-state", "checked");
-    await expect(checkboxes[3]).toHaveAttribute("data-state", "unchecked");
-    await expect(checkboxes[4]).toHaveAttribute("data-state", "unchecked");
-  },
+export const Group = meta.story({
   render: () => (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Select your interests:</p>
-      <div className="flex flex-col gap-2">
-        {["Technology", "Design", "Science", "Sports", "Music"].map((interest) => (
-          <div className="flex items-center gap-2" key={interest}>
-            <Checkbox id={interest.toLowerCase()} name="interests" value={interest.toLowerCase()} />
-            <label className="cursor-pointer text-sm" htmlFor={interest.toLowerCase()}>
-              {interest}
-            </label>
-          </div>
+    <FieldSet>
+      <FieldLegend variant="label">Show these items on the desktop:</FieldLegend>
+      <FieldDescription>Select the items you want to show on the desktop.</FieldDescription>
+      <FieldGroup className="gap-3">
+        {desktopItems.map(({ defaultChecked, id, label }) => (
+          <Field key={id} orientation="horizontal">
+            <Checkbox defaultChecked={defaultChecked} id={id} name={id} />
+            <FieldLabel className="font-normal" htmlFor={id}>
+              {label}
+            </FieldLabel>
+          </Field>
         ))}
-      </div>
-    </div>
+      </FieldGroup>
+    </FieldSet>
   )
 });
+
+Group.test("Toggling one checkbox leaves the others alone", async ({ canvas, userEvent }) => {
+  const [hardDisks, externalDisks, cds, servers] = canvas.getAllByRole("checkbox");
+  await userEvent.click(cds);
+  await expect(cds).toBeChecked();
+  await expect(hardDisks).toBeChecked();
+  await expect(externalDisks).toBeChecked();
+  await expect(servers).not.toBeChecked();
+});
+
+Group.test("Tab moves between the checkboxes and Space toggles the focused one", async ({ canvas, userEvent }) => {
+  const [hardDisks, externalDisks] = canvas.getAllByRole("checkbox");
+
+  await userEvent.tab();
+  await expect(hardDisks).toHaveFocus();
+  await userEvent.keyboard(" ");
+  await expect(hardDisks).not.toBeChecked();
+  await userEvent.keyboard(" ");
+  await expect(hardDisks).toBeChecked();
+
+  await userEvent.tab();
+  await expect(externalDisks).toHaveFocus();
+  await userEvent.keyboard(" ");
+  await expect(externalDisks).not.toBeChecked();
+});
+
+const channels = [
+  { id: "email", label: "Email" },
+  { id: "push", label: "Push notifications" },
+  { id: "sms", label: "Text messages" }
+];
 
 export const Indeterminate = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkboxes = canvas.getAllByRole("checkbox");
-    const selectAllCheckbox = checkboxes[0];
-
-    // Initial state: one item checked, so indeterminate
-    await expect(selectAllCheckbox).toHaveAttribute("data-state", "indeterminate");
-
-    // Select all items individually
-    // await userEvent.click(checśkboxes[1]); // Check item-2
-    await userEvent.click(checkboxes[2]); // Check item-3
-    await userEvent.click(checkboxes[3]); // Check item-3
-
-    // Now all should be checked
-    await expect(selectAllCheckbox).toHaveAttribute("data-state", "checked");
-
-    // Click select all to uncheck everything
-    await userEvent.click(selectAllCheckbox);
-    await expect(selectAllCheckbox).toHaveAttribute("data-state", "unchecked");
-    await expect(checkboxes[1]).toHaveAttribute("data-state", "unchecked");
-    await expect(checkboxes[2]).toHaveAttribute("data-state", "unchecked");
-    await expect(checkboxes[3]).toHaveAttribute("data-state", "unchecked");
-  },
   render: function IndeterminateCheckbox() {
-    const [selectedItems, setSelectedItems] = React.useState<string[]>(["item-1"]);
+    const [selected, setSelected] = React.useState<string[]>(["email"]);
 
-    const allItems = ["item-1", "item-2", "item-3"];
-    const allChecked = selectedItems.length === allItems.length;
-    const isIndeterminate = selectedItems.length > 0 && selectedItems.length < allItems.length;
+    const allSelected = selected.length === channels.length;
+
+    return (
+      <FieldSet className="mx-auto w-56">
+        <FieldLegend variant="label">Notify me by</FieldLegend>
+        <FieldGroup className="gap-3">
+          <Field orientation="horizontal">
+            <Checkbox
+              checked={selected.length > 0 && !allSelected ? "indeterminate" : allSelected}
+              id="indeterminate-all"
+              onCheckedChange={(checked) => setSelected(checked ? channels.map(({ id }) => id) : [])}
+            />
+            <FieldLabel htmlFor="indeterminate-all">All channels</FieldLabel>
+          </Field>
+          <FieldGroup className="gap-3 pl-6">
+            {channels.map(({ id, label }) => (
+              <Field key={id} orientation="horizontal">
+                <Checkbox
+                  checked={selected.includes(id)}
+                  id={`indeterminate-${id}`}
+                  onCheckedChange={(checked) =>
+                    setSelected((current) => (checked ? [...current, id] : current.filter((item) => item !== id)))
+                  }
+                />
+                <FieldLabel className="font-normal" htmlFor={`indeterminate-${id}`}>
+                  {label}
+                </FieldLabel>
+              </Field>
+            ))}
+          </FieldGroup>
+        </FieldGroup>
+      </FieldSet>
+    );
+  }
+});
+
+Indeterminate.test("The parent is mixed while only some children are checked", async ({ canvas, userEvent }) => {
+  const [all, , push, text] = canvas.getAllByRole("checkbox");
+  await expect(all).toBePartiallyChecked();
+  await expect(all).toHaveAttribute("data-state", "indeterminate");
+
+  await userEvent.click(push);
+  await userEvent.click(text);
+  await expect(all).toBeChecked();
+});
+
+Indeterminate.test("The parent checks and clears every child", async ({ canvas, userEvent }) => {
+  const [all, ...children] = canvas.getAllByRole("checkbox");
+
+  await userEvent.click(all);
+  for (const child of children) {
+    await expect(child).toBeChecked();
+  }
+
+  await userEvent.click(all);
+  await expect(all).not.toBeChecked();
+  for (const child of children) {
+    await expect(child).not.toBeChecked();
+  }
+});
+
+export const ChoiceCard = meta.story({
+  render: () => (
+    <FieldGroup className="mx-auto max-w-sm">
+      <FieldLabel>
+        <Field orientation="horizontal">
+          <Checkbox id="choice-card-notifications" name="choice-card-notifications" />
+          <FieldContent>
+            <FieldTitle>Enable notifications</FieldTitle>
+            <FieldDescription>You can enable or disable notifications at any time.</FieldDescription>
+          </FieldContent>
+        </Field>
+      </FieldLabel>
+    </FieldGroup>
+  )
+});
+
+ChoiceCard.test("Clicking anywhere on the card toggles the checkbox", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByText("You can enable or disable notifications at any time."));
+  await expect(canvas.getByRole("checkbox")).toBeChecked();
+});
+
+ChoiceCard.test("Keyboard focus is visible on the checkbox", async ({ canvas, userEvent }) => {
+  const checkbox = canvas.getByRole("checkbox");
+  await expect(getComputedStyle(checkbox).boxShadow).not.toContain("3px");
+  await userEvent.tab();
+  await expect(checkbox).toHaveFocus();
+  await expect(getComputedStyle(checkbox).boxShadow).toContain("3px");
+});
+
+const members = [
+  { email: "sarah.chen@example.com", id: "1", name: "Sarah Chen", role: "Admin" },
+  { email: "marcus.rodriguez@example.com", id: "2", name: "Marcus Rodriguez", role: "User" },
+  { email: "priya.patel@example.com", id: "3", name: "Priya Patel", role: "User" },
+  { email: "david.kim@example.com", id: "4", name: "David Kim", role: "Editor" }
+];
+
+export const InTable = meta.story({
+  render: function CheckboxInTable() {
+    const [selectedRows, setSelectedRows] = React.useState<Set<string>>(new Set(["1"]));
+
+    const selectAll = selectedRows.size === members.length;
 
     const handleSelectAll = (checked: boolean) => {
-      setSelectedItems(checked ? allItems : []);
+      if (checked) {
+        setSelectedRows(new Set(members.map((row) => row.id)));
+      } else {
+        setSelectedRows(new Set());
+      }
     };
 
-    const handleSelectItem = (item: string, checked: boolean) => {
-      setSelectedItems((prev) => (checked ? [...prev, item] : prev.filter((i) => i !== item)));
+    const handleSelectRow = (id: string, checked: boolean) => {
+      const newSelected = new Set(selectedRows);
+      if (checked) {
+        newSelected.add(id);
+      } else {
+        newSelected.delete(id);
+      }
+      setSelectedRows(newSelected);
     };
 
     return (
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-2 border-b pb-2">
-          <Checkbox
-            checked={isIndeterminate ? "indeterminate" : allChecked}
-            id="select-all"
-            onCheckedChange={handleSelectAll}
-          />
-          <label className="cursor-pointer text-sm font-medium" htmlFor="select-all">
-            Select All
-          </label>
-        </div>
-        <div className="flex flex-col gap-2 pl-6">
-          {allItems.map((item) => (
-            <div className="flex items-center gap-2" key={item}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-8">
               <Checkbox
-                checked={selectedItems.includes(item)}
-                id={item}
-                onCheckedChange={(checked) => handleSelectItem(item, checked === true || checked === "indeterminate")}
+                aria-label="Select all members"
+                checked={selectAll}
+                id="table-select-all"
+                name="table-select-all"
+                onCheckedChange={handleSelectAll}
               />
-              <label className="cursor-pointer text-sm" htmlFor={item}>
-                {item.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-              </label>
-            </div>
+            </TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Role</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {members.map((row) => (
+            <TableRow data-state={selectedRows.has(row.id) ? "selected" : undefined} key={row.id}>
+              <TableCell>
+                <Checkbox
+                  aria-label={`Select ${row.name}`}
+                  checked={selectedRows.has(row.id)}
+                  id={`table-row-${row.id}`}
+                  name={`table-row-${row.id}`}
+                  onCheckedChange={(checked) => handleSelectRow(row.id, checked === true)}
+                />
+              </TableCell>
+              <TableCell className="font-medium">{row.name}</TableCell>
+              <TableCell>{row.email}</TableCell>
+              <TableCell>{row.role}</TableCell>
+            </TableRow>
           ))}
-        </div>
-      </div>
+        </TableBody>
+      </Table>
     );
   }
 });
 
-export const KeyboardNavigation = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const checkboxes = canvas.getAllByRole("checkbox");
+InTable.test("The header checkbox selects and clears every row", async ({ canvas, userEvent }) => {
+  const all = canvas.getByRole("checkbox", { name: "Select all members" });
+  const rows = canvas.getAllByRole("checkbox").filter((checkbox) => checkbox !== all);
 
-    // Focus first checkbox
-    checkboxes[0].focus();
-    await expect(checkboxes[0]).toHaveFocus();
+  await userEvent.click(all);
+  for (const row of rows) {
+    await expect(row).toBeChecked();
+  }
 
-    // Toggle with Space key
-    await userEvent.keyboard(" ");
-    await expect(checkboxes[0]).toHaveAttribute("data-state", "checked");
+  await userEvent.click(all);
+  for (const row of rows) {
+    await expect(row).not.toBeChecked();
+  }
+});
 
-    // Toggle again with Space key
-    await userEvent.keyboard(" ");
-    await expect(checkboxes[0]).toHaveAttribute("data-state", "unchecked");
+export const InForm = meta.story({
+  render: function CheckboxInForm() {
+    const [submitted, setSubmitted] = React.useState<string>();
 
-    // Tab to next checkbox
-    await userEvent.tab();
-    await expect(checkboxes[1]).toHaveFocus();
+    return (
+      <form
+        className="mx-auto w-72"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          setSubmitted(data.get("newsletter") === "subscribed" ? "with the newsletter" : "without the newsletter");
+        }}
+      >
+        <FieldGroup>
+          <Field orientation="horizontal">
+            <Checkbox id="form-newsletter" name="newsletter" value="subscribed" />
+            <FieldLabel htmlFor="form-newsletter">Subscribe to the newsletter</FieldLabel>
+          </Field>
+          <Field orientation="horizontal">
+            <Checkbox id="form-terms" name="terms" required />
+            <FieldLabel htmlFor="form-terms">I agree to the terms and conditions</FieldLabel>
+          </Field>
+          <Button type="submit">Create account</Button>
+          {submitted && <FieldDescription role="status">Account created {submitted}.</FieldDescription>}
+        </FieldGroup>
+      </form>
+    );
+  }
+});
 
-    // Check with Space
-    await userEvent.keyboard(" ");
-    await expect(checkboxes[1]).toHaveAttribute("data-state", "checked");
-  },
+InForm.test("The form is not submitted while a required checkbox is unchecked", async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole("checkbox", { name: "I agree to the terms and conditions" })).toBeRequired();
+  await userEvent.click(canvas.getByRole("button", { name: "Create account" }));
+  await expect(canvas.queryByRole("status")).not.toBeInTheDocument();
+});
+
+InForm.test("The form submits the value of a checked checkbox", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("checkbox", { name: "Subscribe to the newsletter" }));
+  await userEvent.click(canvas.getByRole("checkbox", { name: "I agree to the terms and conditions" }));
+  await userEvent.click(canvas.getByRole("button", { name: "Create account" }));
+  await expect(await canvas.findByRole("status")).toHaveTextContent("with the newsletter");
+});
+
+export const Invalid = meta.story({
   render: () => (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <Checkbox id="keyboard-1" />
-        <label className="cursor-pointer text-sm" htmlFor="keyboard-1">
-          Option 1
-        </label>
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="keyboard-2" />
-        <label className="cursor-pointer text-sm" htmlFor="keyboard-2">
-          Option 2
-        </label>
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="keyboard-3" />
-        <label className="cursor-pointer text-sm" htmlFor="keyboard-3">
-          Option 3
-        </label>
-      </div>
-    </div>
+    <FieldGroup className="mx-auto w-56">
+      <Field data-invalid orientation="horizontal">
+        <Checkbox aria-describedby="invalid-terms-error" aria-invalid id="invalid-terms" name="invalid-terms" />
+        <FieldContent>
+          <FieldLabel htmlFor="invalid-terms">Accept terms and conditions</FieldLabel>
+          <FieldError id="invalid-terms-error">Accept the terms to continue.</FieldError>
+        </FieldContent>
+      </Field>
+    </FieldGroup>
+  )
+});
+
+Invalid.test("Is announced as invalid with its error message", async ({ canvas }) => {
+  const checkbox = canvas.getByRole("checkbox");
+  await expect(checkbox).toBeInvalid();
+  await expect(checkbox).toHaveAccessibleDescription("Accept the terms to continue.");
+});
+
+Invalid.test("Shows the error ring", async ({ canvas }) => {
+  await expect(getComputedStyle(canvas.getByRole("checkbox")).boxShadow).toContain("3px");
+});
+
+export const Disabled = meta.story({
+  render: () => (
+    <FieldGroup className="mx-auto w-56">
+      <Field data-disabled orientation="horizontal">
+        <Checkbox disabled id="disabled-notifications" name="disabled-notifications" />
+        <FieldLabel htmlFor="disabled-notifications">Enable notifications</FieldLabel>
+      </Field>
+      <Field data-disabled orientation="horizontal">
+        <Checkbox defaultChecked disabled id="disabled-security" name="disabled-security" />
+        <FieldLabel htmlFor="disabled-security">Send security alerts</FieldLabel>
+      </Field>
+    </FieldGroup>
+  )
+});
+
+Disabled.test("Is disabled and keeps its state", async ({ canvas }) => {
+  const [notifications, security] = canvas.getAllByRole("checkbox");
+  await expect(notifications).toBeDisabled();
+  await expect(notifications).not.toBeChecked();
+  await expect(security).toBeDisabled();
+  await expect(security).toBeChecked();
+});
+
+export const RightToLeft = meta.story({
+  render: () => (
+    <FieldGroup className="mx-auto max-w-sm" dir="rtl" lang="ar">
+      <Field orientation="horizontal">
+        <Checkbox defaultChecked id="rtl-terms" name="rtl-terms" />
+        <FieldContent>
+          <FieldLabel htmlFor="rtl-terms">قبول الشروط والأحكام</FieldLabel>
+          <FieldDescription>بالنقر على هذا المربع، فإنك توافق على الشروط.</FieldDescription>
+        </FieldContent>
+      </Field>
+      <Field data-disabled orientation="horizontal">
+        <Checkbox disabled id="rtl-notifications" name="rtl-notifications" />
+        <FieldLabel htmlFor="rtl-notifications">تفعيل الإشعارات</FieldLabel>
+      </Field>
+    </FieldGroup>
   )
 });

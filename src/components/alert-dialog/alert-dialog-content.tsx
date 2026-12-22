@@ -8,8 +8,27 @@ import { type AlertDialogContentSize } from "./alert-dialog-content.types";
 import { AlertDialogOverlay } from "./alert-dialog-overlay";
 import { AlertDialogPortal } from "./alert-dialog-portal";
 
-export type AlertDialogContentProps = React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
+type ContentPrimitiveProps = React.ComponentProps<typeof AlertDialogPrimitive.Content>;
+
+export type AlertDialogContentProps = ContentPrimitiveProps & {
+  /**
+   * Maximum width and layout. `sm` stays narrow, centers the header and puts the two buttons side by side.
+   * @default "default"
+   */
   size?: AlertDialogContentSize;
+  /**
+   * Called when focus moves into the dialog on open. Call `event.preventDefault()` to focus something else than
+   * the cancel button.
+   */
+  onOpenAutoFocus?: ContentPrimitiveProps["onOpenAutoFocus"];
+  /**
+   * Called when focus returns to the trigger on close. Call `event.preventDefault()` to focus something else.
+   */
+  onCloseAutoFocus?: ContentPrimitiveProps["onCloseAutoFocus"];
+  /**
+   * Called when the user presses Escape. Call `event.preventDefault()` to keep the dialog open.
+   */
+  onEscapeKeyDown?: ContentPrimitiveProps["onEscapeKeyDown"];
 };
 
 export function AlertDialogContent({ className, size = "default", ...props }: AlertDialogContentProps) {

@@ -4,6 +4,11 @@ import { cn } from "~/utils";
 
 export type KbdProps = React.ComponentProps<"kbd">;
 
+/**
+ * Text styled as a keyboard key.
+ *
+ * @summary Shows a keyboard key or shortcut in text, a tooltip or a menu.
+ */
 export function Kbd({ className, ...props }: KbdProps) {
   return (
     <kbd

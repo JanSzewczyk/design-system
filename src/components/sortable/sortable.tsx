@@ -28,18 +28,39 @@ import { dropAnimationConfig } from "./sortable.constants";
 import { IsOverlayContext, SortableInternalContext } from "./sortable.context";
 
 export type SortableProps<T> = Omit<React.ComponentProps<"div">, "onDragStart" | "onDragEnd"> & {
+  /** Items in their current order. */
   value: T[];
+  /** Called with the reordered items after a drop. Not called when `onMove` is set. */
   onValueChange: (value: T[]) => void;
+  /** Returns the unique id of an item. It must match the `value` of its `SortableItem`. */
   getItemValue: (item: T) => string;
+  /** The `SortableContent` with its items, and an optional `SortableOverlay`. */
   children: React.ReactNode;
+  /** Handles a drop yourself, given the drag event and the old and new index. Replaces `onValueChange`. */
   onMove?: (event: { event: DragEndEvent; activeIndex: number; overIndex: number }) => void;
+  /**
+   * Layout of the items, which sets how they move while dragging.
+   * @default "vertical"
+   */
   strategy?: "horizontal" | "vertical" | "grid";
+  /** Called when the user starts dragging an item. */
   onDragStart?: (event: DragStartEvent) => void;
+  /** Called when the user drops an item. */
   onDragEnd?: (event: DragEndEvent) => void;
+  /** dnd-kit modifiers that limit the drag movement, such as to one axis. */
   modifiers?: Modifiers;
+  /**
+   * Renders the single child element with the root's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
+/**
+ * A list or grid whose items the user reorders by dragging, with the mouse, touch or the keyboard.
+ *
+ * @summary Lets the user change the order of items.
+ */
 export function Sortable<T>({
   value,
   onValueChange,

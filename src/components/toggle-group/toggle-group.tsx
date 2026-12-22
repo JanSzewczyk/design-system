@@ -8,7 +8,15 @@ import { type ToggleSize, type ToggleVariant } from "../toggle/toggle.types";
 import { ToggleGroupContext } from "./toggle-group.context";
 
 export type ToggleGroupProps = React.ComponentProps<typeof ToggleGroupPrimitive.Root> & {
+  /**
+   * Visual style of every item: transparent, or `outline` with a border.
+   * @default "default"
+   */
   variant?: ToggleVariant;
+  /**
+   * Height and padding of every item.
+   * @default "default"
+   */
   size?: ToggleSize;
   /**
    * Gap between items in spacing scale units. Use 0 to join items without gap.
@@ -16,6 +24,11 @@ export type ToggleGroupProps = React.ComponentProps<typeof ToggleGroupPrimitive.
   spacing?: number;
 };
 
+/**
+ * A set of toggle buttons where one or more can be on.
+ *
+ * @summary Lets the user switch related options on and off, such as text formatting or a view mode in a toolbar.
+ */
 export function ToggleGroup({
   className,
   variant = "default",

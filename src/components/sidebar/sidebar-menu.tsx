@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type SidebarMenuProps = React.ComponentProps<"ul">;
 
+/** List of menu items. */
 export function SidebarMenu({ className, ...props }: SidebarMenuProps) {
   return (
     <ul

@@ -16,27 +16,66 @@ export type FileUploadUploadOptions = {
 };
 
 export type FileUploadProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
+  /** Selected files, when the upload is controlled. */
   value?: File[];
+  /** Files selected on the first render, when the upload is uncontrolled. */
   defaultValue?: File[];
+  /** Called with the new list of files when files are added or removed. */
   onValueChange?: (files: File[]) => void;
+  /** Called with the files that passed validation after the user drops or picks files. */
   onAccept?: (files: File[]) => void;
+  /** Called for each file that passed validation. */
   onFileAccept?: (file: File) => void;
+  /** Called for each rejected file, with the reason. */
   onFileReject?: (file: File, message: string) => void;
+  /** Custom validation: return an error message to reject the file, or nothing to accept it. */
   onFileValidate?: (file: File) => string | null | undefined;
+  /** Uploads the accepted files. Report each file's progress, success or error through `options`. */
   onUpload?: (files: File[], options: FileUploadUploadOptions) => Promise<void> | void;
+  /** Accepted file types, as in the `accept` attribute of a file input, such as `"image/*,.pdf"`. */
   accept?: string;
+  /** Maximum number of files. Files over the limit are rejected. */
   maxFiles?: number;
+  /** Maximum size of one file in bytes. Larger files are rejected. */
   maxSize?: number;
+  /** Reading direction. Defaults to the direction of the nearest `Direction` provider. */
   dir?: Direction;
+  /** Accessible label of the hidden file input. Defaults to "File upload". */
   label?: string;
+  /** Name of the files when the upload is submitted in a form. */
   name?: string;
+  /**
+   * Renders the single child element with the root's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
+  /**
+   * Disables the drop zone and the file input.
+   * @default false
+   */
   disabled?: boolean;
+  /**
+   * Marks the upload as invalid and shows the error styles.
+   * @default false
+   */
   invalid?: boolean;
+  /**
+   * Lets the user pick more than one file at a time.
+   * @default false
+   */
   multiple?: boolean;
+  /**
+   * Requires a file before the form can be submitted.
+   * @default false
+   */
   required?: boolean;
 };
 
+/**
+ * A drop zone and file list for choosing, validating and uploading files.
+ *
+ * @summary Lets the user add files by dropping them in or browsing for them.
+ */
 export function FileUpload(props: FileUploadProps) {
   const {
     value,

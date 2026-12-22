@@ -5,6 +5,11 @@ import { type InputGroupAddonAlignType } from "./input-group.types";
 import { inputGroupAddonVariants } from "./input-group-addon.styles";
 
 export type InputGroupAddonProps = React.ComponentProps<"div"> & {
+  /**
+   * Where the addon goes. Use the `inline` values with an `InputGroupInput` and the `block` values, above or below the
+   * control, with an `InputGroupTextarea`.
+   * @default "inline-start"
+   */
   align?: InputGroupAddonAlignType;
 };
 

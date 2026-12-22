@@ -3,9 +3,18 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type TextareaProps = React.ComponentProps<"textarea"> & {
+  /**
+   * Marks the field as invalid: sets `aria-invalid` and shows the error styles.
+   * @default false
+   */
   invalid?: boolean;
 };
 
+/**
+ * A styled native multi-line text input.
+ *
+ * @summary Lets the user enter a longer text, such as a comment or a description.
+ */
 export function Textarea({ className, invalid = false, ...props }: TextareaProps) {
   return (
     <textarea

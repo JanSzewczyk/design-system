@@ -2,4 +2,24 @@
   window.global = global;
 </script>
 
+<script>
+  // The dark mode addon themes only the preview frame. Docs stories with `inline: false` render in a frame nested in it.
+  (() => {
+    const parent = window.frameElement?.ownerDocument;
+    if (!parent || !/\/iframe(\.html)?$/.test(parent.location.pathname)) return;
+
+    const source = parent.documentElement;
+    const sync = () => document.documentElement.classList.toggle("dark", source.classList.contains("dark"));
+    new MutationObserver(sync).observe(source, { attributeFilter: ["class"] });
+    sync();
+  })();
+</script>
+
 <link href="/src/tailwind/global.css" rel="stylesheet" />
+
+<style>
+  /* Docs canvas card: render stories on the app background, not the theme's content background. */
+  .sbdocs.sbdocs-preview {
+    background: var(--background);
+  }
+</style>

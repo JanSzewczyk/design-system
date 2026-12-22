@@ -1,16 +1,6 @@
-import type * as React from "react";
-
 import { type Direction } from "~/types/direction";
 
 export type StepperDirection = Direction;
-
-export const StepperFocusIntent = {
-  FIRST: "first",
-  LAST: "last",
-  NEXT: "next",
-  PREV: "prev"
-} as const;
-export type StepperFocusIntent = (typeof StepperFocusIntent)[keyof typeof StepperFocusIntent];
 
 export const StepperOrientation = {
   HORIZONTAL: "horizontal",
@@ -37,9 +27,10 @@ export const StepperDataState = {
 } as const;
 export type StepperDataState = (typeof StepperDataState)[keyof typeof StepperDataState];
 
-export type StepIndicators = {
-  active?: React.ReactNode;
-  completed?: React.ReactNode;
-  inactive?: React.ReactNode;
-  loading?: React.ReactNode;
-};
+export const StepperFocusIntent = {
+  FIRST: "first",
+  LAST: "last",
+  NEXT: "next",
+  PREV: "prev"
+} as const;
+export type StepperFocusIntent = (typeof StepperFocusIntent)[keyof typeof StepperFocusIntent];

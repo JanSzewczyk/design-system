@@ -1,6 +1,7 @@
 import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Skeleton } from "~/components";
+import { Card, CardContent, CardHeader } from "~/components/card";
+import { Skeleton } from "./index";
 
 const meta = preview.meta({
   argTypes: {
@@ -9,86 +10,155 @@ const meta = preview.meta({
     }
   },
   component: Skeleton,
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Skeleton"
 });
 
-export const Default = meta.story({
+export const Playground = meta.story({
   args: {
-    className: "h-4 w-48"
+    "aria-hidden": true,
+    className: "h-12 w-12 rounded-full"
+  },
+  render(args) {
+    return (
+      <div className="flex items-center gap-4">
+        <Skeleton {...args} />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-[250px]" />
+          <Skeleton className="h-4 w-[200px]" />
+        </div>
+      </div>
+    );
   }
 });
 
-Default.test("Has correct data-slot attribute", async ({ canvasElement }) => {
-  const skeleton = canvasElement.querySelector("[data-slot='skeleton']");
-  await expect(skeleton).toHaveAttribute("data-slot", "skeleton");
+Playground.test("Every block has the data-slot", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
 });
 
-Default.test("Has animate-pulse class", async ({ canvasElement }) => {
-  const skeleton = canvasElement.querySelector("[data-slot='skeleton']");
-  await expect(skeleton).toHaveClass("animate-pulse");
+Playground.test("A radius in className replaces the default one", async ({ canvasElement }) => {
+  const [circle, line] = canvasElement.querySelectorAll("[data-slot=skeleton]");
+  await expect(circle).toHaveClass("rounded-full");
+  await expect(circle).not.toHaveClass("rounded");
+  await expect(line).toHaveClass("rounded");
 });
 
-export const TextLines = meta.story({
-  render: () => (
-    <div className="flex flex-col gap-2">
-      <Skeleton className="h-4 w-64" />
-      <Skeleton className="h-4 w-56" />
-      <Skeleton className="h-4 w-48" />
-    </div>
-  )
+Playground.test("HTML props reach the element", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelector("[data-slot=skeleton]")).toHaveAttribute("aria-hidden", "true");
 });
 
-TextLines.test("Renders 3 skeleton lines", async ({ canvasElement }) => {
-  const skeletons = canvasElement.querySelectorAll("[data-slot='skeleton']");
-  await expect(skeletons).toHaveLength(3);
-});
-
-TextLines.test("All skeletons have animate-pulse class", async ({ canvasElement }) => {
-  const skeletons = canvasElement.querySelectorAll("[data-slot='skeleton']");
-  for (const skeleton of Array.from(skeletons)) {
-    await expect(skeleton).toHaveClass("animate-pulse");
+export const AvatarWithText = meta.story({
+  render() {
+    return (
+      <div className="flex w-fit items-center gap-4">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <div className="grid gap-2">
+          <Skeleton className="h-4 w-[150px]" />
+          <Skeleton className="h-4 w-[100px]" />
+        </div>
+      </div>
+    );
   }
 });
 
-export const Card = meta.story({
-  render: () => (
-    <div className="flex w-64 flex-col gap-3 rounded-lg border p-4">
-      <Skeleton className="h-32 w-full rounded" />
-      <Skeleton className="h-4 w-3/4" />
-      <Skeleton className="h-4 w-1/2" />
-      <div className="flex gap-2 pt-1">
-        <Skeleton className="h-8 w-20 rounded" />
-        <Skeleton className="h-8 w-20 rounded" />
+AvatarWithText.test("Shows a block for the avatar and each line", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
+});
+
+export const InCard = meta.story({
+  render() {
+    return (
+      <Card className="w-full max-w-xs">
+        <CardHeader>
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-1/2" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="aspect-video w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+});
+
+InCard.test("Shows blocks in the card's header and content", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=card-header] [data-slot=skeleton]")).toHaveLength(2);
+  await expect(canvasElement.querySelectorAll("[data-slot=card-content] [data-slot=skeleton]")).toHaveLength(1);
+});
+
+export const Text = meta.story({
+  render() {
+    return (
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-3/4" />
       </div>
-    </div>
-  )
+    );
+  }
 });
 
-Card.test("Renders 5 skeletons", async ({ canvasElement }) => {
-  const skeletons = canvasElement.querySelectorAll("[data-slot='skeleton']");
-  await expect(skeletons).toHaveLength(5);
+Text.test("Shows a block for each line", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
 });
 
-export const Avatar = meta.story({
-  render: () => (
-    <div className="flex items-center gap-3">
-      <Skeleton className="size-10 rounded-full" />
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-3 w-24" />
+export const Form = meta.story({
+  render() {
+    return (
+      <div className="flex w-full max-w-xs flex-col gap-7">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-8 w-full" />
+        </div>
+        <Skeleton className="h-8 w-24" />
       </div>
-    </div>
-  )
+    );
+  }
 });
 
-Avatar.test("Renders 3 skeletons", async ({ canvasElement }) => {
-  const skeletons = canvasElement.querySelectorAll("[data-slot='skeleton']");
-  await expect(skeletons).toHaveLength(3);
+Form.test("Shows blocks for two labelled fields and a button", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=skeleton]")).toHaveLength(5);
 });
 
-Avatar.test("Avatar skeleton is circular", async ({ canvasElement }) => {
-  const avatarSkeleton = canvasElement.querySelector(".rounded-full");
-  await expect(avatarSkeleton).toHaveAttribute("data-slot", "skeleton");
-  await expect(avatarSkeleton).toHaveClass("animate-pulse");
+export const Table = meta.story({
+  render() {
+    return (
+      <div className="flex w-full max-w-sm flex-col gap-2">
+        {[1, 2, 3, 4, 5].map((row) => (
+          <div className="flex gap-4" key={row}>
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+});
+
+Table.test("Shows five rows of three cells", async ({ canvasElement }) => {
+  await expect(canvasElement.querySelectorAll("[data-slot=skeleton]")).toHaveLength(15);
+});
+
+export const RightToLeft = meta.story({
+  render() {
+    return (
+      <div className="flex items-center gap-4" dir="rtl">
+        <Skeleton className="h-12 w-12 rounded-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-[250px]" />
+          <Skeleton className="h-4 w-[200px]" />
+        </div>
+      </div>
+    );
+  }
+});
+
+RightToLeft.test("The circle is on the right of the lines", async ({ canvasElement }) => {
+  const [circle, line] = canvasElement.querySelectorAll("[data-slot=skeleton]");
+  await expect(circle.getBoundingClientRect().left).toBeGreaterThan(line.getBoundingClientRect().right);
 });

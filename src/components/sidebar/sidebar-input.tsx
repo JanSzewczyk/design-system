@@ -5,6 +5,7 @@ import { cn } from "~/utils";
 
 export type SidebarInputProps = React.ComponentProps<typeof Input>;
 
+/** Input styled for the sidebar, e.g. for search. */
 export function SidebarInput({ className, ...props }: SidebarInputProps) {
   return (
     <Input

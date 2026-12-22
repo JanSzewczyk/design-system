@@ -1,75 +1,101 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
+import { useAsRef, useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
-import { STEPPER_ARROW_KEYS, STEPPER_TRIGGER_NAME } from "./stepper.constants";
+
+import { ARROW_KEYS, TRIGGER_NAME } from "./stepper.constants";
 import { useStepperContext } from "./stepper.context";
-import { useStepperStore, useStepperStoreContext } from "./stepper.store";
+import { selectors, useStore, useStoreContext } from "./stepper.store";
 import { type StepperNavigationDirection } from "./stepper.types";
-import { focusFirst, getDataState, getFocusIntent, getId, wrapArray } from "./stepper.utils";
+import { focusFirst, getDataState, getFocusIntent, getId, ownerDocument, wrapArray } from "./stepper.utils";
 import { useStepperFocusContext } from "./stepper-focus.context";
 import { useStepperItemContext } from "./stepper-item.context";
 
-export type StepperTriggerElement = React.ComponentRef<typeof StepperTrigger>;
+type TriggerElement = HTMLButtonElement;
 
 export type StepperTriggerProps = React.ComponentProps<"button"> & {
+  /**
+   * Render the child element instead of a `button`, merging props onto it.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function StepperTrigger({ asChild, disabled, className, ref, ...triggerProps }: StepperTriggerProps) {
-  const context = useStepperContext(STEPPER_TRIGGER_NAME);
-  const itemContext = useStepperItemContext(STEPPER_TRIGGER_NAME);
-  const store = useStepperStoreContext(STEPPER_TRIGGER_NAME);
-  const focusContext = useStepperFocusContext(STEPPER_TRIGGER_NAME);
-  const value = useStepperStore((state) => state.value);
+export function StepperTrigger({
+  asChild,
+  onClick: onClickProp,
+  onFocus: onFocusProp,
+  onKeyDown: onKeyDownProp,
+  onMouseDown: onMouseDownProp,
+  disabled,
+  className,
+  ref,
+  ...props
+}: StepperTriggerProps) {
+  const context = useStepperContext(TRIGGER_NAME);
+  const itemContext = useStepperItemContext(TRIGGER_NAME);
   const itemValue = itemContext.value;
-  const stepState = useStepperStore((state) => state.steps.get(itemValue));
+
+  const store = useStoreContext(TRIGGER_NAME);
+  const focusContext = useStepperFocusContext(TRIGGER_NAME);
+  const value = useStore(store, selectors.value);
+  const steps = useStore(store, selectors.steps);
+  const stepState = useStore(store, selectors.step, itemValue);
+
+  const propsRef = useAsRef({
+    onClick: onClickProp,
+    onFocus: onFocusProp,
+    onKeyDown: onKeyDownProp,
+    onMouseDown: onMouseDownProp
+  });
+
   const activationMode = context.activationMode;
   const orientation = context.orientation;
   const loop = context.loop;
 
-  const steps = useStepperStore((state) => state.steps);
   const stepIndex = Array.from(steps.keys()).indexOf(itemValue);
 
   const stepPosition = stepIndex + 1;
   const stepCount = steps.size;
 
-  const triggerId = getId(context.id, "trigger", itemValue);
-  const contentId = getId(context.id, "content", itemValue);
-  const titleId = getId(context.id, "title", itemValue);
-  const descriptionId = getId(context.id, "description", itemValue);
+  const triggerId = getId(context.rootId, "trigger", itemValue);
+  const contentId = getId(context.rootId, "content", itemValue);
+  const titleId = getId(context.rootId, "title", itemValue);
+  const descriptionId = getId(context.rootId, "description", itemValue);
 
-  const isDisabled = context.disabled || stepState?.disabled || disabled;
+  const isDisabled = disabled || stepState?.disabled || context.disabled;
   const isActive = value === itemValue;
   const isTabStop = focusContext.tabStopId === triggerId;
   const dataState = getDataState(value, itemValue, stepState, steps);
 
-  const triggerRef = React.useRef<StepperTriggerElement>(null);
+  const triggerRef = React.useRef<TriggerElement>(null);
   const composedRef = useComposedRefs(ref, triggerRef);
   const isArrowKeyPressedRef = React.useRef(false);
   const isMouseClickRef = React.useRef(false);
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (STEPPER_ARROW_KEYS.includes(event.key)) {
+      if (ARROW_KEYS.includes(event.key)) {
         isArrowKeyPressedRef.current = true;
       }
     }
     function onKeyUp() {
       isArrowKeyPressedRef.current = false;
     }
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("keyup", onKeyUp);
+    const doc = ownerDocument(triggerRef.current);
+    doc.addEventListener("keydown", onKeyDown);
+    doc.addEventListener("keyup", onKeyUp);
+
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("keyup", onKeyUp);
+      doc.removeEventListener("keydown", onKeyDown);
+      doc.removeEventListener("keyup", onKeyUp);
     };
   }, []);
 
   useIsomorphicLayoutEffect(() => {
     focusContext.onItemRegister({
       active: isTabStop,
-      disabled: !!isDisabled,
+      disabled: isDisabled,
       id: triggerId,
       ref: triggerRef,
       value: itemValue
@@ -88,8 +114,8 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
   }, [focusContext, triggerId, itemValue, isTabStop, isDisabled]);
 
   const onClick = React.useCallback(
-    async (event: React.MouseEvent<StepperTriggerElement>) => {
-      triggerProps.onClick?.(event);
+    async (event: React.MouseEvent<TriggerElement>) => {
+      propsRef.current.onClick?.(event);
       if (event.defaultPrevented) return;
 
       if (!isDisabled && !context.nonInteractive) {
@@ -97,15 +123,15 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
         const targetStepIndex = Array.from(steps.keys()).indexOf(itemValue);
         const direction = targetStepIndex > currentStepIndex ? "next" : "prev";
 
-        await store.setStateWithValidation(itemValue, direction);
+        await store.setValueWithValidation(itemValue, direction);
       }
     },
-    [isDisabled, context.nonInteractive, store, itemValue, value, steps, triggerProps.onClick]
+    [isDisabled, context.nonInteractive, store, itemValue, value, steps, propsRef]
   );
 
   const onFocus = React.useCallback(
-    async (event: React.FocusEvent<StepperTriggerElement>) => {
-      triggerProps.onFocus?.(event);
+    async (event: React.FocusEvent<TriggerElement>) => {
+      propsRef.current.onFocus?.(event);
       if (event.defaultPrevented) return;
 
       focusContext.onItemFocus(triggerId);
@@ -117,29 +143,29 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
         const targetStepIndex = Array.from(steps.keys()).indexOf(itemValue);
         const direction = targetStepIndex > currentStepIndex ? "next" : "prev";
 
-        await store.setStateWithValidation(itemValue, direction);
+        await store.setValueWithValidation(itemValue, direction);
       }
 
       isMouseClickRef.current = false;
     },
     [
-      triggerProps.onFocus,
       focusContext,
       triggerId,
+      activationMode,
       isActive,
       isDisabled,
-      activationMode,
       context.nonInteractive,
-      steps,
-      value,
+      store,
       itemValue,
-      store
+      value,
+      steps,
+      propsRef
     ]
   );
 
   const onKeyDown = React.useCallback(
-    async (event: React.KeyboardEvent<StepperTriggerElement>) => {
-      triggerProps.onKeyDown?.(event);
+    async (event: React.KeyboardEvent<TriggerElement>) => {
+      propsRef.current.onKeyDown?.(event);
       if (event.defaultPrevented) return;
 
       if (event.key === "Enter" && context.nonInteractive) {
@@ -179,7 +205,7 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
           candidateRefs = loop ? wrapArray(candidateRefs, currentIndex + 1) : candidateRefs.slice(currentIndex + 1);
         }
 
-        if (store.hasValidation() && candidateRefs.length > 0) {
+        if (store.state.hasValidate && candidateRefs.length > 0) {
           const nextRef = candidateRefs[0];
           const nextElement = nextRef?.current;
           const nextItem = items.find((item) => item.ref.current === nextElement);
@@ -190,10 +216,10 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
             const direction: StepperNavigationDirection = targetStepIndex > currentStepIndex ? "next" : "prev";
 
             if (direction === "next") {
-              const isValid = await store.setStateWithValidation(nextItem.value, direction);
+              const isValid = await store.setValueWithValidation(nextItem.value, direction);
               if (!isValid) return;
             } else {
-              store.setState("value", nextItem.value);
+              store.setValue(nextItem.value);
             }
 
             queueMicrotask(() => nextElement?.focus());
@@ -212,8 +238,8 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
       orientation,
       loop,
       isDisabled,
-      triggerProps.onKeyDown,
       store,
+      propsRef,
       itemValue,
       value,
       steps
@@ -221,11 +247,9 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
   );
 
   const onMouseDown = React.useCallback(
-    (event: React.MouseEvent<StepperTriggerElement>) => {
-      triggerProps.onMouseDown?.(event);
-      if (event.defaultPrevented) {
-        return;
-      }
+    (event: React.MouseEvent<TriggerElement>) => {
+      propsRef.current.onMouseDown?.(event);
+      if (event.defaultPrevented) return;
 
       isMouseClickRef.current = true;
 
@@ -235,7 +259,7 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
         focusContext.onItemFocus(triggerId);
       }
     },
-    [focusContext, triggerId, isDisabled, triggerProps.onMouseDown]
+    [focusContext, triggerId, isDisabled, propsRef]
   );
 
   const TriggerPrimitive = asChild ? Slot.Root : "button";
@@ -248,31 +272,24 @@ export function StepperTrigger({ asChild, disabled, className, ref, ...triggerPr
       aria-posinset={stepPosition}
       aria-selected={isActive}
       aria-setsize={stepCount}
-      // className={cn(
-      //   "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex items-center justify-center gap-3 rounded-md text-left transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      //   "not-has-[[data-slot=description]]:rounded-full not-has-[[data-slot=title]]:rounded-full",
-      //   className
-      // )}
-      className={cn(
-        "inline-flex w-full cursor-pointer items-center gap-3 rounded text-left transition-colors duration-500 outline-none",
-        "disabled:pointer-events-none",
-        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-        className
-      )}
       data-disabled={isDisabled ? "" : undefined}
       data-slot="stepper-trigger"
       data-state={dataState}
       disabled={isDisabled}
       id={triggerId}
+      role="tab"
+      tabIndex={isTabStop ? 0 : -1}
+      type="button"
+      {...props}
+      className={cn(
+        "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 inline-flex items-center justify-center gap-2 rounded text-left transition-all outline-none not-has-data-[slot=description]:rounded-full not-has-data-[slot=title]:rounded-full focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
       onClick={onClick}
       onFocus={onFocus}
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}
       ref={composedRef}
-      role="tab"
-      tabIndex={isTabStop ? 0 : -1}
-      type="button"
-      {...triggerProps}
     />
   );
 }

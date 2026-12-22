@@ -1,0 +1,80 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as TabsStories from "./tabs.stories";
+
+<Meta of={TabsStories} />
+
+<Title>Tabs</Title>
+<Subtitle>A set of panels shown one at a time, chosen from a list of tabs.</Subtitle>
+
+<Canvas of={TabsStories.TabsStory} />
+
+## When to use it
+
+- Related views of the same context sit at the same level: overview, analytics, settings.
+- The user switches between them without leaving the page.
+
+Use something else when:
+
+- The user should see several sections at once or open them one by one down the page — use an `Accordion`.
+- The views are steps of a process in a fixed order — use a `Stepper`.
+- The control switches a value or filter rather than a panel of content — use a `ToggleGroup`.
+- The items lead to other pages — use links, such as a `Sidebar` or a `Breadcrumb`.
+
+## Usage
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-system";
+```
+
+```tsx
+<Tabs defaultValue="account">
+  <TabsList>
+    <TabsTrigger value="account">Account</TabsTrigger>
+    <TabsTrigger value="password">Password</TabsTrigger>
+  </TabsList>
+  <TabsContent value="account">Account settings.</TabsContent>
+  <TabsContent value="password">Change your password.</TabsContent>
+</Tabs>
+```
+
+## Anatomy
+
+```text
+Tabs
+├── TabsList
+│   └── TabsTrigger
+└── TabsContent
+```
+
+## Examples
+
+### Line
+
+`variant="line"` on `TabsList` draws the tabs as underlined text instead of a filled bar.
+
+<Canvas of={TabsStories.LineVariant} />
+
+### Vertical
+
+`orientation="vertical"` puts the list beside the content.
+
+<Canvas of={TabsStories.VerticalOrientation} />
+
+### Disabled Tab
+
+<Canvas of={TabsStories.WithDisabled} />
+
+### With Icons
+
+<Canvas of={TabsStories.WithIcons} />
+
+## API Reference
+
+<ArgTypes of={TabsStories} />
+
+## Accessibility
+
+Built on the Radix UI Tabs primitive with the `tablist`, `tab` and `tabpanel` roles. Arrow keys move between
+tabs, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last tab, and <kbd>Tab</kbd> moves into the active
+panel.

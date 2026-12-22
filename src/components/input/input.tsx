@@ -2,8 +2,19 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type InputProps = React.ComponentProps<"input"> & { invalid?: boolean };
+export type InputProps = React.ComponentProps<"input"> & {
+  /**
+   * Marks the input as invalid: sets `aria-invalid` and shows the error styles.
+   * @default false
+   */
+  invalid?: boolean;
+};
 
+/**
+ * A styled native text input.
+ *
+ * @summary Lets the user enter a single line of text, such as a name, a number, an email address or a password.
+ */
 export function Input({ className, type, invalid = false, ...props }: InputProps) {
   return (
     <input

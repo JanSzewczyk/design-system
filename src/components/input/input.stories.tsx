@@ -4,7 +4,7 @@ import { Input } from "./input";
 const meta = preview.meta({
   component: Input,
   decorators: [(story) => <div className="max-w-lg">{story()}</div>],
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Input"
 });
 

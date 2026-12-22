@@ -1,24 +1,17 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type EmptyMediaProps = React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>;
+import { emptyMediaVariants } from "./empty-media.styles";
+import { type EmptyMediaVariantType } from "./empty-media.types";
 
-const emptyMediaVariants = cva(
-  "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
-  {
-    defaultVariants: {
-      variant: "default"
-    },
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "bg-muted text-foreground flex size-10 shrink-0 items-center justify-center rounded [&_svg:not([class*='size-'])]:size-6"
-      }
-    }
-  }
-);
+export type EmptyMediaProps = React.ComponentProps<"div"> & {
+  /**
+   * How the media is framed: bare, or inside a muted icon box.
+   * @default "default"
+   */
+  variant?: EmptyMediaVariantType;
+};
 
 export function EmptyMedia({ className, variant = "default", ...props }: EmptyMediaProps) {
   return (

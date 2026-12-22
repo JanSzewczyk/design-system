@@ -27,7 +27,7 @@ const meta = preview.meta({
     }
   },
   component: ColorSwatch,
-  tags: ["autodocs", "new"],
+  tags: ["autodocs"],
   title: "Components/Color Swatch"
 });
 

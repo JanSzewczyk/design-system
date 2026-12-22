@@ -1,0 +1,373 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as QuestionnaireStories from "./questionnaire.stories";
+
+<Meta of={QuestionnaireStories} />
+
+<Title>Questionnaire</Title>
+<Subtitle>A multi-step form with single-choice, multiple-choice, freeform and skippable questions.</Subtitle>
+
+<Canvas of={QuestionnaireStories.Playground} />
+
+<Controls of={QuestionnaireStories.Playground} />
+
+## When to use it
+
+- You ask a few related questions one at a time, such as onboarding, a setup wizard or a clarification from an agent.
+- Each question offers fixed answers, optionally with a free text alternative.
+- You need per-question validation, skipping or keyboard shortcuts.
+
+Use something else when:
+
+- All fields fit on one screen — build a form with `Field`.
+- You only show progress through steps you render yourself — use a `Stepper`.
+- There is a single choice inside a larger form — use a `RadioGroup` or a `Checkbox`.
+
+## Usage
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireDescription,
+  QuestionnaireError,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSkip,
+  QuestionnaireSubmit,
+  QuestionnaireTitle
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Questionnaire
+  onSubmit={(event) => {
+    event.preventDefault();
+    const answers = new FormData(event.currentTarget);
+  }}
+>
+  <QuestionnaireProgress />
+  <QuestionnaireItem name="timing" required>
+    <QuestionnaireTitle>When should work begin?</QuestionnaireTitle>
+    <QuestionnaireDescription>Choose a start date.</QuestionnaireDescription>
+    <QuestionnaireChoices>
+      <QuestionnaireChoice value="now">Start now</QuestionnaireChoice>
+      <QuestionnaireChoice value="later">Later</QuestionnaireChoice>
+    </QuestionnaireChoices>
+    <QuestionnaireError />
+  </QuestionnaireItem>
+  <QuestionnaireActions>
+    <QuestionnairePrevious />
+    <QuestionnaireSkip />
+    <QuestionnaireNext />
+    <QuestionnaireSubmit />
+  </QuestionnaireActions>
+</Questionnaire>
+```
+
+- The root is a native `form`: do not nest it in another form. Read answers from `FormData` with the item's `name`, using
+  `getAll` for `multiple` items. Skipped items are absent.
+- Pass `items` (names, `required`, `disabled`, choice values) to render progress, actions and shortcuts on the server
+  and to fix the item order.
+- Closing, persistence and branching belong to the surrounding page or dialog.
+
+## Anatomy
+
+Use the following composition to build a `Questionnaire`:
+
+```text
+Questionnaire
+├── QuestionnaireProgress
+├── QuestionnaireItem
+│   ├── QuestionnaireTitle
+│   ├── QuestionnaireDescription
+│   ├── QuestionnaireChoices
+│   │   ├── QuestionnaireChoice
+│   │   │   └── QuestionnaireChoiceDescription
+│   │   ├── QuestionnaireChoice
+│   │   └── QuestionnaireInput
+│   └── QuestionnaireError
+└── QuestionnaireActions
+    ├── QuestionnairePrevious
+    ├── QuestionnaireSkip
+    ├── QuestionnaireNext
+    └── QuestionnaireSubmit
+```
+
+## Examples
+
+### Multiple Selection
+
+Add `multiple` to a `QuestionnaireItem` to render its choices as checkboxes.
+
+<Canvas of={QuestionnaireStories.MultipleSelection} />
+
+### Freeform Answer
+
+Put a `QuestionnaireInput` after the fixed choices when the user can write their own answer.
+
+<Canvas of={QuestionnaireStories.FreeformAnswer} />
+
+### Explicit Skip
+
+`QuestionnaireSkip` shows on items without `required`. Read `onStatusChange` to tell a skipped item from a missing
+answer.
+
+<Canvas of={QuestionnaireStories.ExplicitSkip} />
+
+### Shortcuts
+
+Set `shortcuts` to `"letters"` or `"numbers"` to give each choice a key.
+
+<Canvas of={QuestionnaireStories.Shortcuts} />
+
+### Custom Validation
+
+Control the active item with `item` and `onItemChange`, mark it `invalid` and pass your message to
+`QuestionnaireError`.
+
+<Canvas of={QuestionnaireStories.CustomValidation} />
+
+### Controlled
+
+Keep the active item in your own state with `item` and `onItemChange`.
+
+<Canvas of={QuestionnaireStories.Controlled} />
+
+### Resumed
+
+Restore a draft with `defaultItem`, `defaultChecked` and `defaultValue`. A `reset` button returns to it.
+
+<Canvas of={QuestionnaireStories.Resumed} />
+
+### Conditional Items
+
+Set `disabled` on an item, both in `items` and on `QuestionnaireItem`, to leave it out of progress and navigation.
+
+<Canvas of={QuestionnaireStories.ConditionalItems} />
+
+### Disabled Navigation
+
+Actions stay enabled so that pressing them reveals validation. Pass `disabled` when you want them blocked until the
+question is answered.
+
+<Canvas of={QuestionnaireStories.DisabledNavigation} />
+
+### Custom Progress
+
+Give `QuestionnaireProgress` a `render` function to build your own indicator from `current` and `total`.
+
+<Canvas of={QuestionnaireStories.CustomProgress} />
+
+### Animated Items
+
+Animate the active item through its `data-active` attribute.
+
+<Canvas of={QuestionnaireStories.AnimatedItems} />
+
+### In a Card
+
+Render the title and description as card parts with `render`. A title that is not the item's `legend` needs an `id`
+referenced by `aria-labelledby` on the item.
+
+<Canvas of={QuestionnaireStories.InCard} />
+
+### In a Dialog
+
+The dialog owns opening and cancelling; the questionnaire owns the steps.
+
+<Canvas of={QuestionnaireStories.InDialog} />
+
+## API Reference
+
+Pick a part's tab for its props. Every part also accepts `className` and the props of its element.
+
+<ArgTypes of={QuestionnaireStories} />
+
+### QuestionnaireProgress
+
+The position among enabled items. Renders a `div` with `role="progressbar"`, "Question 1 of 3" by default.
+
+### QuestionnaireItem
+
+One question. Renders a `fieldset`.
+
+### QuestionnaireTitle
+
+The question. Renders a `legend`; `render` swaps the element.
+
+### QuestionnaireDescription
+
+Supporting text linked to the item. Renders a `p`; `render` swaps the element.
+
+### QuestionnaireChoices
+
+Layout for the answers. Renders a `div`.
+
+### QuestionnaireChoice
+
+A fixed answer: a `label` with a native radio or checkbox, an indicator and the shortcut key.
+
+### QuestionnaireChoiceDescription
+
+Secondary text of a choice. Renders a `span`.
+
+### QuestionnaireInput
+
+A free text answer. Renders an `input` inside a `div`.
+
+### QuestionnaireError
+
+The validation message of the item. Renders a `p`, hidden until validation fails.
+
+### QuestionnaireActions
+
+Lays out the navigation buttons. Renders a `div`.
+
+### QuestionnairePrevious
+
+Goes to the previous item; hidden on the first one. Renders a `button`, `outline` by default.
+
+### QuestionnaireSkip
+
+Skips an optional item. Renders a `button`, `outline` by default.
+
+### QuestionnaireNext
+
+Validates and goes on; hidden on the last item. Renders a `button`.
+
+### QuestionnaireSubmit
+
+Validates every item and submits; shown on the last item. Renders a submit `button`.
+
+### Types
+
+`QuestionnaireItemDefinition`, `QuestionnaireChoiceDefinition`, `QuestionnaireItemStatus`, `QuestionnaireShortcutMode`
+and `QuestionnaireInputType` are exported as types.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"questionnaire"</code> and <code>"questionnaire-&#123;part&#125;"</code> on every part; inside a choice{" "}
+        <code>"questionnaire-choice-input"</code>, <code>"-indicator"</code>, <code>"-indicator-dot"</code>,{" "}
+        <code>"-indicator-check"</code>, <code>"-label"</code>, <code>"-shortcut"</code>; around the input{" "}
+        <code>"questionnaire-input-wrapper"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-current</code>, <code>data-total</code>, <code>data-first</code>, <code>data-last</code></td>
+      <td>Position, on the root and progress</td>
+    </tr>
+    <tr>
+      <td><code>data-shortcuts</code></td>
+      <td><code>"letters" | "numbers"</code> on the root and choices</td>
+    </tr>
+    <tr>
+      <td><code>data-active</code>, <code>data-required</code>, <code>data-multiple</code></td>
+      <td>Present on the item when true</td>
+    </tr>
+    <tr>
+      <td><code>data-status</code></td>
+      <td><code>"unanswered" | "answered" | "skipped"</code> on the item and navigation buttons</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code>, <code>data-invalid</code></td>
+      <td>Present when true on items, choices and the input; <code>data-invalid</code> also on the error</td>
+    </tr>
+    <tr>
+      <td><code>data-type</code></td>
+      <td><code>"radio" | "checkbox"</code> on a choice</td>
+    </tr>
+    <tr>
+      <td><code>data-checked</code>, <code>data-unchecked</code></td>
+      <td>Selection state of a choice</td>
+    </tr>
+    <tr>
+      <td><code>data-shortcut</code></td>
+      <td>The key on a choice; <code>"Enter"</code> on an enabled Next or Submit</td>
+    </tr>
+    <tr>
+      <td><code>data-filled</code>, <code>data-empty</code></td>
+      <td>Whether the input holds an answer</td>
+    </tr>
+    <tr>
+      <td><code>data-visible</code>, <code>data-hidden</code></td>
+      <td>Whether a navigation button applies to the active item</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code>, <code>data-variant</code></td>
+      <td>Button size and variant of the navigation buttons</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+Each item is a `fieldset` named by its `legend`; the description and the active error are linked with
+`aria-describedby`, and invalid items and controls get `aria-invalid`. Choices are native radios and checkboxes. The
+error has `role="alert"`, progress is a named `progressbar`, and inactive items and buttons are hidden and inert.
+Moving between items focuses the new item; a failed validation focuses an answer control.
+
+- Give every `QuestionnaireInput` an accessible name with a label, `aria-label` or `aria-labelledby`. A placeholder is
+  not a label.
+- When `QuestionnaireTitle` is rendered as another element or sits inside a wrapper, give it an `id` and pass it to the
+  item's `aria-labelledby`.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves between answer controls and visible buttons.</td>
+    </tr>
+    <tr>
+      <td><kbd>↑</kbd> / <kbd>↓</kbd></td>
+      <td>Moves to the previous or next answer. Radios are also selected.</td>
+    </tr>
+    <tr>
+      <td><kbd>←</kbd></td>
+      <td>Goes to the previous item when focus is outside a radio or text field.</td>
+    </tr>
+    <tr>
+      <td><kbd>→</kbd></td>
+      <td>Goes to the next item when the active one is answered or skipped and focus is outside a radio or text field.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd></td>
+      <td>Selects a radio, toggles a checkbox or activates a button.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Continues from a selected choice or filled input; activates a button.</td>
+    </tr>
+    <tr>
+      <td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td>
+      <td>Validates and continues from anywhere, or submits the last item.</td>
+    </tr>
+    <tr>
+      <td>Shortcut letter or number</td>
+      <td>Selects the matching choice, except while typing in a text field.</td>
+    </tr>
+  </tbody>
+</table>

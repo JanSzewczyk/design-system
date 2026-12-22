@@ -17,13 +17,29 @@ type BadgeOverflowElement = React.ComponentRef<typeof BadgeOverflow>;
 
 export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
   (T extends object ? GetBadgeLabel<T> : Partial<GetBadgeLabel<T>>) & {
+    /** Items to show as badges, in order. */
     items: T[];
+    /**
+     * Number of lines the badges may fill before the rest are counted in the overflow badge.
+     * @default 1
+     */
     lineCount?: number;
+    /** Renders the badge for one item, given the item and its label. */
     renderBadge: (item: T, label: string) => React.ReactNode;
+    /** Renders the overflow badge for the number of hidden items. Defaults to a `+N` badge. */
     renderOverflow?: (count: number) => React.ReactNode;
+    /**
+     * Renders the single child element with the container's props instead of a `div`.
+     * @default false
+     */
     asChild?: boolean;
   };
 
+/**
+ * A wrapping row of badges limited to a set number of lines; badges that do not fit are replaced by a `+N` count.
+ *
+ * @summary Shows a long list of tags or labels in limited space.
+ */
 export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
   const {
     items,

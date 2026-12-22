@@ -54,6 +54,11 @@ export type CountingNumberProps = {
   format?: (value: number) => string;
 };
 
+/**
+ * A number that animates by counting from a start value to a target value.
+ *
+ * @summary Draws attention to a statistic or metric when it comes into view.
+ */
 export function CountingNumber({
   from = 0,
   to = 100,

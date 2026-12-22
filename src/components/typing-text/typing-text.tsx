@@ -103,6 +103,11 @@ export type TypingTextProps = Omit<MotionProps, "children"> & {
   inViewMargin?: UseInViewOptions["margin"];
 };
 
+/**
+ * Text that appears as if typed, character by character, with an optional cursor.
+ *
+ * @summary Animates a headline or a message for emphasis.
+ */
 export function TypingText({
   text,
   texts,

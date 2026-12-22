@@ -1,0 +1,212 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as AccordionStories from "./accordion.stories";
+
+<Meta of={AccordionStories} />
+
+<Title>Accordion</Title>
+<Subtitle>A vertically stacked set of headings that each expand to show a section of content.</Subtitle>
+
+<Canvas of={AccordionStories.Playground} />
+
+<Controls of={AccordionStories.Playground} />
+
+## When to use it
+
+- A page has several sections of related content and the user needs only one or a few of them: an FAQ, help, settings.
+- The headings alone tell the user which section to open.
+
+Use something else when:
+
+- There is a single section to show and hide — use a `Collapsible`.
+- The sections are views of the same context and one is always shown — use `Tabs`.
+- The sections are steps of a process in a fixed order — use a `Stepper`.
+- Most users need all of the content — show it on the page under plain headings.
+
+## Usage
+
+```tsx
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@szum-tech/design-system";
+```
+
+```tsx
+<Accordion type="single" collapsible defaultValue="item-1">
+  <AccordionItem value="item-1">
+    <AccordionTrigger>How do I reset my password?</AccordionTrigger>
+    <AccordionContent>Click "Forgot password" on the login page.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
+`type` is required, and every item needs its own `value`. With `type="single"`, add `collapsible` to let the user close
+the open item.
+
+## Anatomy
+
+Use the following composition to build an `Accordion`:
+
+```text
+Accordion
+├── AccordionItem
+│   ├── AccordionTrigger
+│   └── AccordionContent
+└── AccordionItem
+    ├── AccordionTrigger
+    └── AccordionContent
+```
+
+## Examples
+
+### Single
+
+`type="single"` shows one item at a time. `defaultValue` sets the item that is open at the start.
+
+<Canvas of={AccordionStories.Single} />
+
+### Multiple
+
+`type="multiple"` lets several items stay open. `defaultValue` and `value` take an array.
+
+<Canvas of={AccordionStories.Multiple} />
+
+### Always One Open
+
+Without `collapsible`, the open item of a `single` accordion closes only when another one opens.
+
+<Canvas of={AccordionStories.AlwaysOneOpen} />
+
+### With Disabled Item
+
+`disabled` on an `AccordionItem` blocks that item. On `Accordion` it blocks all of them.
+
+<Canvas of={AccordionStories.WithDisabledItem} />
+
+### With Borders
+
+Add `border` to the `Accordion` and horizontal padding to each `AccordionItem`.
+
+<Canvas of={AccordionStories.WithBorders} />
+
+### In a Card
+
+Put the accordion in a `CardContent`.
+
+<Canvas of={AccordionStories.InCard} />
+
+### Controlled
+
+Set `value` and `onValueChange` to open an item from your own code.
+
+<Canvas of={AccordionStories.Controlled} />
+
+### Growing Content
+
+An open item follows the height of its content, so you can load or add content while it is open.
+
+<Canvas of={AccordionStories.GrowingContent} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent to move the chevron to the left edge, and on a horizontal `Accordion` to reverse its arrow keys.
+
+<Canvas of={AccordionStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={AccordionStories} />
+
+### Accordion
+
+The root. It holds which items are open. Renders a `div`.
+
+### AccordionItem
+
+One section, identified by `value`. Renders a `div`.
+
+### AccordionTrigger
+
+The button that opens and closes its item, with the chevron. Renders a `button` inside an `h3`.
+
+### AccordionContent
+
+The section's content, animated on open and close. Renders a `div`; `className` goes to a second `div` inside it.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"accordion"</code>, <code>"accordion-item"</code>, <code>"accordion-trigger"</code>,
+        <code>"accordion-content"</code>, and <code>"accordion-trigger-icon"</code> on both chevrons
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"open" | "closed"</code> on the item, trigger and content</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Set on the item, trigger and content of a disabled item</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"vertical" | "horizontal"</code> on every part</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The accordion follows the WAI-ARIA accordion pattern. Each trigger is a `button` in a heading, with `aria-expanded` and
+`aria-controls`. The content has `role="region"` and takes its name from the trigger.
+
+- The heading is always an `h3`, so place the accordion under an `h2`.
+- When the open item cannot be closed, its trigger has `aria-disabled="true"`.
+- The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> skip disabled items.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens or closes the focused item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous focusable element.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Down</kbd> / <kbd>Arrow Up</kbd></td>
+      <td>Moves focus to the next or previous trigger and wraps around at the ends.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Right</kbd> / <kbd>Arrow Left</kbd></td>
+      <td>Does the same when <code>orientation="horizontal"</code>. In right-to-left, the direction is reversed.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd></td>
+      <td>Moves focus to the first trigger.</td>
+    </tr>
+    <tr>
+      <td><kbd>End</kbd></td>
+      <td>Moves focus to the last trigger.</td>
+    </tr>
+  </tbody>
+</table>

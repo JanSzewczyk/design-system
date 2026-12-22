@@ -16,13 +16,36 @@ import {
 } from "./timeline.types";
 
 export type TimelineProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with the timeline's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
+  /**
+   * Text direction. Defaults to the direction of the nearest `Direction` provider.
+   */
   dir?: TimelineDirection;
+  /**
+   * Direction the line runs in.
+   * @default "vertical"
+   */
   orientation?: TimelineOrientation;
+  /**
+   * Layout of the items: on one side of the line, or `alternate` on both sides.
+   * @default "default"
+   */
   variant?: TimelineVariant;
+  /**
+   * Zero-based index of the current item. Items before it are completed, items after it are pending.
+   */
   activeIndex?: number;
 };
 
+/**
+ * A list of events on a vertical or horizontal line, each with a dot, a time, a title and a description.
+ *
+ * @summary Shows events in chronological order or the progress of a process.
+ */
 export function Timeline({
   orientation = "vertical",
   variant = "default",

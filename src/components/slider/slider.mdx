@@ -1,0 +1,186 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Slider } from "./index";
+import * as SliderStories from "./slider.stories";
+
+<Meta of={SliderStories} />
+
+<Title>Slider</Title>
+<Subtitle>An input where the user selects one value, or a range, by dragging a thumb along a track.</Subtitle>
+
+<Canvas of={SliderStories.Playground} />
+
+<Controls of={SliderStories.Playground} />
+
+## When to use it
+
+- The value sits in a known range and an approximate choice is fine: volume, brightness, zoom, opacity.
+- The user benefits from seeing the value relative to the whole range.
+- Two thumbs select a range, such as a price or date filter.
+
+Use something else when:
+
+- The exact number matters or the range is very large — use an `Input` with `type="number"`.
+- There are only a few named options — use a `RadioGroup` or a `Select`.
+- The value is on or off — use a `Switch`.
+
+## Usage
+
+```tsx
+import { Slider } from "@szum-tech/design-system";
+```
+
+```tsx
+<Slider defaultValue={[50]} max={100} step={1} thumbLabels={["Volume"]} />
+```
+
+Values are always arrays, one entry per thumb, even for a single thumb. Always pass `value` or
+`defaultValue`: the slider renders one thumb per entry.
+
+## Anatomy
+
+`Slider` renders all of its parts for you, one thumb per value:
+
+```text
+Slider            data-slot="slider"
+├── Track         data-slot="slider-track"
+│   └── Range     data-slot="slider-range"
+├── Thumb         data-slot="slider-thumb"
+└── Thumb         data-slot="slider-thumb"
+```
+
+Style the slider with `className`, and its parts with `data-slot` selectors, for example
+`[&_[data-slot=slider-thumb]]:size-5`.
+
+## Examples
+
+### Range
+
+Pass two values to select a range between a minimum and a maximum.
+
+<Canvas of={SliderStories.Range} />
+
+### Multiple Thumbs
+
+Pass any number of values; each gets its own thumb.
+
+<Canvas of={SliderStories.MultipleThumbs} />
+
+### Vertical
+
+Set `orientation="vertical"` and give the slider a height.
+
+<Canvas of={SliderStories.Vertical} />
+
+### Controlled
+
+Keep the value in state with `value` and `onValueChange`, for example to show it next to a label.
+Use `onValueCommit` to save it only when the user lets go.
+
+<Canvas of={SliderStories.Controlled} />
+
+### Disabled
+
+<Canvas of={SliderStories.Disabled} />
+
+### Right to Left
+
+With `dir="rtl"` the range fills from the right and the arrow keys follow the reading direction.
+
+<Canvas of={SliderStories.RightToLeft} />
+
+### Inverted
+
+`inverted` fills the range from the end of the track, for values that count down.
+
+<Canvas of={SliderStories.Inverted} />
+
+### Price Range in a Form
+
+Inside a `form`, `name` submits each thumb's value. `minStepsBetweenThumbs` keeps the thumbs a number
+of steps apart.
+
+<Canvas of={SliderStories.PriceRangeInForm} />
+
+## API Reference
+
+### Slider
+
+The slider root. Renders a `span` and accepts all its props.
+
+<ArgTypes of={Slider} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"slider"</code> on the root, <code>"slider-track"</code>, <code>"slider-range"</code>, <code>"slider-thumb"</code> on the parts</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on every part</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on every part when <code>disabled</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The slider follows the WAI-ARIA slider pattern. Each thumb has `role="slider"` with `aria-valuenow`,
+`aria-valuemin`, `aria-valuemax` and `aria-orientation`, and is reachable with <kbd>Tab</kbd>.
+
+- Name every thumb with `thumbLabels`; a slider without them is announced only as "slider".
+- To name the whole slider as well, point `aria-labelledby` at a visible label.
+- A disabled slider sets `data-disabled` and cannot be focused.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd></td>
+      <td>Increases / decreases the value by one step. Reversed with <code>dir="rtl"</code> or <code>inverted</code>.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd></td>
+      <td>Increases / decreases the value by one step.</td>
+    </tr>
+    <tr>
+      <td><kbd>PageUp</kbd> / <kbd>PageDown</kbd></td>
+      <td>Increases / decreases the value by ten steps.</td>
+    </tr>
+    <tr>
+      <td><kbd>Shift</kbd> + <kbd>Arrow</kbd></td>
+      <td>Increases / decreases the value by ten steps.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd></td>
+      <td>Sets the focused thumb to <code>min</code>.</td>
+    </tr>
+    <tr>
+      <td><kbd>End</kbd></td>
+      <td>Sets the focused thumb to <code>max</code>.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the next thumb, then out of the slider.</td>
+    </tr>
+  </tbody>
+</table>

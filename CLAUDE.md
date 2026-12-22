@@ -49,7 +49,7 @@ npm test                 # Run all tests
 npm run test:unit        # Unit tests only (happy-dom)
 npm run test:storybook   # Storybook integration tests (Playwright)
 npm run test:coverage    # Generate coverage report
-npm run test:ci          # All tests with coverage (used in CI)
+npm run test:ci          # All tests with coverage, single run (CI runs unit and Storybook as separate jobs)
 npx playwright install --with-deps  # Install Playwright browsers (required for integration tests)
 ```
 
@@ -192,6 +192,8 @@ When adding new colors, add to both `:root` and `.dark`, then register in `@them
 }
 ```
 
+**Corner radius** — the design system uses sharp corners: always plain `rounded` (`--radius: 0.25rem`) for components, their items and nested parts. Never `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl` or `!` overrides of it, even when a ported shadcn/registry source uses them. `rounded-full` (avatars, pills, switches) and `rounded-none` stay allowed.
+
 **Data attribute selectors** in Tailwind — use `data-[state=on]:bg-accent`, `data-[orientation=vertical]:flex-col` (not `data-vertical:flex-col`). For group-based selectors use the named group pattern: `group/toggle-group` on root, `group-data-[orientation=horizontal]/toggle-group:` on items.
 
 ### Module Exports
@@ -208,6 +210,28 @@ When adding new colors, add to both `:root` and `.dark`, then register in `@them
 ```
 
 After creating a component, add it to `src/components/index.tsx`.
+
+### Component Documentation
+
+The Storybook components manifest (docgen) and the `*.mdx` pages are the source of the docs shipped for AI agents, so
+every new component needs both:
+
+- **JSDoc on the main component** (the one the stories `component:` points to): a description sentence (what it is)
+  and `@summary` (one sentence: what it is for). Every prop declared in the component's own props type gets a JSDoc
+  description, with `@default` when it has one.
+
+  ```typescript
+  /**
+   * A small inline label with a coloured background.
+   *
+   * @summary Labels an item with a short status, category or count.
+   */
+  export function Badge(...) {}
+  ```
+
+- **A `component-name.mdx` page** with a `## When to use it` section: when to use the component, then a
+  `Use something else when:` list that names the design-system component to use instead. Follow
+  `src/components/button/button.mdx`.
 
 ### Testing Strategy
 
@@ -270,9 +294,26 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 ## Build Process
 
 1. **tsup** bundles components, utils, hooks, contexts, icons separately
-2. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
-3. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
-4. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
+2. **tsup** (`tsup.cli.config.ts`) bundles the `szum-ds` CLI (`src/cli/`) to `dist/cli/index.js`
+3. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
+4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
+5. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
+
+## Agent Docs and CLI
+
+The package ships documentation and tooling for AI agents in consumer repositories:
+
+- `agent/` (published, gitignored) — built by `npm run build:agent-docs` after `npm run storybook:build`
+  (`src/scripts/build-agent-docs.ts`). `index.md` and `components/*.md` are generated from the Storybook components
+  manifest, the component `*.mdx` pages and the token CSS; `foundations.md` and `patterns/*.md` are written by hand in
+  `src/agent/`. A component's summary comes from its MDX `<Subtitle>` or a JSDoc `@summary`; "When to use it" sections
+  in the MDX page reach the agent as written.
+- `szum-ds check [paths]` — design-system rules for consumer code (native controls, palette and raw colors, radius
+  sizes, raw font sizes, inline styles, restricted imports). `szum-ds init` — adds the `AGENTS.md` block,
+  `@AGENTS.md` in `CLAUDE.md`, the `design@szum-tech` Claude Code plugin in `.claude/settings.json` and the
+  `ds:check` script.
+
+When a design rule changes, update `src/agent/foundations.md` and, if it can be checked, `src/cli/check.ts`.
 
 ## TypeScript Configuration
 
@@ -282,7 +323,7 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 ## CI/CD
 
-**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests, Storybook tests, Storybook build, library build, dependency review.
+**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests and Storybook tests (separate parallel jobs, coverage merged in a `report-coverage` job), Storybook build, library build, dependency review.
 
 **Publishing:** semantic-release on main branch, version bumps from conventional commits. Release tags must be reachable from `main`: semantic-release derives the last version from tags in `main`'s history, and a tag on a diverged commit makes every release fail with "tag already exists".
 
