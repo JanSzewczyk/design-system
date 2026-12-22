@@ -91,6 +91,27 @@ describe("szum-ds check", () => {
     expect(rules('const a = <Icon color="#3b82f6" />;')).toEqual(["no-raw-color:error"]);
   });
 
+  test("allows every value the ColorSwatch color expression can give, not other colors in it", () => {
+    expect(rules('const a = <ColorSwatch color={on ? "#fff" : "#000"} />;')).toEqual([]);
+    expect(rules('const a = <ColorSwatch color={saved ?? "#fff"} />;')).toEqual([]);
+    expect(rules("const a = <ColorSwatch color={`#fff`} />;")).toEqual([]);
+    expect(rules('const a = <ColorSwatch color={value === "#fff" ? value : other} />;')).toEqual([
+      "no-raw-color:error"
+    ]);
+    expect(rules('const a = <ColorSwatch color={pick(["#fff"])} />;')).toEqual(["no-raw-color:error"]);
+  });
+
+  test("recognises ColorSwatch by its import", () => {
+    const withImport = (statement: string, tag: string) => rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
+    expect(withImport('import { ColorSwatch as Swatch } from "@szum-tech/design-system";', "Swatch")).toEqual([]);
+    expect(withImport('import * as DS from "@szum-tech/design-system";', "DS.ColorSwatch")).toEqual([]);
+    expect(
+      withImport('import { ColorSwatch } from "@szum-tech/design-system/components/color-swatch";', "ColorSwatch")
+    ).toEqual([]);
+    expect(withImport('import { ColorSwatch } from "other-library";', "ColorSwatch")).toEqual(["no-raw-color:error"]);
+    expect(withImport('import * as Other from "other-library";', "Other.ColorSwatch")).toEqual(["no-raw-color:error"]);
+  });
+
   test("allows literal colors for the browser theme color", () => {
     const code = [
       'export const viewport = { themeColor: [{ color: "#ffffff", media: "(prefers-color-scheme: light)" }] };',

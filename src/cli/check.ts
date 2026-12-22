@@ -55,6 +55,7 @@ const FONT_SIZE_CLASS = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/[\w.-]+)?$/;
 const LITERAL_COLOR_KEYS = new Set(["themeColor", "theme_color", "background_color"]);
 // Props whose value is a color to show, not a styling choice.
 const COLOR_DATA_PROPS: Record<string, string> = { ColorSwatch: "color" };
+const DESIGN_SYSTEM_IMPORT = /^@szum-tech\/design-system(?:\/|$)/;
 const NON_CLASS_ATTRIBUTES = new Set(["href", "to", "id", "src", "alt", "title", "placeholder", "aria-label"]);
 
 /** The utility part of a class token: variants (`md:`, `[&>svg]:`), `!` and a leading `-` removed. */
@@ -157,6 +158,40 @@ function stringValue(node: unknown): string | undefined {
   return undefined;
 }
 
+/** The JSX attribute whose value the node is, directly or as a branch of a conditional, `??`/`||`/`&&` or template. */
+function attributeOfValue(node: Node, ancestors: Node[]): { attribute: Node; element: Node } | undefined {
+  let child = node;
+  for (let index = ancestors.length - 1; index > 0; index--) {
+    const ancestor = ancestors[index];
+    if (ancestor.type === "JSXAttribute") return { attribute: ancestor, element: ancestors[index - 1] };
+    const passesValue =
+      ancestor.type === "JSXExpressionContainer" ||
+      ancestor.type === "LogicalExpression" ||
+      ancestor.type === "TemplateLiteral" ||
+      (ancestor.type === "ConditionalExpression" && ancestor.test !== child);
+    if (!passesValue) return undefined;
+    child = ancestor;
+  }
+  return undefined;
+}
+
+/**
+ * Maps each imported name to the design-system export it stands for: `*` for a namespace import, `undefined` for an
+ * import from another package.
+ */
+function importedComponents(ast: Node): Map<string, string | undefined> {
+  const names = new Map<string, string | undefined>();
+  for (const statement of (ast.program as { body: Node[] }).body) {
+    if (statement.type !== "ImportDeclaration") continue;
+    const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
+    for (const specifier of statement.specifiers as Node[]) {
+      const exported = specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(specifier.imported);
+      names.set(nameOf(specifier.local) ?? "", fromDesignSystem ? exported : undefined);
+    }
+  }
+  return names;
+}
+
 /** Checks the source text of one file. */
 export function checkSource(file: string, text: string): Violation[] {
   const lines = text.split("\n");
@@ -185,6 +220,14 @@ export function checkSource(file: string, text: string): Violation[] {
     ];
   }
 
+  const imports = importedComponents(ast);
+  // A name that is not imported counts as the design-system component, so documentation snippets work.
+  const componentOf = (tag: string) => {
+    const [local, member] = tag.split(".");
+    if (member) return imports.get(local) === "*" ? member : undefined;
+    return imports.has(local) ? imports.get(local) : local;
+  };
+
   const violations: Violation[] = [];
   const report = (node: Node, found: Omit<Violation, "file" | "line" | "column">, offset = 0) => {
     const position = positionOf((node.start ?? 0) + offset);
@@ -196,10 +239,9 @@ export function checkSource(file: string, text: string): Violation[] {
     const parent = ancestors[ancestors.length - 1];
     const attribute = parent?.type === "JSXExpressionContainer" ? ancestors[ancestors.length - 2] : parent;
     if (attribute?.type === "JSXAttribute" && NON_CLASS_ATTRIBUTES.has(nameOf(attribute.name) ?? "")) return;
-    if (attribute?.type === "JSXAttribute") {
-      const element = ancestors[ancestors.indexOf(attribute) - 1];
-      if (COLOR_DATA_PROPS[nameOf(element?.name) ?? ""] === nameOf(attribute.name)) return;
-    }
+    const owner = attributeOfValue(node, ancestors);
+    const component = owner && componentOf(nameOf(owner.element.name) ?? "");
+    if (owner && component && COLOR_DATA_PROPS[component] === nameOf(owner.attribute.name)) return;
     if (RAW_COLOR_VALUE.test(value.trim())) {
       const themeColor = ancestors.some(
         (ancestor) => ancestor.type === "ObjectProperty" && LITERAL_COLOR_KEYS.has(nameOf(ancestor.key) ?? "")
