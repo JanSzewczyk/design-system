@@ -84,6 +84,13 @@ describe("szum-ds check", () => {
     expect(rules('const a = <a href="#add">Add</a>;')).toEqual([]);
   });
 
+  test("allows a raw color as the value a ColorSwatch shows, not in its other props", () => {
+    expect(rules('const a = <ColorSwatch color="#3b82f6" />;')).toEqual([]);
+    expect(rules('const a = <ColorSwatch color={"rgba(59, 130, 246, 0.5)"} />;')).toEqual([]);
+    expect(rules('const a = <ColorSwatch className="bg-[#fff]" color="#3b82f6" />;')).toEqual(["no-raw-color:error"]);
+    expect(rules('const a = <Icon color="#3b82f6" />;')).toEqual(["no-raw-color:error"]);
+  });
+
   test("allows literal colors for the browser theme color", () => {
     const code = [
       'export const viewport = { themeColor: [{ color: "#ffffff", media: "(prefers-color-scheme: light)" }] };',
