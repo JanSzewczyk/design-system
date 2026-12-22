@@ -1,8 +1,9 @@
 import useEmblaCarousel from "embla-carousel-react";
 import * as React from "react";
 
+import { cn } from "~/utils";
+
 import { type CarouselApi, CarouselContext, type CarouselOptions, type CarouselPlugin } from "./carousel.context";
-import { carouselVariants } from "./carousel.styles";
 
 export type CarouselProps = React.ComponentProps<"div"> & {
   /** Embla Carousel options, such as `loop` or `align`. The axis comes from `orientation`. */
@@ -101,7 +102,7 @@ export function Carousel({
     >
       <div
         aria-roledescription="carousel"
-        className={carouselVariants({ className, orientation })}
+        className={cn("relative", className)}
         data-slot="carousel"
         onKeyDownCapture={handleKeyDown}
         role="region"
