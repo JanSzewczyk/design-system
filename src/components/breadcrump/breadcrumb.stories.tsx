@@ -2,6 +2,7 @@ import { ChevronDownIcon, DotIcon } from "lucide-react";
 
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
+import { Button } from "../button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +30,64 @@ const meta = preview.meta({
     BreadcrumbPage,
     BreadcrumbSeparator
   },
+  tags: ["new", "!autodocs"],
   title: "Components/Breadcrumb"
+});
+
+// ---------------------------------------------------------------------------
+// Playground
+// ---------------------------------------------------------------------------
+
+export const Playground = meta.story({
+  args: { className: "" },
+  render: (args) => (
+    <Breadcrumb {...args}>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <a href="#">Home</a>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon-sm" variant="ghost">
+                <BreadcrumbEllipsis />
+                <span className="sr-only">Toggle menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuGroup>
+                <DropdownMenuItem>Documentation</DropdownMenuItem>
+                <DropdownMenuItem>Themes</DropdownMenuItem>
+                <DropdownMenuItem>GitHub</DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <a href="#">Components</a>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+});
+
+Playground.test("Clicking the ellipsis button opens the menu with the hidden levels", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Toggle menu" }));
+  await waitFor(async () => {
+    await expect(screen.getByRole("menuitem", { name: "Documentation" })).toBeVisible();
+  });
+  await expect(screen.getByRole("menuitem", { name: "Themes" })).toBeVisible();
+  await expect(screen.getByRole("menuitem", { name: "GitHub" })).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------
@@ -137,10 +195,10 @@ export const WithDropdown = meta.story({
         <BreadcrumbItem>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-1" type="button">
+              <Button size="sm" variant="ghost">
                 Components
-                <ChevronDownIcon className="size-3.5" />
-              </button>
+                <ChevronDownIcon data-icon="inline-end" />
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuGroup>
@@ -232,4 +290,86 @@ Collapsed.test("Ellipsis is hidden from assistive technology", async () => {
   const ellipsis = document.querySelector('[data-slot="breadcrumb-ellipsis"]');
   await expect(ellipsis).toHaveAttribute("aria-hidden", "true");
   await expect(ellipsis).toHaveAttribute("role", "presentation");
+});
+
+// ---------------------------------------------------------------------------
+// Link Component
+// ---------------------------------------------------------------------------
+
+export const LinkComponent = meta.story({
+  render: () => (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <a href="/">Home</a>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <a href="/components">Components</a>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+});
+
+LinkComponent.test("asChild renders the child link with its own href", async ({ canvas }) => {
+  const link = canvas.getByRole("link", { name: "Components" });
+  await expect(link).toHaveAttribute("href", "/components");
+  await expect(link).toHaveAttribute("data-slot", "breadcrumb-link");
+});
+
+// ---------------------------------------------------------------------------
+// Right to Left
+// ---------------------------------------------------------------------------
+
+export const RightToLeft = meta.story({
+  render: () => (
+    <Breadcrumb dir="rtl" lang="ar">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <a href="/">الرئيسية</a>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <DropdownMenu dir="rtl">
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" variant="ghost">
+                المكونات
+                <ChevronDownIcon data-icon="inline-end" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem>التوثيق</DropdownMenuItem>
+                <DropdownMenuItem>السمات</DropdownMenuItem>
+                <DropdownMenuItem>جيت هاب</DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>مسار التنقل</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+});
+
+RightToLeft.test("Default separator icons are mirrored", async ({ canvasElement }) => {
+  const icons = canvasElement.querySelectorAll('[data-slot="breadcrumb-separator"] > svg');
+  await expect(icons).toHaveLength(2);
+  for (const icon of Array.from(icons)) {
+    await expect(getComputedStyle(icon).rotate).toBe("180deg");
+  }
 });

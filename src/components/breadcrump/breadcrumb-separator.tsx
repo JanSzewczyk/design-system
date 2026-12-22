@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "~/utils";
@@ -12,7 +12,7 @@ export function BreadcrumbSeparator({ children, className, ...props }: React.Com
       role="presentation"
       {...props}
     >
-      {children ?? <ChevronRight />}
+      {children ?? <ChevronRightIcon className="rtl:rotate-180" />}
     </li>
   );
 }
