@@ -129,6 +129,20 @@ Playground.test("The clickable area extends past the circle", async ({ canvas })
   await expect(document.elementFromPoint(right + 10, top + height / 2)).toBe(radio);
 });
 
+Playground.test("The dot is dark in the dark theme", async ({ canvas, canvasElement }) => {
+  canvasElement.classList.add("dark");
+  const dot = canvas.getByRole("radio", { checked: true }).querySelector("[data-slot=radio-group-indicator] > span");
+  const background = document.createElement("div");
+  background.className = "bg-background";
+  canvasElement.append(background);
+  try {
+    await expect(getComputedStyle(dot as Element).backgroundColor).toBe(getComputedStyle(background).backgroundColor);
+  } finally {
+    background.remove();
+    canvasElement.classList.remove("dark");
+  }
+});
+
 export const Description = meta.story({
   render: () => (
     <RadioGroup aria-label="Density" className="w-fit" defaultValue="comfortable">

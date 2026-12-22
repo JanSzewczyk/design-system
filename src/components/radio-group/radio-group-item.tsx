@@ -47,7 +47,7 @@ export function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
         className="flex size-4 items-center justify-center"
         data-slot="radio-group-indicator"
       >
-        <span className="bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+        <span className="bg-primary-foreground dark:bg-background absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );
