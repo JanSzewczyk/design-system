@@ -2,9 +2,10 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type MarqueeProps = React.ComponentPropsWithoutRef<"div"> & {
+export type MarqueeProps = React.ComponentProps<"div"> & {
   /**
-   * Optional CSS class name to apply custom styles
+   * CSS classes for the root. Set `--duration` (one loop, `40s`) and `--gap` (space between items, `1rem`) here,
+   * e.g. `[--duration:20s] [--gap:2rem]`.
    */
   className?: string;
   /**
@@ -13,7 +14,7 @@ export type MarqueeProps = React.ComponentPropsWithoutRef<"div"> & {
    */
   reverse?: boolean;
   /**
-   * Whether to pause the animation on hover
+   * Whether to pause the animation while the pointer is over the marquee or the focus is in it
    * @default false
    */
   pauseOnHover?: boolean;
@@ -27,20 +28,23 @@ export type MarqueeProps = React.ComponentPropsWithoutRef<"div"> & {
    */
   vertical?: boolean;
   /**
-   * Number of times to repeat the content
+   * Number of times to repeat the content. Raise it when the content is too short to fill the marquee. Screen readers
+   * read only the first copy.
    * @default 4
    */
   repeat?: number;
   /**
-   * ARIA label for accessibility
+   * Accessible name of the marquee, read by screen readers
    */
   ariaLabel?: string;
   /**
-   * ARIA live region politeness
+   * Whether screen readers announce changes of the content
+   * @default "off"
    */
   ariaLive?: "off" | "polite" | "assertive";
   /**
-   * ARIA role
+   * ARIA role of the root
+   * @default "region"
    */
   ariaRole?: string;
 };
@@ -62,11 +66,10 @@ export function Marquee({
   ariaRole = "region",
   ...props
 }: MarqueeProps) {
-  const marqueeRef = React.useRef<HTMLDivElement>(null);
+  const repeatCount = Math.max(0, Math.floor(repeat));
 
   return (
     <div
-      {...props}
       aria-label={ariaLabel}
       aria-live={ariaLive}
       className={cn(
@@ -77,32 +80,27 @@ export function Marquee({
         },
         className
       )}
+      data-orientation={vertical ? "vertical" : "horizontal"}
       data-slot="marquee"
-      ref={marqueeRef}
       role={ariaRole}
       tabIndex={0}
+      {...props}
     >
-      {React.useMemo(
-        () => (
-          <>
-            {Array.from({ length: repeat }, (_, i) => (
-              <div
-                className={cn(
-                  "flex shrink-0 justify-around gap-(--gap)",
-                  !vertical ? "animate-marquee flex-row" : "animate-marquee-vertical flex-col",
-                  pauseOnHover && "group-hover:paused",
-                  reverse && "direction-reverse"
-                )}
-                // biome-ignore lint/suspicious/noArrayIndexKey: repeated copies of the same children are positional
-                key={i}
-              >
-                {children}
-              </div>
-            ))}
-          </>
-        ),
-        [repeat, children, vertical, pauseOnHover, reverse]
-      )}
+      {Array.from({ length: repeatCount }, (_, i) => (
+        <div
+          aria-hidden={i > 0 || undefined}
+          className={cn("flex shrink-0 justify-around gap-(--gap) motion-reduce:animate-none", {
+            "animate-marquee flex-row": !vertical,
+            "animate-marquee-vertical flex-col": vertical,
+            "direction-reverse": reverse,
+            "group-focus-within:paused group-hover:paused": pauseOnHover
+          })}
+          // biome-ignore lint/suspicious/noArrayIndexKey: repeated copies of the same children are positional
+          key={i}
+        >
+          {children}
+        </div>
+      ))}
     </div>
   );
 }
