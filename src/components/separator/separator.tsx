@@ -3,7 +3,26 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type SeparatorProps = React.ComponentProps<typeof SeparatorPrimitive.Root>;
+type PrimitiveSeparatorProps = React.ComponentProps<typeof SeparatorPrimitive.Root>;
+
+export type SeparatorProps = Omit<PrimitiveSeparatorProps, "asChild" | "decorative" | "orientation"> & {
+  /**
+   * Renders the single child element with the separator's props and styles instead of a `div`.
+   * @default false
+   */
+  asChild?: PrimitiveSeparatorProps["asChild"];
+  /**
+   * Hides the line from assistive technology. Set it when the line is only visual and the content reads the same
+   * without it.
+   * @default false
+   */
+  decorative?: PrimitiveSeparatorProps["decorative"];
+  /**
+   * Direction of the line. A vertical line takes its height from a flex parent.
+   * @default "horizontal"
+   */
+  orientation?: PrimitiveSeparatorProps["orientation"];
+};
 
 /**
  * A horizontal or vertical line between pieces of content.
