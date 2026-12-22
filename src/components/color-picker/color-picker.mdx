@@ -1,0 +1,261 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ColorPickerStories from "./color-picker.stories";
+
+<Meta of={ColorPickerStories} />
+
+<Title>Color Picker</Title>
+<Subtitle>A colour picker with a colour area, hue and alpha sliders, a format select and inputs, shown in a popover or inline.</Subtitle>
+
+<Canvas of={ColorPickerStories.Playground} />
+
+<Controls of={ColorPickerStories.Playground} />
+
+## When to use it
+
+- The user can choose any colour, such as a brand colour, a label colour or a chart series.
+- The user needs an exact value and may paste it as HEX or type RGB, HSL or HSB channels.
+- Transparency is part of the choice.
+
+Use something else when:
+
+- You only show a colour — use a `ColorSwatch`.
+- The user picks from a short, fixed set of colours — use a `RadioGroup` or a `Select`.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  ColorPicker,
+  ColorPickerAlphaSlider,
+  ColorPickerArea,
+  ColorPickerContent,
+  ColorPickerEyeDropper,
+  ColorPickerFormatSelect,
+  ColorPickerHueSlider,
+  ColorPickerInput,
+  ColorPickerSwatch,
+  ColorPickerTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<ColorPicker defaultValue="#3b82f6">
+  <ColorPickerTrigger asChild>
+    <Button variant="outline">
+      <ColorPickerSwatch className="size-4" />
+      Pick a color
+    </Button>
+  </ColorPickerTrigger>
+  <ColorPickerContent>
+    <ColorPickerArea />
+    <ColorPickerHueSlider />
+    <ColorPickerAlphaSlider />
+    <div className="flex items-center gap-2">
+      <ColorPickerFormatSelect />
+      <ColorPickerInput />
+    </div>
+  </ColorPickerContent>
+</ColorPicker>
+```
+
+- Use `defaultValue` for a starting colour. With `value`, the picker shows only what you pass, so update it in
+  `onValueChange`. The same goes for `open` and `format`.
+- `onValueChange` returns a string in the current format, so it can be `#3b82f6` or `rgb(59, 130, 246)`. HEX values do not
+  include alpha: use another format when you need to store transparency.
+- In a form, keep the colour in your form state with `value` and `onValueChange`. The hidden input behind `name` stays
+  empty until the colour changes.
+
+### Reading the state
+
+`useColorPicker` reads the state of the closest `ColorPicker`, for a part of your own. It takes a selector over `color`
+(RGB with alpha), `hsv`, `format` and `open`:
+
+```tsx
+function AlphaLabel() {
+  const alpha = useColorPicker((state) => state.color.a);
+  return <span>{Math.round(alpha * 100)}%</span>;
+}
+```
+
+Return a value from the state or a primitive, not a new object. `useColorPickerStore` is the deprecated name of this hook.
+
+## Anatomy
+
+Use the following composition to build `ColorPicker`:
+
+```text
+ColorPicker
+├── ColorPickerTrigger
+│   └── ColorPickerSwatch
+└── ColorPickerContent
+    ├── ColorPickerArea
+    ├── ColorPickerEyeDropper
+    ├── ColorPickerHueSlider
+    ├── ColorPickerAlphaSlider
+    ├── ColorPickerFormatSelect
+    └── ColorPickerInput
+```
+
+With `inline`, leave out `ColorPickerTrigger` and `ColorPickerContent` and place the parts directly in `ColorPicker`.
+
+## Examples
+
+### Inline Color Picker
+
+`inline` renders the parts in place instead of in a popover.
+
+<Canvas of={ColorPickerStories.InlineColorPicker} />
+
+### Controlled State
+
+Control the colour with `value` and `onValueChange`, and the popover with `open` and `onOpenChange`. Changing `value` from
+outside, such as with a preset, does not call `onValueChange`.
+
+<Canvas of={ColorPickerStories.ControlledState} />
+
+### With Form
+
+Connect the picker to a form library through `value` and `onValueChange`. Put the label's `htmlFor` id on the trigger.
+
+<Canvas of={ColorPickerStories.WithForm} />
+
+### Formats
+
+`defaultFormat` sets the fields shown first: `hex`, `rgb`, `hsl` or `hsb`.
+
+<Canvas of={ColorPickerStories.Formats} />
+
+### Without Alpha
+
+Leave out `ColorPickerAlphaSlider` and set `withoutAlpha` on `ColorPickerInput` when the colour is always opaque.
+
+<Canvas of={ColorPickerStories.WithoutAlpha} />
+
+### Disabled
+
+`disabled` on the root disables every part.
+
+<Canvas of={ColorPickerStories.Disabled} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={ColorPickerStories} />
+
+### ColorPicker
+
+Holds the colour, the format and the open state. Renders a `div`, and a hidden input inside a form.
+
+### ColorPickerTrigger
+
+Opens the popover. Renders a `Button`, or your element with `asChild`.
+
+### ColorPickerSwatch
+
+Shows the current colour, with a checkerboard behind a transparent one. Renders a `div`.
+
+### ColorPickerContent
+
+The popover's panel, or a plain `div` with `inline`. It also accepts the props of `PopoverContent`, such as `side` and
+`align`.
+
+### ColorPickerArea
+
+The two-dimensional area: saturation from left to right, brightness from bottom to top. Renders a `div`.
+
+### ColorPickerEyeDropper
+
+A button that picks a colour from the screen. It renders nothing in browsers without the EyeDropper API, such as Firefox
+and Safari.
+
+### ColorPickerHueSlider
+
+A slider for the hue, from 0 to 360 degrees. It sets `value`, `max`, `step` and `disabled` itself, so passing them has no
+effect.
+
+### ColorPickerAlphaSlider
+
+A slider for the opacity, from 0 to 100 percent. It sets `value`, `max`, `step` and `disabled` itself, as the hue slider
+does.
+
+### ColorPickerFormatSelect
+
+A select with the formats HEX, RGB, HSL and HSB.
+
+### ColorPickerInput
+
+A field for the HEX value or one field per channel, and one for alpha. Valid input changes the colour while the user
+types. Unfinished or out-of-range input returns to the current value when the field loses focus.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"color-picker"</code>, <code>"color-picker-trigger"</code>, <code>"color-picker-swatch"</code>, <code>"color-picker-content"</code>, <code>"color-picker-area"</code>, <code>"color-picker-eye-dropper"</code>, <code>"color-picker-hue-slider"</code>, <code>"color-picker-alpha-slider"</code>, <code>"color-picker-format-select"</code>, <code>"color-picker-input"</code>, <code>"color-picker-input-wrapper"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"open" | "closed"</code> on the trigger and the popover's panel</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Set on the hue and alpha sliders and the format select while the picker is disabled</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The popover's panel has `role="dialog"`. The swatch has `role="img"` and names the current colour, such as "Current color:
+#3b82f6". The sliders are named "Hue" and "Alpha", the format select "Color format", and each field names its channel.
+
+- With `asChild`, make the trigger an element that takes focus, such as a `Button`. A bare `ColorPickerSwatch` cannot be
+  reached with the keyboard.
+- Give a trigger that shows only a swatch an `aria-label`.
+- `ColorPickerArea` works only with a pointer. Always render `ColorPickerInput` next to it, so that keyboard users can set
+  every colour.
+- To translate the names, set `aria-label` on the sliders, the eye dropper and the format select.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous control.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens the popover when the trigger has focus.</td>
+    </tr>
+    <tr>
+      <td><kbd>Escape</kbd></td>
+      <td>Closes the popover and returns focus to the trigger.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow keys</kbd></td>
+      <td>Change the focused hue or alpha slider by one step.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>Set the focused slider to its lowest or highest value.</td>
+    </tr>
+  </tbody>
+</table>

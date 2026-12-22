@@ -6,14 +6,18 @@ import { cn } from "~/utils";
 
 import { COLOR_PICKER_INPUT_NAME } from "./color-picker.constants";
 import { useColorPickerContext } from "./color-picker.context";
-import { useColorPickerStore, useColorPickerStoreContext } from "./color-picker.store";
+import { selectors, useColorPickerStoreContext, useStore } from "./color-picker.store";
 import { inputGroupItemVariants } from "./color-picker.styles";
 import { type ColorPickerContextValue, type ColorValue, type HSVColorValue } from "./color-picker.types";
 import { hslToRgb, hsvToRgb, parseColorString, rgbToHex, rgbToHsl, rgbToHsv } from "./color-picker.utils";
 
-type InputElement = React.ComponentRef<typeof Input>;
+type InputElement = HTMLInputElement;
 
 export type ColorPickerInputProps = Omit<React.ComponentProps<typeof Input>, "value" | "onChange" | "color"> & {
+  /**
+   * Hides the alpha field.
+   * @default false
+   */
   withoutAlpha?: boolean;
 };
 
@@ -21,15 +25,13 @@ export function ColorPickerInput(props: ColorPickerInputProps) {
   const store = useColorPickerStoreContext(COLOR_PICKER_INPUT_NAME);
   const context = useColorPickerContext(COLOR_PICKER_INPUT_NAME);
 
-  const color = useColorPickerStore((state) => state.color);
-  const format = useColorPickerStore((state) => state.format);
-  const hsv = useColorPickerStore((state) => state.hsv);
+  const color = useStore(store, selectors.color);
+  const format = useStore(store, selectors.format);
+  const hsv = useStore(store, selectors.hsv);
 
   const onColorChange = React.useCallback(
-    (newColor: ColorValue) => {
-      const newHsv = rgbToHsv(newColor);
-      store.setColor(newColor);
-      store.setHsv(newHsv);
+    (newColor: ColorValue, newHsv = rgbToHsv(newColor)) => {
+      store.setColor(newColor, newHsv);
     },
     [store]
   );
@@ -53,21 +55,34 @@ export function ColorPickerInput(props: ColorPickerInputProps) {
 
 interface InputGroupItemProps extends React.ComponentProps<typeof Input>, VariantProps<typeof inputGroupItemVariants> {}
 
-function InputGroupItem({ className, position, ...props }: InputGroupItemProps) {
+function InputGroupItem({ className, position, value, onChange, onBlur, ...props }: InputGroupItemProps) {
+  const [draft, setDraft] = React.useState<string | null>(null);
+
   return (
-    <Input className={cn(inputGroupItemVariants({ className, position }))} data-slot="color-picker-input" {...props} />
+    <Input
+      className={cn(inputGroupItemVariants({ className, position }))}
+      data-slot="color-picker-input"
+      {...props}
+      onBlur={(event) => {
+        setDraft(null);
+        onBlur?.(event);
+      }}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        onChange?.(event);
+      }}
+      value={draft ?? value}
+    />
   );
 }
 
 interface FormatInputProps extends ColorPickerInputProps {
   color: ColorValue;
-  onColorChange: (color: ColorValue) => void;
+  onColorChange: (color: ColorValue, hsv?: HSVColorValue) => void;
   context: ColorPickerContextValue;
 }
 
-function HexInput(props: FormatInputProps) {
-  const { color, onColorChange, context, withoutAlpha, className, ...inputProps } = props;
-
+function HexInput({ color, onColorChange, context, withoutAlpha, className, ...props }: FormatInputProps) {
   const hexValue = rgbToHex(color);
   const alphaValue = Math.round((color?.a ?? 1) * 100);
 
@@ -97,7 +112,7 @@ function HexInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Hex color value"
         position="isolated"
-        {...inputProps}
+        {...props}
         className={cn("font-code", className)}
         disabled={context.disabled}
         onChange={onHexChange}
@@ -112,7 +127,7 @@ function HexInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Hex color value"
         position="first"
-        {...inputProps}
+        {...props}
         className="font-code flex-1"
         disabled={context.disabled}
         onChange={onHexChange}
@@ -122,7 +137,7 @@ function HexInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Alpha transparency percentage"
         position="last"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -137,9 +152,7 @@ function HexInput(props: FormatInputProps) {
   );
 }
 
-function RgbInput(props: FormatInputProps) {
-  const { color, onColorChange, context, withoutAlpha, className, ...inputProps } = props;
-
+function RgbInput({ color, onColorChange, context, withoutAlpha, className, ...props }: FormatInputProps) {
   const rValue = Math.round(color?.r ?? 0);
   const gValue = Math.round(color?.g ?? 0);
   const bValue = Math.round(color?.b ?? 0);
@@ -158,11 +171,11 @@ function RgbInput(props: FormatInputProps) {
   );
 
   return (
-    <div className={cn("flex flex-1 items-center", className)} data-slot="color-picker-input-wrapper">
+    <div className={cn("flex items-center", className)} data-slot="color-picker-input-wrapper">
       <InputGroupItem
         aria-label="Red color component (0-255)"
         position="first"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -176,7 +189,7 @@ function RgbInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Green color component (0-255)"
         position="middle"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -190,7 +203,7 @@ function RgbInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Blue color component (0-255)"
         position={withoutAlpha ? "last" : "middle"}
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -205,7 +218,7 @@ function RgbInput(props: FormatInputProps) {
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
-          {...inputProps}
+          {...props}
           className="w-14"
           disabled={context.disabled}
           inputMode="numeric"
@@ -221,9 +234,7 @@ function RgbInput(props: FormatInputProps) {
   );
 }
 
-function HslInput(props: FormatInputProps) {
-  const { color, onColorChange, context, withoutAlpha, className, ...inputProps } = props;
-
+function HslInput({ color, onColorChange, context, withoutAlpha, className, ...props }: FormatInputProps) {
   const hsl = React.useMemo(() => rgbToHsl(color), [color]);
   const alphaValue = Math.round((color?.a ?? 1) * 100);
 
@@ -254,7 +265,7 @@ function HslInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Hue degree (0-360)"
         position="first"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -268,7 +279,7 @@ function HslInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Saturation percentage (0-100)"
         position="middle"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -282,7 +293,7 @@ function HslInput(props: FormatInputProps) {
       <InputGroupItem
         aria-label="Lightness percentage (0-100)"
         position={withoutAlpha ? "last" : "middle"}
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -297,7 +308,7 @@ function HslInput(props: FormatInputProps) {
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
-          {...inputProps}
+          {...props}
           className="w-14"
           disabled={context.disabled}
           inputMode="numeric"
@@ -317,9 +328,7 @@ interface HsbInputProps extends Omit<FormatInputProps, "color"> {
   hsv: HSVColorValue;
 }
 
-function HsbInput(props: HsbInputProps) {
-  const { hsv, onColorChange, context, withoutAlpha, className, ...inputProps } = props;
-
+function HsbInput({ hsv, onColorChange, context, withoutAlpha, className, ...props }: HsbInputProps) {
   const alphaValue = Math.round((hsv?.a ?? 1) * 100);
 
   const onHsvChannelChange = React.useCallback(
@@ -327,8 +336,7 @@ function HsbInput(props: HsbInputProps) {
       const value = Number.parseInt(event.target.value, 10);
       if (!Number.isNaN(value) && value >= 0 && value <= max) {
         const newHsv = { ...hsv, [channel]: value };
-        const newColor = hsvToRgb(newHsv);
-        onColorChange(newColor);
+        onColorChange(hsvToRgb(newHsv), newHsv);
       }
     },
     [hsv, onColorChange]
@@ -338,8 +346,8 @@ function HsbInput(props: HsbInputProps) {
     (event: React.ChangeEvent<InputElement>) => {
       const value = Number.parseInt(event.target.value, 10);
       if (!Number.isNaN(value) && value >= 0 && value <= 100) {
-        const currentColor = hsvToRgb(hsv);
-        onColorChange({ ...currentColor, a: value / 100 });
+        const newHsv = { ...hsv, a: value / 100 };
+        onColorChange(hsvToRgb(newHsv), newHsv);
       }
     },
     [hsv, onColorChange]
@@ -350,7 +358,7 @@ function HsbInput(props: HsbInputProps) {
       <InputGroupItem
         aria-label="Hue degree (0-360)"
         position="first"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -364,7 +372,7 @@ function HsbInput(props: HsbInputProps) {
       <InputGroupItem
         aria-label="Saturation percentage (0-100)"
         position="middle"
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -378,7 +386,7 @@ function HsbInput(props: HsbInputProps) {
       <InputGroupItem
         aria-label="Brightness percentage (0-100)"
         position={withoutAlpha ? "last" : "middle"}
-        {...inputProps}
+        {...props}
         className="w-14"
         disabled={context.disabled}
         inputMode="numeric"
@@ -393,7 +401,7 @@ function HsbInput(props: HsbInputProps) {
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
-          {...inputProps}
+          {...props}
           className="w-14"
           disabled={context.disabled}
           inputMode="numeric"

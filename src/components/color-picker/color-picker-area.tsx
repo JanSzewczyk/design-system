@@ -2,59 +2,58 @@ import { Slot as SlotPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { useComposedRefs } from "~/hooks";
-import { useAsRef } from "~/hooks/use-as-ref";
 import { cn } from "~/utils";
 
 import { COLOR_PICKER_AREA_NAME } from "./color-picker.constants";
 import { useColorPickerContext } from "./color-picker.context";
-import { useColorPickerStore, useColorPickerStoreContext } from "./color-picker.store";
-import { hsvToRgb } from "./color-picker.utils";
+import { selectors, useColorPickerStoreContext, useStore } from "./color-picker.store";
+import { type HSVColorValue } from "./color-picker.types";
+import { clamp, hsvToRgb } from "./color-picker.utils";
 
 type AreaElement = HTMLDivElement;
 
 export type ColorPickerAreaProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with the part's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function ColorPickerArea(props: ColorPickerAreaProps) {
-  const {
-    asChild,
-    onPointerDown: onPointerDownProp,
-    onPointerMove: onPointerMoveProp,
-    onPointerUp: onPointerUpProp,
-    className,
-    ref,
-    ...areaProps
-  } = props;
-
-  const propsRef = useAsRef({
-    onPointerDown: onPointerDownProp,
-    onPointerMove: onPointerMoveProp,
-    onPointerUp: onPointerUpProp
-  });
-
+export function ColorPickerArea({
+  asChild,
+  onPointerDown: onPointerDownProp,
+  onPointerMove: onPointerMoveProp,
+  onPointerUp: onPointerUpProp,
+  className,
+  ref,
+  ...props
+}: ColorPickerAreaProps) {
   const context = useColorPickerContext(COLOR_PICKER_AREA_NAME);
   const store = useColorPickerStoreContext(COLOR_PICKER_AREA_NAME);
-  const hsv = useColorPickerStore((state) => state.hsv);
+
+  const hsv = useStore(store, selectors.hsv);
 
   const isDraggingRef = React.useRef(false);
-  const areaRef = React.useRef<AreaElement>(null);
+  const areaRef = React.useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(ref, areaRef);
 
   const updateColorFromPosition = React.useCallback(
     (clientX: number, clientY: number) => {
       if (!areaRef.current) return;
+
       const rect = areaRef.current.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const y = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
-      const newHsv = {
+      const x = clamp((clientX - rect.left) / rect.width, 0, 1);
+      const y = clamp(1 - (clientY - rect.top) / rect.height, 0, 1);
+
+      const newHsv: HSVColorValue = {
         a: hsv?.a ?? 1,
         h: hsv?.h ?? 0,
         s: Math.round(x * 100),
         v: Math.round(y * 100)
       };
-      store.setHsv(newHsv);
-      store.setColor(hsvToRgb(newHsv));
+
+      store.setColor(hsvToRgb(newHsv), newHsv);
     },
     [hsv, store]
   );
@@ -62,44 +61,50 @@ export function ColorPickerArea(props: ColorPickerAreaProps) {
   const onPointerDown = React.useCallback(
     (event: React.PointerEvent<AreaElement>) => {
       if (context.disabled) return;
-      propsRef.current.onPointerDown?.(event);
+      onPointerDownProp?.(event);
       if (event.defaultPrevented) return;
+
       isDraggingRef.current = true;
       areaRef.current?.setPointerCapture(event.pointerId);
       updateColorFromPosition(event.clientX, event.clientY);
     },
-    [context.disabled, updateColorFromPosition, propsRef]
+    [context.disabled, updateColorFromPosition, onPointerDownProp]
   );
 
   const onPointerMove = React.useCallback(
     (event: React.PointerEvent<AreaElement>) => {
-      propsRef.current.onPointerMove?.(event);
+      onPointerMoveProp?.(event);
       if (event.defaultPrevented) return;
-      if (isDraggingRef.current) updateColorFromPosition(event.clientX, event.clientY);
+
+      if (isDraggingRef.current) {
+        updateColorFromPosition(event.clientX, event.clientY);
+      }
     },
-    [updateColorFromPosition, propsRef]
+    [updateColorFromPosition, onPointerMoveProp]
   );
 
   const onPointerUp = React.useCallback(
     (event: React.PointerEvent<AreaElement>) => {
-      propsRef.current.onPointerUp?.(event);
+      onPointerUpProp?.(event);
       if (event.defaultPrevented) return;
+
       isDraggingRef.current = false;
       areaRef.current?.releasePointerCapture(event.pointerId);
     },
-    [propsRef]
+    [onPointerUpProp]
   );
 
   const hue = hsv?.h ?? 0;
   const backgroundHue = hsvToRgb({ a: 1, h: hue, s: 100, v: 100 });
+
   const AreaPrimitive = asChild ? SlotPrimitive.Slot : "div";
 
   return (
     <AreaPrimitive
       data-slot="color-picker-area"
-      {...areaProps}
+      {...props}
       className={cn(
-        "relative h-40 w-full cursor-crosshair touch-none rounded-sm border",
+        "relative h-40 w-full cursor-crosshair touch-none rounded border",
         context.disabled && "pointer-events-none opacity-50",
         className
       )}
@@ -108,17 +113,32 @@ export function ColorPickerArea(props: ColorPickerAreaProps) {
       onPointerUp={onPointerUp}
       ref={composedRef}
     >
-      <div className="absolute inset-0 overflow-hidden rounded-sm">
+      <div className="absolute inset-0 overflow-hidden rounded">
         <div
           className="absolute inset-0"
-          style={{ backgroundColor: `rgb(${backgroundHue.r}, ${backgroundHue.g}, ${backgroundHue.b})` }}
+          style={{
+            backgroundColor: `rgb(${backgroundHue.r}, ${backgroundHue.g}, ${backgroundHue.b})`
+          }}
         />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, #fff, transparent)" }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent, #000)" }} />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to right, #fff, transparent)"
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to bottom, transparent, #000)"
+          }}
+        />
       </div>
       <div
-        className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm"
-        style={{ left: `${hsv?.s ?? 0}%`, top: `${100 - (hsv?.v ?? 0)}%` }}
+        className="absolute size-3 -translate-1/2 rounded-full border-2 border-white shadow-sm"
+        style={{
+          left: `${hsv?.s ?? 0}%`,
+          top: `${100 - (hsv?.v ?? 0)}%`
+        }}
       />
     </AreaPrimitive>
   );
