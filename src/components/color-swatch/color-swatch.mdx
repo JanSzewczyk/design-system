@@ -44,8 +44,9 @@ import { ColorSwatch } from "@szum-tech/design-system";
 
 ### Transparency
 
-A colour with alpha gets a checkerboard behind it. `withoutTransparency` removes the checkerboard; the colour keeps its
-alpha.
+A colour with alpha gets a checkerboard behind it: `transparent`, hex with alpha, `rgba()`, `hsla()`, and the slash form
+such as `rgb(59 130 246 / 50%)`. Alpha as a fourth value in `rgb(59, 130, 246, 0.5)` or inside a CSS variable shows the
+colour without the checkerboard. `withoutTransparency` removes the checkerboard; the colour keeps its alpha.
 
 <Canvas of={ColorSwatchStories.Transparency} />
 
@@ -109,7 +110,7 @@ A value the browser does not read as a colour gives a transparent swatch.
         <code>data-size</code>
       </td>
       <td>
-        <code>"sm" | "default" | "lg"</code>
+        <code>"sm" | "default" | "lg"</code>. Not set with <code>asChild</code>, so the child keeps its own.
       </td>
     </tr>
     <tr>
