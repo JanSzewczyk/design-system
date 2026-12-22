@@ -1,0 +1,132 @@
+import { Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SpinnerStories from "./spinner.stories";
+
+<Meta of={SpinnerStories} />
+
+<Title>Spinner</Title>
+<Subtitle>An animated icon that shows a loading state.</Subtitle>
+
+<Canvas of={SpinnerStories.Playground} />
+
+## When to use it
+
+- To show that a short action is running, such as saving, sending or validating.
+- To mark one element as busy: a `Badge`, an `Item` or a field in an `InputGroup`.
+- To fill an `Empty` state while a request is processed and there is nothing else to show.
+
+Use something else when:
+
+- The content that is loading has a known shape — use a `Skeleton`.
+- You know how much of the task is done — use a `Progress`.
+- A button starts the action — use the `loading` prop of `Button`, which adds the spinner and disables the button.
+
+## Usage
+
+```tsx
+import { Spinner } from "@szum-tech/design-system";
+```
+
+```tsx
+<Spinner />
+```
+
+The spinner is 16px and takes the color of the text around it. Change both with `className`:
+
+```tsx
+<Spinner className="text-muted-foreground size-6" />
+```
+
+## Examples
+
+### Sizes
+
+Use a `size-*` class to change the size.
+
+<Canvas of={SpinnerStories.Sizes} />
+
+### Colors
+
+Use a text color class to change the color.
+
+<Canvas of={SpinnerStories.Colors} />
+
+### Button
+
+Place the spinner before the label with `data-icon="inline-start"`, or after it with `data-icon="inline-end"`, and
+disable the button.
+
+<Canvas of={SpinnerStories.InButton} />
+
+### Badge
+
+Place the spinner next to the badge's label. The badge sets its size to 12px.
+
+<Canvas of={SpinnerStories.InBadge} />
+
+### Input Group
+
+Place the spinner in an `InputGroupAddon` while the value is being sent or validated.
+
+<Canvas of={SpinnerStories.InInputGroup} />
+
+### Empty
+
+Place the spinner in `EmptyMedia` while a request is processed.
+
+<Canvas of={SpinnerStories.InEmpty} />
+
+### Custom Label
+
+Set `aria-label` to say what is loading.
+
+<Canvas of={SpinnerStories.CustomLabel} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent.
+
+<Canvas of={SpinnerStories.RightToLeft} />
+
+## API Reference
+
+`Spinner` has no props of its own: it passes every SVG prop, including `className`, to the `svg` it renders.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"spinner"</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-icon</code>
+      </td>
+      <td>
+        <code>"inline-start" | "inline-end"</code>: you set it inside a <code>Button</code> to tighten the padding on
+        that side
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Spinner` renders an `svg` with `role="status"` and the label `Loading`. It cannot be focused and adds no keys.
+
+- Set `aria-label` when the page can load several things at once, or when the interface is not in English.
+- Inside a `Button` the spinner's label becomes part of the button's accessible name.
+- When the text next to the spinner already says that something is loading, add `aria-hidden="true"` to the spinner so
+  that screen readers do not read both.
