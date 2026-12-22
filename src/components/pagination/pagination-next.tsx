@@ -5,7 +5,7 @@ import { cn } from "~/utils";
 
 import { PaginationLink } from "./pagination-link";
 
-export type PaginationNextProps = Omit<React.ComponentProps<typeof PaginationLink>, "size"> & {
+export type PaginationNextProps = Omit<React.ComponentProps<typeof PaginationLink>, "asChild" | "size"> & {
   /**
    * Visible label, hidden on narrow screens. Set `aria-label` as well when you translate it.
    * @default "Next"
@@ -16,6 +16,12 @@ export type PaginationNextProps = Omit<React.ComponentProps<typeof PaginationLin
    * @default "default"
    */
   size?: React.ComponentProps<typeof PaginationLink>["size"];
+  /**
+   * Not supported here: the link renders its own icon and label, so setting it throws. Use `PaginationLink` with
+   * `asChild` for a router link.
+   * @default false
+   */
+  asChild?: React.ComponentProps<typeof PaginationLink>["asChild"];
 };
 
 export function PaginationNext({ className, text = "Next", ...props }: PaginationNextProps) {
