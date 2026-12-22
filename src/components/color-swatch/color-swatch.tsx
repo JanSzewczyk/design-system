@@ -1,10 +1,11 @@
 import { Slot as SlotPrimitive } from "radix-ui";
 import * as React from "react";
 
-import { colorSwatchVariants } from "~/components/color-swatch/color-swatch.styles";
-import { type ColorSwatchSize } from "~/components/color-swatch/color-swatch.types";
-import { getHasAlpha, getIsCssColor } from "~/components/color-swatch/color-swatch.utils";
 import { cn } from "~/utils";
+
+import { colorSwatchVariants } from "./color-swatch.styles";
+import { type ColorSwatchSize } from "./color-swatch.types";
+import { getHasAlpha, getIsCssColor } from "./color-swatch.utils";
 
 export type ColorSwatchProps = React.ComponentProps<"div"> & {
   /**
@@ -22,12 +23,12 @@ export type ColorSwatchProps = React.ComponentProps<"div"> & {
    */
   asChild?: boolean;
   /**
-   * Marks the swatch as disabled with `aria-disabled` and `data-disabled`.
+   * Dims the swatch, ignores the pointer and sets `aria-disabled` and `data-disabled`.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Shows a colour with alpha as opaque, without the checkerboard behind it.
+   * Hides the checkerboard behind a colour with alpha. The colour stays transparent.
    * @default false
    */
   withoutTransparency?: boolean;
@@ -54,7 +55,7 @@ export function ColorSwatch({
     if (!colorValue) {
       return {
         background:
-          "linear-gradient(to bottom right, transparent calc(50% - 1px), hsl(var(--destructive)) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) no-repeat"
+          "linear-gradient(to bottom right, transparent calc(50% - 1px), var(--error) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) no-repeat"
       };
     }
 
@@ -80,6 +81,7 @@ export function ColorSwatch({
       aria-disabled={disabled || undefined}
       aria-label={ariaLabel}
       data-disabled={disabled ? "" : undefined}
+      data-size={size}
       data-slot="color-swatch"
       role="img"
       {...props}

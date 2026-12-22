@@ -1,0 +1,134 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { ColorSwatch } from "./index";
+import * as ColorSwatchStories from "./color-swatch.stories";
+
+<Meta of={ColorSwatchStories} />
+
+<Title>Color Swatch</Title>
+<Subtitle>A square that shows a colour, with a checkerboard behind transparent colours.</Subtitle>
+
+<Canvas of={ColorSwatchStories.Playground} />
+
+<Controls of={ColorSwatchStories.Playground} />
+
+## When to use it
+
+- To show a colour that is data: a brand colour, a label's colour, a colour the user saved.
+- To show a palette, or the current colour next to its name or value.
+
+Use something else when:
+
+- The user picks or edits a colour — use a `ColorPicker`.
+- The colour stands for a state, such as online or failed — use a `Status` or a `Badge`.
+
+## Usage
+
+```tsx
+import { ColorSwatch } from "@szum-tech/design-system";
+```
+
+```tsx
+<ColorSwatch color="#3b82f6" />
+```
+
+`color` takes any CSS colour, also a variable such as `var(--primary)`.
+
+## Examples
+
+### Sizes
+
+`size` sets the width and height: `sm` is 24px, `default` is 32px and `lg` is 48px.
+
+<Canvas of={ColorSwatchStories.Sizes} />
+
+### Transparency
+
+A colour with alpha gets a checkerboard behind it. `withoutTransparency` removes the checkerboard; the colour keeps its
+alpha.
+
+<Canvas of={ColorSwatchStories.Transparency} />
+
+### Color Formats
+
+Hex, `rgb()`, `hsl()`, `oklch()`, named colours and any other format the browser supports.
+
+<Canvas of={ColorSwatchStories.ColorFormats} />
+
+### No Color
+
+Without a `color`, or with an empty one, the swatch shows a diagonal line.
+
+<Canvas of={ColorSwatchStories.NoColor} />
+
+### Invalid Color
+
+A value the browser does not read as a colour gives a transparent swatch.
+
+<Canvas of={ColorSwatchStories.InvalidColor} />
+
+### Disabled
+
+`disabled` dims the swatch and makes it ignore the pointer.
+
+<Canvas of={ColorSwatchStories.Disabled} />
+
+### As a Button
+
+`asChild` puts the colour on your own element, such as a `Button` that applies the colour. Set `role="button"` and an
+`aria-label` that names the action.
+
+<Canvas of={ColorSwatchStories.AsChild} />
+
+## API Reference
+
+`ColorSwatch` also accepts the props of a native `div`.
+
+<ArgTypes of={ColorSwatch} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"color-swatch"</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-size</code>
+      </td>
+      <td>
+        <code>"sm" | "default" | "lg"</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-disabled</code>
+      </td>
+      <td>
+        Present while <code>disabled</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`ColorSwatch` has `role="img"` and the label `Color swatch: <color>`, or `No color selected` without a colour. It cannot
+be focused and adds no keys.
+
+- Set `aria-label` when the colour has a name people know, or when the interface is not in English.
+- With `asChild` on a control, set the control's own `role`. Otherwise `role="img"` hides the control from screen readers.
+- `disabled` sets `aria-disabled` only. With `asChild` on a button, also set `disabled` on the button, or the keyboard can
+  still activate it.
