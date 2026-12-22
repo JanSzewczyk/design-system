@@ -53,6 +53,8 @@ const RADIUS_CLASS = /^rounded(?:-(?:[trblse]|[trbl][lr]|s[se]|e[se]))?-(?:xs|sm
 const FONT_SIZE_CLASS = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/[\w.-]+)?$/;
 // Browser theme colors in Next.js `viewport` / web manifest must be literal colors.
 const LITERAL_COLOR_KEYS = new Set(["themeColor", "theme_color", "background_color"]);
+// Props whose value is a color to show, not a styling choice.
+const COLOR_DATA_PROPS: Record<string, string> = { ColorSwatch: "color" };
 const NON_CLASS_ATTRIBUTES = new Set(["href", "to", "id", "src", "alt", "title", "placeholder", "aria-label"]);
 
 /** The utility part of a class token: variants (`md:`, `[&>svg]:`), `!` and a leading `-` removed. */
@@ -194,6 +196,10 @@ export function checkSource(file: string, text: string): Violation[] {
     const parent = ancestors[ancestors.length - 1];
     const attribute = parent?.type === "JSXExpressionContainer" ? ancestors[ancestors.length - 2] : parent;
     if (attribute?.type === "JSXAttribute" && NON_CLASS_ATTRIBUTES.has(nameOf(attribute.name) ?? "")) return;
+    if (attribute?.type === "JSXAttribute") {
+      const element = ancestors[ancestors.indexOf(attribute) - 1];
+      if (COLOR_DATA_PROPS[nameOf(element?.name) ?? ""] === nameOf(attribute.name)) return;
+    }
     if (RAW_COLOR_VALUE.test(value.trim())) {
       const themeColor = ancestors.some(
         (ancestor) => ancestor.type === "ObjectProperty" && LITERAL_COLOR_KEYS.has(nameOf(ancestor.key) ?? "")

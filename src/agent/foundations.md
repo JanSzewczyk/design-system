@@ -27,6 +27,7 @@ Tokens: <!-- generated:color-tokens -->
 
 - **Checked:** no Tailwind palette colors (`bg-gray-100`, `text-slate-500`, `bg-white`, `text-black`…).
 - **Checked:** no hex, `rgb()`, `hsl()` or `oklch()` values, also not in arbitrary values like `bg-[#fff]`.
+  Exception: the `color` prop of `ColorSwatch`, which is the color to show.
 - Secondary text: `text-muted-foreground`. Borders: `border-border`. Errors: `text-error`, `bg-error`.
 - Opacity modifiers on tokens are fine: `bg-error/10`, `bg-primary/90`.
 
