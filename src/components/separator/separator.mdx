@@ -1,0 +1,106 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Separator } from "./index";
+import * as SeparatorStories from "./separator.stories";
+
+<Meta of={SeparatorStories} />
+
+<Title>Separator</Title>
+<Subtitle>A horizontal or vertical line between pieces of content.</Subtitle>
+
+<Canvas of={SeparatorStories.Playground} />
+
+<Controls of={SeparatorStories.Playground} />
+
+## When to use it
+
+- Two groups of content sit close together and spacing alone does not show where one ends.
+- Short items in one row, such as links or metadata, need a line between them.
+- Rows of a simple list need a line between them.
+
+Use something else when:
+
+- The content is one self-contained block with its own border — use a `Card`.
+- The line is inside another component — use that component's own part: `DropdownMenuSeparator`, `FieldSeparator`,
+  `ItemSeparator`, `ButtonGroupSeparator` or `SidebarSeparator`.
+- The line shows progress between steps — use a `Stepper` with `StepperSeparator`.
+- The rows have columns the user compares — use a `Table`.
+- Spacing or a heading already separates the groups — leave the line out.
+
+## Usage
+
+```tsx
+import { Separator } from "@szum-tech/design-system";
+```
+
+```tsx
+<Separator />
+```
+
+The line has no margin. Set the space around it with `gap` on the parent. A vertical line has no height of its own: put it
+in a flex row, where it stretches to the height of the row.
+
+## Examples
+
+### Vertical
+
+Set `orientation="vertical"` to separate items in one row.
+
+<Canvas of={SeparatorStories.Vertical} />
+
+### Menu
+
+Vertical lines between items with descriptions. The last line and item are hidden on small screens.
+
+<Canvas of={SeparatorStories.Menu} />
+
+### List
+
+Horizontal lines between the rows of a list.
+
+<Canvas of={SeparatorStories.List} />
+
+### Decorative
+
+Set `decorative` when the line is only visual, for example under a heading that already marks the section.
+
+<Canvas of={SeparatorStories.Decorative} />
+
+### Right to Left
+
+The line has no direction of its own, so it needs no change in a right-to-left layout.
+
+<Canvas of={SeparatorStories.RightToLeft} />
+
+## API Reference
+
+<ArgTypes of={Separator} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"separator"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The line has `role="separator"`, and `aria-orientation="vertical"` when it is vertical. With `decorative` it has
+`role="none"`, so assistive technology skips it.
+
+- Leave `decorative` off when the line marks a change of topic that nothing else in the content shows.
+- The line cannot receive focus and has no keyboard interactions.
