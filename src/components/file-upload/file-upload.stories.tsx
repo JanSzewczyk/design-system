@@ -234,6 +234,15 @@ Playground.test("Clicking the trigger inside the drop zone opens the picker once
   await expect(onOpen).toHaveBeenCalledTimes(1);
 });
 
+Playground.test("Clicking an icon inside the trigger opens the picker once", async ({ canvas }) => {
+  const onOpen = spyOnPicker(canvas.getByLabelText("File upload"));
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  canvas.getByRole("button", { name: "Browse files" }).append(icon);
+  // Dispatched directly, because Button turns off pointer events on its icons.
+  icon.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
 Playground.test("Dragging over the drop zone highlights it until the pointer leaves", async ({ canvas }) => {
   const dropzone = canvas.getByRole("region", DROPZONE);
   dropzone.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true }));
@@ -590,14 +599,10 @@ export const WithChatInput = meta.story({
   }
 });
 
-WithChatInput.test("Clicking the trigger's icon opens the file picker once", async ({ canvas, userEvent }) => {
+WithChatInput.test("Clicking the drop area does not open the file picker", async ({ canvas, userEvent }) => {
   const onOpen = spyOnPicker(canvas.getByLabelText("File upload"));
-  const icon = canvas.getByRole("button", { name: "Attach file" }).firstElementChild as SVGElement;
-  // The button's own styles turn off pointer events on icons.
-  icon.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-  await expect(onOpen).toHaveBeenCalledTimes(1);
   await userEvent.click(canvas.getByRole("region", DROPZONE));
-  await expect(onOpen).toHaveBeenCalledTimes(1);
+  await expect(onOpen).not.toHaveBeenCalled();
 });
 
 WithChatInput.test("Sending the message clears the text and the files", async ({ canvas, userEvent }) => {
