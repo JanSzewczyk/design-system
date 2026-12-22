@@ -3,7 +3,6 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 import { useCarousel } from "./carousel.context";
-import { carouselItemVariants } from "./carousel.styles";
 
 export type CarouselItemProps = React.ComponentProps<"div">;
 
@@ -13,7 +12,7 @@ export function CarouselItem({ className, ...props }: CarouselItemProps) {
   return (
     <div
       aria-roledescription="slide"
-      className={cn(carouselItemVariants({ className, orientation }))}
+      className={cn("min-w-0 shrink-0 grow-0 basis-full", orientation === "horizontal" ? "pl-4" : "pt-4", className)}
       data-slot="carousel-item"
       role="group"
       {...props}

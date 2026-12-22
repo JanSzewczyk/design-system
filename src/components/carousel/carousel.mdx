@@ -1,0 +1,215 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as CarouselStories from "./carousel.stories";
+
+<Meta of={CarouselStories} />
+
+<Title>Carousel</Title>
+<Subtitle>A slideshow of items that scrolls horizontally or vertically, with previous and next buttons, built on Embla Carousel.</Subtitle>
+
+<Canvas of={CarouselStories.Playground} />
+
+<Controls of={CarouselStories.Playground} />
+
+## When to use it
+
+- Browsing a set of similar items, such as product photos, cards or testimonials, in limited space.
+- Showing optional content that the user can skip without missing anything important.
+
+Use something else when:
+
+- The user has to see or compare every item — lay out `Card` components in a grid.
+- The content has named sections to switch between — use `Tabs`.
+- The items move on their own in a continuous strip, such as a row of logos — use a `Marquee`.
+- The content only needs to scroll freely, without stopping at each item — use a `ScrollArea`.
+- The user moves through numbered pages of results — use `Pagination`.
+
+## Usage
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Carousel aria-label="Product photos">
+  <CarouselContent>
+    <CarouselItem>...</CarouselItem>
+    <CarouselItem>...</CarouselItem>
+    <CarouselItem>...</CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+</Carousel>
+```
+
+- The buttons sit outside the carousel, 48px from its edges. Leave room for them, for example with `px-12` on the parent.
+- A vertical carousel needs a height on `CarouselContent`.
+
+## Anatomy
+
+Use the following composition to build a `Carousel`:
+
+```text
+Carousel
+├── CarouselContent
+│   ├── CarouselItem
+│   └── CarouselItem
+├── CarouselPrevious
+└── CarouselNext
+```
+
+## Examples
+
+### Sizes
+
+Set the width of the slides with a `basis-*` class on `CarouselItem`, such as `basis-1/2 lg:basis-1/3`.
+
+<Canvas of={CarouselStories.Sizes} />
+
+### Spacing
+
+Set the space between slides with `pl-*` on `CarouselItem` and the same negative margin, `-ml-*`, on `CarouselContent`. In a vertical carousel use `pt-*` and `-mt-*`.
+
+<Canvas of={CarouselStories.Spacing} />
+
+### Vertical
+
+Set `orientation="vertical"` and give `CarouselContent` a height.
+
+<Canvas of={CarouselStories.Vertical} />
+
+### Loop
+
+Pass Embla options through `opts`. With `loop: true` the carousel goes on from the last slide to the first, and the buttons are never disabled.
+
+<Canvas of={CarouselStories.Loop} />
+
+### Multiple
+
+Show one slide on a small screen and more on a wider one. The buttons are hidden on a small screen, where the user swipes.
+
+<Canvas of={CarouselStories.Multiple} />
+
+### Custom buttons
+
+`CarouselPrevious` and `CarouselNext` take the props of a `Button`. Change their look with `variant` and `size`, and move them with classes such as `left-3`.
+
+<Canvas of={CarouselStories.CustomButtons} />
+
+### API
+
+Keep the Embla API in state with `setApi` to read the selected slide, listen to events or scroll from your own controls.
+
+<Canvas of={CarouselStories.Api} />
+
+### Plugin
+
+Pass Embla plugins through `plugins`. Here `embla-carousel-autoplay`, which you install yourself, changes the slide every two seconds and stops when the pointer enters the carousel.
+
+<Canvas of={CarouselStories.Plugin} />
+
+### Right to left
+
+Set `dir="rtl"` and `opts={{ direction: "rtl" }}` together. The buttons do not mirror by themselves: swap their sides and turn the icons with `rtl:` classes.
+
+<Canvas of={CarouselStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab for its own props.
+
+<ArgTypes of={CarouselStories} />
+
+### Carousel
+
+The root. Renders a `div` and gives the parts access to the carousel through context.
+
+### CarouselContent
+
+The strip of slides. Renders a clipping `div` with the strip inside it; `className` and other props go to the strip.
+
+### CarouselItem
+
+One slide. Renders a `div` as wide as the carousel, unless you set a `basis-*` class.
+
+### CarouselPrevious
+
+Scrolls to the previous slide. Renders a `Button`.
+
+### CarouselNext
+
+Scrolls to the next slide. Renders a `Button`.
+
+### useCarousel
+
+A hook for your own parts inside a `Carousel`. Returns `api`, `scrollPrev`, `scrollNext`, `canScrollPrev`, `canScrollNext`, `orientation` and `opts`. It throws an error outside a `Carousel`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"carousel"</code>, <code>"carousel-content"</code> (the clipping element), <code>"carousel-item"</code>,{" "}
+        <code>"carousel-previous"</code> or <code>"carousel-next"</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Carousel` has `role="region"` with `aria-roledescription="carousel"`, and each `CarouselItem` has `role="group"` with `aria-roledescription="slide"`. The buttons are named "Previous slide" and "Next slide", and are disabled when there is nothing to scroll to.
+
+- Name the carousel with `aria-label` or `aria-labelledby`.
+- Name a slide with `aria-label`, such as "2 of 5", when its content does not name it.
+- A slide outside the view stays in the page, so links and buttons in it can still get focus.
+- Content that moves by itself needs a visible way to stop it. Add a pause button when you use autoplay.
+
+### Keyboard Interactions
+
+The arrow keys work when focus is inside the carousel. They are the same in a vertical and in a right-to-left carousel.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>ArrowLeft</kbd>
+      </td>
+      <td>Scrolls to the previous slide.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>ArrowRight</kbd>
+      </td>
+      <td>Scrolls to the next slide.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the next or previous button, or control inside a slide.</td>
+    </tr>
+  </tbody>
+</table>
