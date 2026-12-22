@@ -27,7 +27,7 @@ export default defineMain({
   },
   framework: "@storybook/react-vite",
   stories: ["../src/**/*.mdx", "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
-  storySorts: [{ order: ["Getting Started", ["Introduction"], "Components"] }],
+  storySorts: [{ method: "alphabetical", order: ["Getting Started", ["Introduction"], "Components"] }],
   tags,
   viteFinal: async (config) => {
     const { mergeConfig } = await import("vite");
