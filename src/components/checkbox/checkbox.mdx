@@ -1,0 +1,186 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as CheckboxStories from "./checkbox.stories";
+import { Checkbox } from "./index";
+
+<Meta of={CheckboxStories} />
+
+<Title>Checkbox</Title>
+<Subtitle>A control that toggles between checked and unchecked.</Subtitle>
+
+<Canvas of={CheckboxStories.Playground} />
+
+<Controls of={CheckboxStories.Playground} />
+
+## When to use it
+
+- The user can pick any number of options from a short list.
+- The user accepts a single statement in a form, such as terms and conditions.
+- Rows of a table or a list are selected for a bulk action.
+- One checkbox selects or clears a whole group of others.
+
+Use something else when:
+
+- Only one option can be chosen — use a `RadioGroup` or a `Select`.
+- The change takes effect at once, without submitting a form — use a `Switch`.
+- The user picks several options from a long list — use a `Combobox`.
+- A toolbar button stays pressed, such as bold text — use a `Toggle`.
+
+## Usage
+
+```tsx
+import { Checkbox, Field, FieldLabel } from "@szum-tech/design-system";
+```
+
+```tsx
+<Field orientation="horizontal">
+  <Checkbox id="terms" name="terms" />
+  <FieldLabel htmlFor="terms">Accept terms and conditions</FieldLabel>
+</Field>
+```
+
+- Always give the checkbox a label: match `htmlFor` with its `id`, or set `aria-label` when there is no visible text.
+- `onCheckedChange` passes `true`, `false` or `"indeterminate"`. To keep a boolean, use
+  `onCheckedChange={(value) => setChecked(value === true)}`.
+
+## Anatomy
+
+`Checkbox` renders all of its parts for you:
+
+```text
+Checkbox          data-slot="checkbox"
+└── Indicator     data-slot="checkbox-indicator"
+```
+
+The indicator is in the page only while the checkbox is checked or indeterminate. Style the checkbox with `className`, and
+its indicator with a `data-slot` selector, for example `[&_[data-slot=checkbox-indicator]]:text-foreground`.
+
+## Examples
+
+### Checked
+
+Set `defaultChecked` to start checked without controlling the state.
+
+<Canvas of={CheckboxStories.Checked} />
+
+### Description
+
+Add helper text with `FieldContent` and `FieldDescription`.
+
+<Canvas of={CheckboxStories.Description} />
+
+### Controlled
+
+Keep the state yourself with `checked` and `onCheckedChange`.
+
+<Canvas of={CheckboxStories.Controlled} />
+
+### Group
+
+Put related checkboxes in a `FieldSet` with a `FieldLegend`.
+
+<Canvas of={CheckboxStories.Group} />
+
+### Indeterminate
+
+Set `checked="indeterminate"` on a parent checkbox while only some of its children are checked. Clicking it then checks
+them all.
+
+<Canvas of={CheckboxStories.Indeterminate} />
+
+### Choice card
+
+Wrap the whole `Field` in a `FieldLabel` to make the card clickable.
+
+<Canvas of={CheckboxStories.ChoiceCard} />
+
+### In a table
+
+Select rows with a checkbox in each row and one in the header. Name each of them with `aria-label`.
+
+<Canvas of={CheckboxStories.InTable} />
+
+### In a form
+
+`name` and `value` are submitted when the checkbox is checked. `required` stops the form until it is.
+
+<Canvas of={CheckboxStories.InForm} />
+
+### Invalid
+
+Set `aria-invalid` on the checkbox and `data-invalid` on the `Field`. Link the `FieldError` with `aria-describedby`.
+
+<Canvas of={CheckboxStories.Invalid} />
+
+### Disabled
+
+Set `disabled` on the checkbox and `data-disabled` on the `Field` to dim the label too.
+
+<Canvas of={CheckboxStories.Disabled} />
+
+### Right to left
+
+The checkbox follows the direction of the layout around it.
+
+<Canvas of={CheckboxStories.RightToLeft} />
+
+## API Reference
+
+Renders a `button` and accepts all its props.
+
+<ArgTypes of={Checkbox} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"checkbox"</code> on the root, <code>"checkbox-indicator"</code> on the indicator</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"checked" | "unchecked" | "indeterminate"</code> on both parts</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on both parts when <code>disabled</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The checkbox follows the WAI-ARIA checkbox pattern. It has `role="checkbox"` with `aria-checked`, which is `"mixed"` in the
+indeterminate state, and `aria-required` when `required` is set.
+
+- A checkbox without a label is announced only as "checkbox". Use a `FieldLabel` or `aria-label`.
+- Give a group of checkboxes a name with `FieldSet` and `FieldLegend`.
+- The clickable area is larger than the box: 12px on each side, 8px above and below. Keep other controls out of it.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the next checkbox or control.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd></td>
+      <td>Checks or unchecks the focused checkbox.</td>
+    </tr>
+  </tbody>
+</table>
