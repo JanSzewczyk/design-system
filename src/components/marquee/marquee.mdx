@@ -1,0 +1,170 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Marquee } from "./index";
+import * as MarqueeStories from "./marquee.stories";
+
+<Meta of={MarqueeStories} />
+
+<Title>Marquee</Title>
+<Subtitle>Content that scrolls continuously in a loop.</Subtitle>
+
+<Canvas of={MarqueeStories.Playground} />
+
+<Controls of={MarqueeStories.Playground} />
+
+## When to use it
+
+- To show a strip of logos, testimonials or short announcements on a landing or marketing page.
+- The content is decorative or optional: the user loses nothing by missing an item.
+
+Use something else when:
+
+- The user should move through the items at their own pace — use a `Carousel`.
+- The user has to read or compare every item — lay out `Card` components in a grid.
+- The items contain links or buttons — use a `Carousel` or a `ScrollArea`, because the marquee repeats its content.
+- The message is important and must not move away — use an `Alert`.
+
+## Usage
+
+```tsx
+import { Marquee } from "@szum-tech/design-system";
+```
+
+```tsx
+<Marquee ariaLabel="Technologies" pauseOnHover>
+  <span>Next.js</span>
+  <span>React</span>
+  <span>TypeScript</span>
+  <span>Tailwind CSS</span>
+</Marquee>
+```
+
+The marquee renders its content `repeat` times to fill the row. The copies after the first must be at least as wide as
+the marquee (as tall, when it is vertical), or an empty area appears at the end of each loop. Raise `repeat` for short
+content.
+
+Set the speed and the spacing with CSS variables in `className`:
+
+```tsx
+<Marquee ariaLabel="Technologies" className="[--duration:20s] [--gap:2rem]">
+  …
+</Marquee>
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--duration</code></td>
+      <td><code>40s</code></td>
+      <td>Time in which the content moves by its own length. A longer time is a slower marquee.</td>
+    </tr>
+    <tr>
+      <td><code>--gap</code></td>
+      <td><code>1rem</code></td>
+      <td>Space between the items and between the copies.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Examples
+
+### Vertical
+
+Set `vertical` to move the content upwards, and `reverse` to move it downwards. Give the parent a height.
+
+<Canvas of={MarqueeStories.Vertical} />
+
+### Three Dimensional
+
+Tilt several vertical marquees with a CSS transform and a perspective on the parent.
+
+<Canvas of={MarqueeStories.ThreeDimensional} />
+
+### Logos
+
+A few small items need a higher `repeat`. The faded edges are two gradients placed over the marquee.
+
+<Canvas of={MarqueeStories.Logos} />
+
+### Text Items
+
+The marquee takes any content, including plain text.
+
+<Canvas of={MarqueeStories.TextItems} />
+
+### Paused On Hover
+
+Set `pauseOnHover` to pause the animation while the pointer is over the marquee or the focus is in it. A click focuses
+the marquee, so it stays paused until the focus moves elsewhere.
+
+<Canvas of={MarqueeStories.PausedOnHover} />
+
+### Speeds
+
+Set `--duration` to change the speed.
+
+<Canvas of={MarqueeStories.Speeds} />
+
+### Gaps
+
+Set `--gap` to change the space between the items.
+
+<Canvas of={MarqueeStories.Gaps} />
+
+### Repeat Count
+
+One short item, repeated ten times with `repeat`.
+
+<Canvas of={MarqueeStories.RepeatCount} />
+
+### Native Attributes
+
+Attributes of the `div`, such as `role`, `aria-label` and `tabIndex`, replace the marquee's own values.
+
+<Canvas of={MarqueeStories.NativeAttributes} />
+
+## API Reference
+
+`Marquee` renders a `div` and also accepts every `div` prop.
+
+<ArgTypes of={Marquee} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"marquee"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The root has `role="region"`, `aria-live="off"` and can be focused with <kbd>Tab</kbd>.
+
+- Name every marquee with `ariaLabel`, so that screen readers can announce the region.
+- Screen readers read the content once: the copies after the first have `aria-hidden="true"`.
+- Avoid links and buttons in the content. Each copy contains them again, and <kbd>Tab</kbd> also stops at the hidden
+  copies.
+- Set `pauseOnHover`, so that users can stop the movement with the pointer or by focusing the marquee.
+- The animation does not run when the user prefers reduced motion. Content that does not fit is then cut off.
+- The marquee does not support right-to-left layouts: with `dir="rtl"` an empty area opens while the content moves.

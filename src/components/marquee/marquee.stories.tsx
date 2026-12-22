@@ -1,428 +1,307 @@
 import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Marquee } from "~/components/marquee";
+import { Avatar, AvatarFallback } from "~/components/avatar";
+import { Card, CardContent } from "~/components/card";
+import { Auth0LogoIcon, GoogleLogoIcon, XLogoIcon } from "~/icons";
+
+import { Marquee } from "./index";
 
 const meta = preview.meta({
   argTypes: {
-    ariaLabel: {
-      control: "text",
-      description: "ARIA label for accessibility"
-    },
-    ariaLive: {
-      control: "select",
-      description: "ARIA live region politeness",
-      options: ["off", "polite", "assertive"],
-      table: {
-        defaultValue: { summary: "off" }
-      }
-    },
-    ariaRole: {
-      control: "text",
-      description: "ARIA role",
-      table: {
-        defaultValue: { summary: "region" }
-      }
-    },
-    className: {
-      control: "text",
-      description: "Additional CSS classes"
-    },
-    pauseOnHover: {
-      control: "boolean",
-      description: "Whether to pause animation on hover",
-      table: {
-        defaultValue: { summary: "false" }
-      }
-    },
-    repeat: {
-      control: { max: 10, min: 1, type: "number" },
-      description: "Number of times to repeat content",
-      table: {
-        defaultValue: { summary: "4" }
-      }
-    },
-    reverse: {
-      control: "boolean",
-      description: "Whether to reverse animation direction",
-      table: {
-        defaultValue: { summary: "false" }
-      }
-    },
-    vertical: {
-      control: "boolean",
-      description: "Whether to animate vertically instead of horizontally",
-      table: {
-        defaultValue: { summary: "false" }
-      }
-    }
+    ariaLabel: { control: "text" },
+    ariaLive: { control: "inline-radio", options: ["off", "polite", "assertive"] },
+    ariaRole: { control: "text" },
+    children: { control: false },
+    className: { control: "text" },
+    pauseOnHover: { control: "boolean" },
+    repeat: { control: { max: 10, min: 1, type: "number" } },
+    reverse: { control: "boolean" },
+    vertical: { control: "boolean" }
   },
   component: Marquee,
-  parameters: {
-    layout: "padded"
-  },
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Marquee"
 });
 
-const ReviewCard = ({ img, name, username, body }: { img: string; name: string; username: string; body: string }) => {
-  return (
-    <figure className="bg-app-foreground relative w-64 cursor-pointer overflow-hidden rounded-xl border border-gray-800 p-4">
-      <div className="flex flex-row items-center gap-2">
-        <img alt={name} className="rounded-full" height="32" src={img} width="32" />
-        <div className="flex flex-col">
-          <figcaption className="text-sm font-medium text-gray-100">{name}</figcaption>
-          <p className="text-xs font-medium text-gray-400">{username}</p>
-        </div>
-      </div>
-      <blockquote className="mt-2 text-sm text-gray-300">{body}</blockquote>
-    </figure>
-  );
-};
-
 const reviews = [
-  {
-    body: "I've never seen anything like this before. It's amazing. I love it.",
-    img: "https://avatar.vercel.sh/jack",
-    name: "Jack",
-    username: "@jack"
-  },
-  {
-    body: "I don't know what to say. I'm speechless. This is amazing.",
-    img: "https://avatar.vercel.sh/jill",
-    name: "Jill",
-    username: "@jill"
-  },
-  {
-    body: "I'm at a loss for words. This is amazing. I love it.",
-    img: "https://avatar.vercel.sh/john",
-    name: "John",
-    username: "@john"
-  },
-  {
-    body: "I'm at a loss for words. This is amazing. I love it.",
-    img: "https://avatar.vercel.sh/jane",
-    name: "Jane",
-    username: "@jane"
-  },
-  {
-    body: "I'm at a loss for words. This is amazing. I love it.",
-    img: "https://avatar.vercel.sh/jenny",
-    name: "Jenny",
-    username: "@jenny"
-  },
-  {
-    body: "I'm at a loss for words. This is amazing. I love it.",
-    img: "https://avatar.vercel.sh/james",
-    name: "James",
-    username: "@james"
-  }
+  { body: "I've never seen anything like this before. It's amazing. I love it.", name: "Jack", username: "@jack" },
+  { body: "I don't know what to say. I'm speechless. This is amazing.", name: "Jill", username: "@jill" },
+  { body: "I'm at a loss for words. This is amazing. I love it.", name: "John", username: "@john" },
+  { body: "Setup took five minutes and it has worked ever since.", name: "Jane", username: "@jane" },
+  { body: "The best part of our landing page.", name: "Jenny", username: "@jenny" },
+  { body: "Easy to theme and easy to read. Recommended.", name: "James", username: "@james" }
 ];
 
 const firstRow = reviews.slice(0, reviews.length / 2);
 const secondRow = reviews.slice(reviews.length / 2);
 
-export const Default = meta.story({
-  play: async ({ canvasElement }) => {
-    const marquee = canvasElement.querySelector('[data-slot="marquee"]')!;
-    await expect(marquee).toBeVisible();
-    await expect(marquee).toHaveAttribute("data-slot", "marquee");
+function ReviewCard({ body, className, name, username }: (typeof reviews)[number] & { className?: string }) {
+  return (
+    <Card className={className}>
+      <CardContent>
+        <figure>
+          <div className="flex flex-row items-center gap-2">
+            <Avatar>
+              <AvatarFallback>{name[0]}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <figcaption className="text-sm font-medium">{name}</figcaption>
+              <p className="text-muted-foreground text-xs font-medium">{username}</p>
+            </div>
+          </div>
+          <blockquote className="mt-2 text-sm">{body}</blockquote>
+        </figure>
+      </CardContent>
+    </Card>
+  );
+}
+
+export const Playground = meta.story({
+  args: {
+    ariaLabel: "Customer reviews",
+    ariaLive: "off",
+    ariaRole: "region",
+    children: firstRow.map((review) => <ReviewCard className="w-64" key={review.username} {...review} />),
+    className: "[--duration:20s]",
+    pauseOnHover: true,
+    repeat: 4,
+    reverse: false,
+    vertical: false
   },
-  render: () => (
-    <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
-      <Marquee className="[--duration:20s]" pauseOnHover>
-        {firstRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
-      </Marquee>
-    </div>
-  )
+  render(args) {
+    return (
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
+        <Marquee {...args} />
+        <Marquee {...args} ariaLabel="More customer reviews" reverse={!args.reverse}>
+          {secondRow.map((review) => (
+            <ReviewCard className="w-64" key={review.username} {...review} />
+          ))}
+        </Marquee>
+        <div className="from-background pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r" />
+        <div className="from-background pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l" />
+      </div>
+    );
+  }
 });
 
-export const WithTwoRows = meta.story({
-  play: async ({ canvasElement }) => {
-    const marquees = canvasElement.querySelectorAll('[data-slot="marquee"]');
-    await expect(marquees).toHaveLength(2);
+Playground.test("Is a focusable region with the given name", async ({ canvas, userEvent }) => {
+  const marquee = canvas.getByRole("region", { name: "Customer reviews" });
+  await expect(marquee).toHaveAttribute("aria-live", "off");
+  await userEvent.tab();
+  await expect(marquee).toHaveFocus();
+});
 
-    for (const marquee of Array.from(marquees)) {
-      await expect(marquee).toBeVisible();
-    }
-  },
-  render: () => (
-    <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
-      <Marquee className="[--duration:20s]" pauseOnHover>
-        {firstRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
-      </Marquee>
-      <Marquee className="[--duration:20s]" pauseOnHover reverse>
-        {secondRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
-      </Marquee>
-    </div>
-  )
+Playground.test("Screen readers get the content once", async ({ canvas }) => {
+  await expect(canvas.getAllByText("Jack")).toHaveLength(4);
+  await expect(canvas.getAllByRole("figure")).toHaveLength(reviews.length);
+});
+
+Playground.test("The reversed row runs in the opposite direction", async ({ canvas }) => {
+  const [forwards] = canvas.getByRole("region", { name: "Customer reviews" }).children;
+  const [backwards] = canvas.getByRole("region", { name: "More customer reviews" }).children;
+  await expect(forwards).toHaveStyle({ animationDirection: "normal", animationName: "marquee" });
+  await expect(backwards).toHaveStyle({ animationDirection: "reverse", animationName: "marquee" });
 });
 
 export const Vertical = meta.story({
-  play: async ({ canvasElement }) => {
-    const marquees = canvasElement.querySelectorAll('[data-slot="marquee"]');
-    await expect(marquees).toHaveLength(2);
+  render() {
+    return (
+      <div className="relative flex h-125 w-full flex-row items-center justify-center overflow-hidden">
+        <Marquee ariaLabel="Customer reviews" className="[--duration:20s]" pauseOnHover vertical>
+          {firstRow.map((review) => (
+            <ReviewCard className="w-36" key={review.username} {...review} />
+          ))}
+        </Marquee>
+        <Marquee ariaLabel="More customer reviews" className="[--duration:20s]" pauseOnHover reverse vertical>
+          {secondRow.map((review) => (
+            <ReviewCard className="w-36" key={review.username} {...review} />
+          ))}
+        </Marquee>
+        <div className="from-background pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b" />
+        <div className="from-background pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t" />
+      </div>
+    );
+  }
+});
 
-    for (const marquee of Array.from(marquees)) {
-      await expect(marquee).toBeVisible();
-      await expect(marquee).toHaveClass("flex-col");
-    }
-  },
-  render: () => (
-    <div className="relative flex h-100 w-full flex-row items-center justify-center gap-4 overflow-hidden">
-      <Marquee className="[--duration:15s]" pauseOnHover vertical>
-        {firstRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
+Vertical.test("Stacks the content and moves it vertically", async ({ canvas }) => {
+  const marquee = canvas.getByRole("region", { name: "Customer reviews" });
+  await expect(marquee).toHaveAttribute("data-orientation", "vertical");
+  await expect(marquee.children[0]).toHaveStyle({ animationName: "marquee-vertical", flexDirection: "column" });
+});
+
+export const ThreeDimensional = meta.story({
+  render() {
+    return (
+      <div className="relative flex h-96 w-full flex-row items-center justify-center gap-4 overflow-hidden perspective-near">
+        <div className="flex transform-[translateX(-100px)_translateZ(-100px)_rotateX(20deg)_rotateY(-10deg)_rotateZ(20deg)] flex-row items-center gap-4">
+          <Marquee ariaLabel="Customer reviews, column 1" className="[--duration:20s]" pauseOnHover vertical>
+            {firstRow.map((review) => (
+              <ReviewCard className="w-36" key={review.username} {...review} />
+            ))}
+          </Marquee>
+          <Marquee ariaLabel="Customer reviews, column 2" className="[--duration:20s]" pauseOnHover reverse vertical>
+            {secondRow.map((review) => (
+              <ReviewCard className="w-36" key={review.username} {...review} />
+            ))}
+          </Marquee>
+          <Marquee ariaLabel="Customer reviews, column 3" className="[--duration:20s]" pauseOnHover reverse vertical>
+            {firstRow.map((review) => (
+              <ReviewCard className="w-36" key={review.username} {...review} />
+            ))}
+          </Marquee>
+          <Marquee ariaLabel="Customer reviews, column 4" className="[--duration:20s]" pauseOnHover vertical>
+            {secondRow.map((review) => (
+              <ReviewCard className="w-36" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
+        <div className="from-background pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b" />
+        <div className="from-background pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t" />
+        <div className="from-background pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-linear-to-r" />
+        <div className="from-background pointer-events-none absolute inset-y-0 right-0 w-1/4 bg-linear-to-l" />
+      </div>
+    );
+  }
+});
+
+export const Logos = meta.story({
+  render() {
+    return (
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden rounded border py-20">
+        <Marquee ariaLabel="Supported sign-in providers" className="[--gap:3rem]" repeat={8}>
+          <GoogleLogoIcon aria-label="Google" className="size-12" role="img" />
+          <Auth0LogoIcon aria-label="Auth0" className="size-12" role="img" />
+          <XLogoIcon aria-label="X" className="size-12" role="img" />
+        </Marquee>
+        <div className="from-background pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-linear-to-r" />
+        <div className="from-background pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-linear-to-l" />
+      </div>
+    );
+  }
+});
+
+export const TextItems = meta.story({
+  render() {
+    return (
+      <Marquee ariaLabel="Release highlights" className="font-semibold [--duration:30s] [--gap:2rem]">
+        <span>Welcome to our design system</span>
+        <span className="text-primary-text">Built with React and Tailwind CSS</span>
+        <span>Light and dark themes</span>
+        <span className="text-success">Easy to customize</span>
+      </Marquee>
+    );
+  }
+});
+
+export const PausedOnHover = meta.story({
+  render() {
+    return (
+      <Marquee ariaLabel="Customer reviews" className="[--duration:20s]" pauseOnHover>
+        {reviews.map((review) => (
+          <ReviewCard className="w-64" key={review.username} {...review} />
         ))}
       </Marquee>
-      <Marquee className="[--duration:15s]" pauseOnHover reverse vertical>
-        {secondRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
-      </Marquee>
-    </div>
-  )
+    );
+  }
 });
 
-export const Reversed = meta.story({
-  play: async ({ canvasElement }) => {
-    const marquee = canvasElement.querySelector('[data-slot="marquee"]')!;
-    await expect(marquee).toBeVisible();
-  },
-  render: () => (
-    <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
-      <Marquee className="[--duration:20s]" pauseOnHover reverse>
-        {firstRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
-      </Marquee>
-    </div>
-  )
+PausedOnHover.test("Keyboard focus pauses the animation until it leaves", async ({ canvas, userEvent }) => {
+  const [track] = canvas.getByRole("region", { name: "Customer reviews" }).children;
+  await expect(track).toHaveStyle({ animationPlayState: "running" });
+  await userEvent.tab();
+  await expect(track).toHaveStyle({ animationPlayState: "paused" });
+  await userEvent.tab();
+  await expect(track).toHaveStyle({ animationPlayState: "running" });
 });
 
-export const SimpleText = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("Welcome to our design system").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("Built with React & Tailwind").length).toBeGreaterThan(0);
-  },
-  render: () => (
-    <Marquee className="text-xl font-semibold text-gray-100 [--duration:30s] [--gap:2rem]">
-      <span>Welcome to our design system</span>
-      <span className="text-primary">Built with React & Tailwind</span>
-      <span>Beautiful components</span>
-      <span className="text-success">Easy to customize</span>
-    </Marquee>
-  )
+export const Speeds = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Fast (10s)</p>
+          <Marquee ariaLabel="Reviews, fast" className="[--duration:10s]">
+            {firstRow.map((review) => (
+              <ReviewCard className="w-64" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Default (40s)</p>
+          <Marquee ariaLabel="Reviews, default speed">
+            {firstRow.map((review) => (
+              <ReviewCard className="w-64" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Slow (80s)</p>
+          <Marquee ariaLabel="Reviews, slow" className="[--duration:80s]">
+            {firstRow.map((review) => (
+              <ReviewCard className="w-64" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
+      </div>
+    );
+  }
 });
 
-const logos = [
-  { color: "text-cyan-400", name: "React" },
-  { color: "text-blue-500", name: "TypeScript" },
-  { color: "text-teal-400", name: "Tailwind" },
-  { color: "text-purple-400", name: "Vite" },
-  { color: "text-pink-400", name: "Storybook" },
-  { color: "text-green-400", name: "Vitest" }
-];
-
-export const LogoCloud = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getAllByText("React").length).toBeGreaterThan(0);
-    await expect(canvas.getAllByText("TypeScript").length).toBeGreaterThan(0);
-  },
-  render: () => (
-    <div className="bg-app rounded-lg border border-gray-800 py-8">
-      <Marquee className="[--duration:25s]" pauseOnHover>
-        {logos.map((logo) => (
-          <div
-            className="flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-900 px-6 py-3"
-            key={logo.name}
-          >
-            <span className={`text-lg font-bold ${logo.color}`}>{logo.name}</span>
-          </div>
-        ))}
-      </Marquee>
-    </div>
-  )
+Speeds.test("--duration sets the length of one loop", async ({ canvas }) => {
+  const [fast, normal] = canvas.getAllByRole("region");
+  await expect(fast?.children[0]).toHaveStyle({ animationDuration: "10s" });
+  await expect(normal?.children[0]).toHaveStyle({ animationDuration: "40s" });
 });
 
-export const CustomSpeed = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Fast (10s)")).toBeVisible();
-    await expect(canvas.getByText("Normal (20s)")).toBeVisible();
-    await expect(canvas.getByText("Slow (40s)")).toBeVisible();
-  },
-  render: () => (
-    <div className="space-y-8">
-      <div>
-        <p className="mb-2 text-sm text-gray-400">Fast (10s)</p>
-        <Marquee className="[--duration:10s]">
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
+export const Gaps = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Small gap (0.5rem)</p>
+          <Marquee ariaLabel="Reviews, small gap" className="[--gap:0.5rem]">
+            {firstRow.map((review) => (
+              <ReviewCard className="w-64" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-muted-foreground text-sm">Large gap (3rem)</p>
+          <Marquee ariaLabel="Reviews, large gap" className="[--gap:3rem]">
+            {firstRow.map((review) => (
+              <ReviewCard className="w-64" key={review.username} {...review} />
+            ))}
+          </Marquee>
+        </div>
       </div>
-      <div>
-        <p className="mb-2 text-sm text-gray-400">Normal (20s)</p>
-        <Marquee className="[--duration:20s]">
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-      </div>
-      <div>
-        <p className="mb-2 text-sm text-gray-400">Slow (40s)</p>
-        <Marquee className="[--duration:40s]">
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-      </div>
-    </div>
-  )
-});
-
-export const CustomGap = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Small gap (0.5rem)")).toBeVisible();
-    await expect(canvas.getByText("Large gap (3rem)")).toBeVisible();
-  },
-  render: () => (
-    <div className="space-y-8">
-      <div>
-        <p className="mb-2 text-sm text-gray-400">Small gap (0.5rem)</p>
-        <Marquee className="[--duration:20s] [--gap:0.5rem]">
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-      </div>
-      <div>
-        <p className="mb-2 text-sm text-gray-400">Large gap (3rem)</p>
-        <Marquee className="[--duration:20s] [--gap:3rem]">
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-      </div>
-    </div>
-  )
+    );
+  }
 });
 
 export const RepeatCount = meta.story({
   args: {
-    children: (
-      <>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Item 1</div>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Item 2</div>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Item 3</div>
-      </>
-    ),
-    className: "[--duration:15s]",
-    repeat: 2
-  },
-  play: async ({ canvas }) => {
-    // With repeat=2, each item should appear twice
-    const items = canvas.getAllByText("Item 1");
-    await expect(items).toHaveLength(2);
+    ariaLabel: "Next event",
+    children: <span>Design systems meetup, Thursday 18:00</span>,
+    repeat: 10
   }
 });
 
-export const PauseOnHover = meta.story({
-  play: async ({ canvasElement }) => {
-    const { userEvent } = await import("storybook/test");
-    const marquee = canvasElement.querySelector('[data-slot="marquee"]') as HTMLElement;
+RepeatCount.test("Renders the content as many times as repeat says", async ({ args, canvas }) => {
+  await expect(canvas.getAllByText("Design systems meetup, Thursday 18:00")).toHaveLength(args.repeat ?? 0);
+});
 
-    await expect(marquee).toBeVisible();
-
-    // Hover over the marquee
-    await userEvent.hover(marquee);
-
-    // Check that the inner animated divs have the pause class
-    const animatedDivs = Array.from(marquee.querySelectorAll('[class*="animate-marquee"]'));
-    await expect(animatedDivs.length).toBeGreaterThan(0);
-
-    for (const div of animatedDivs) {
-      await expect(div).toHaveClass("group-hover:paused");
-    }
-  },
-  render: () => (
-    <div>
-      <p className="mb-4 text-center text-sm text-gray-400">Hover over to marquee to pause</p>
-      <Marquee className="[--duration:15s]" pauseOnHover>
-        {firstRow.map((review) => (
-          <ReviewCard key={review.username} {...review} />
-        ))}
+export const NativeAttributes = meta.story({
+  render() {
+    return (
+      <Marquee aria-label="Service status" role="group" tabIndex={-1}>
+        <span>All systems operational</span>
+        <span>Last checked a minute ago</span>
       </Marquee>
-    </div>
-  )
-});
-
-export const Accessibility = meta.story({
-  args: {
-    ariaLabel: "Customer testimonials carousel",
-    ariaLive: "polite",
-    ariaRole: "region",
-    children: (
-      <>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Testimonial 1</div>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Testimonial 2</div>
-        <div className="rounded-lg border border-gray-700 bg-gray-900 px-4 py-2">Testimonial 3</div>
-      </>
-    ),
-    className: "[--duration:20s]"
-  },
-  play: async ({ canvasElement }) => {
-    const marquee = canvasElement.querySelector('[data-slot="marquee"]')!;
-
-    await expect(marquee).toHaveAttribute("aria-label", "Customer testimonials carousel");
-    await expect(marquee).toHaveAttribute("aria-live", "polite");
-    await expect(marquee).toHaveAttribute("tabindex", "0");
+    );
   }
 });
 
-export const DataSlotAttribute = meta.story({
-  args: {
-    children: <span>Test content</span>,
-    className: "[--duration:20s]"
-  },
-  play: async ({ canvasElement }) => {
-    const marquee = canvasElement.querySelector('[data-slot="marquee"]')!;
-    await expect(marquee).toBeInTheDocument();
-    await expect(marquee).toHaveAttribute("data-slot", "marquee");
-  }
-});
-
-export const ThreeDEffect = meta.story({
-  play: async ({ canvasElement }) => {
-    const marquees = canvasElement.querySelectorAll('[data-slot="marquee"]');
-    await expect(marquees).toHaveLength(3);
-  },
-  render: () => (
-    <div className="relative flex h-125 w-full flex-row items-center justify-center gap-4 overflow-hidden perspective-near">
-      <div className="flex transform-[rotateX(10deg)] flex-row gap-4">
-        <Marquee className="[--duration:20s]" pauseOnHover vertical>
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-        <Marquee className="[--duration:20s]" pauseOnHover reverse vertical>
-          {secondRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-        <Marquee className="[--duration:20s]" pauseOnHover vertical>
-          {firstRow.map((review) => (
-            <ReviewCard key={review.username} {...review} />
-          ))}
-        </Marquee>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-gray-950" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-gray-950" />
-    </div>
-  )
+NativeAttributes.test("Attributes passed to the root replace the defaults", async ({ canvas }) => {
+  await expect(canvas.getByRole("group", { name: "Service status" })).toHaveAttribute("tabindex", "-1");
 });
