@@ -4,8 +4,18 @@ import * as React from "react";
 import { Button, type ButtonProps } from "~/components/button";
 import { cn } from "~/utils";
 
-export type AlertDialogActionProps = React.ComponentProps<typeof AlertDialogPrimitive.Action> &
-  Pick<ButtonProps, "variant" | "size">;
+export type AlertDialogActionProps = React.ComponentProps<typeof AlertDialogPrimitive.Action> & {
+  /**
+   * Visual style of the button, as on `Button`. Use `error` for a destructive action.
+   * @default "default"
+   */
+  variant?: ButtonProps["variant"];
+  /**
+   * Height and padding of the button, as on `Button`.
+   * @default "default"
+   */
+  size?: ButtonProps["size"];
+};
 
 export function AlertDialogAction({
   className,

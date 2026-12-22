@@ -1,0 +1,255 @@
+import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as AlertDialogStories from "./alert-dialog.stories";
+
+<Meta of={AlertDialogStories} />
+
+<Title>Alert Dialog</Title>
+<Subtitle>A modal dialog that interrupts the user and waits for an answer before anything else can happen.</Subtitle>
+
+<Canvas of={AlertDialogStories.Playground} />
+
+## When to use it
+
+- The user confirms an action that destroys data or cannot be undone: delete a project, remove a member, discard changes.
+- The app cannot continue without a decision, such as a permission request.
+
+Use something else when:
+
+- The user fills a form, edits a record or reads details — use a `Dialog`.
+- The panel holds long content, filters or navigation — use a `Sheet`.
+- The message needs no answer and belongs in the page — use an `Alert`.
+- The message reports the result of an action — use `toast`.
+
+## Usage
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Button
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger asChild>
+    <Button variant="outline">Show Dialog</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+      <AlertDialogDescription>
+        This action cannot be undone. This will permanently delete your account from our servers.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction>Continue</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+Run the confirmed action in `onClick` of `AlertDialogAction`. Both `AlertDialogAction` and `AlertDialogCancel` close the
+dialog; call `event.preventDefault()` in `onClick` to keep it open.
+
+## Anatomy
+
+Use the following composition to build `AlertDialog`:
+
+```text
+AlertDialog
+├── AlertDialogTrigger
+└── AlertDialogContent
+    ├── AlertDialogHeader
+    │   ├── AlertDialogMedia
+    │   ├── AlertDialogTitle
+    │   └── AlertDialogDescription
+    └── AlertDialogFooter
+        ├── AlertDialogCancel
+        └── AlertDialogAction
+```
+
+`AlertDialogContent` renders `AlertDialogPortal` and `AlertDialogOverlay` for you.
+
+## Examples
+
+### Small
+
+`size="sm"` on `AlertDialogContent` keeps the dialog narrow, centers the header and puts the buttons side by side.
+
+<Canvas of={AlertDialogStories.Small} />
+
+### Media
+
+Add an icon or image to the header with `AlertDialogMedia`.
+
+<Canvas of={AlertDialogStories.WithMedia} />
+
+### Small with Media
+
+In the `sm` size the media sits centered above the title.
+
+<Canvas of={AlertDialogStories.SmallWithMedia} />
+
+### Destructive
+
+Set `variant="error"` on `AlertDialogAction` and name the action in its label.
+
+<Canvas of={AlertDialogStories.Destructive} />
+
+### Controlled
+
+Control the open state with `open` and `onOpenChange`, for example to keep the dialog open until a request finishes.
+
+<Canvas of={AlertDialogStories.Controlled} />
+
+### In a Dialog
+
+Open an alert dialog from a `Dialog` to confirm one of its actions. Closing it returns to the dialog.
+
+<Canvas of={AlertDialogStories.InDialog} />
+
+### Right to Left
+
+The content is rendered in a portal, so set `dir="rtl"` on `AlertDialogContent` too.
+
+<Canvas of={AlertDialogStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={AlertDialogStories} />
+
+### AlertDialog
+
+Holds the open state. Renders no element.
+
+### AlertDialogTrigger
+
+Opens the dialog. Renders a `button`, or your element with `asChild`.
+
+### AlertDialogContent
+
+The dialog window, with its portal and overlay. Renders a `div`.
+
+### AlertDialogHeader
+
+Holds the media, title and description. Renders a `div`.
+
+### AlertDialogMedia
+
+An icon or image next to or above the title. Renders a `div`.
+
+### AlertDialogTitle
+
+Names the dialog. Renders an `h2`.
+
+### AlertDialogDescription
+
+Describes the consequence of the action. Renders a `p`.
+
+### AlertDialogFooter
+
+Holds the buttons. Renders a `div` with a top border and a muted background.
+
+### AlertDialogCancel
+
+Closes the dialog without acting and gets focus when it opens. Renders a `Button`.
+
+### AlertDialogAction
+
+Confirms the action and closes the dialog. Renders a `Button`.
+
+### AlertDialogOverlay
+
+The layer that dims the page. `AlertDialogContent` already renders it. Renders a `div`.
+
+### AlertDialogPortal
+
+Moves the overlay and content to the end of `body`. `AlertDialogContent` already renders it.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"alert-dialog-trigger"</code>, <code>"alert-dialog-overlay"</code>, <code>"alert-dialog-content"</code>,{" "}
+        <code>"alert-dialog-header"</code>, <code>"alert-dialog-media"</code>, <code>"alert-dialog-title"</code>,{" "}
+        <code>"alert-dialog-description"</code>, <code>"alert-dialog-footer"</code>, <code>"alert-dialog-cancel"</code>,{" "}
+        <code>"alert-dialog-action"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td>
+        <code>"open" | "closed"</code> on <code>AlertDialogTrigger</code>, <code>AlertDialogOverlay</code> and{" "}
+        <code>AlertDialogContent</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td>
+        <code>"default" | "sm"</code> on <code>AlertDialogContent</code>; the <code>Button</code> size on{" "}
+        <code>AlertDialogAction</code> and <code>AlertDialogCancel</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td>
+        The <code>Button</code> variant on <code>AlertDialogAction</code> and <code>AlertDialogCancel</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The content has `role="alertdialog"`, named by `AlertDialogTitle` and described by `AlertDialogDescription`.
+
+- Always render an `AlertDialogTitle` and an `AlertDialogDescription`.
+- Always render an `AlertDialogCancel`: it gets focus when the dialog opens, so the safe answer is the first one.
+- Focus stays inside the dialog and returns to the trigger when it closes.
+- A click on the overlay does not close the dialog.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens the dialog from the trigger, or activates the focused button.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element inside the dialog.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the dialog and returns focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
