@@ -487,6 +487,17 @@ WithForm.test("Submits the picked color and resets it", async ({ canvas, userEve
   await expect(trigger).toHaveTextContent(themeColors.primaryColor);
 });
 
+WithForm.test("Enter in the popover does not submit the form", async ({ canvas, canvasElement, userEvent }) => {
+  const onSubmit = fn();
+  canvasElement.querySelector("form")?.addEventListener("submit", onSubmit);
+  await userEvent.click(canvas.getByRole("button", { name: "Primary Color" }));
+  await userEvent.type(await screen.findByRole("textbox", { name: "Hex color value" }), "{Enter}");
+  await expect(onSubmit).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(canvas.getByRole("button", { name: "Save Theme" }));
+  await expect(onSubmit).toHaveBeenCalledOnce();
+});
+
 WithForm.test("Shows an error when the value is not HEX", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: "Accent Color" }));
   await userEvent.click(await screen.findByRole("combobox", { name: "Color format" }));
