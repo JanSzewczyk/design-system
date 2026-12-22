@@ -409,3 +409,11 @@ export const RightToLeft = meta.story({
     );
   }
 });
+
+RightToLeft.test("Aligns the title and description to the right", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "إظهار الحوار" }));
+  const dialog = await screen.findByRole("alertdialog", { name: "هل أنت متأكد تمامًا؟" });
+  const header = dialog.querySelector('[data-slot="alert-dialog-header"]') as Element;
+  await expect(getComputedStyle(header).direction).toBe("rtl");
+  await expect(getComputedStyle(header).textAlign).toBe("start");
+});
