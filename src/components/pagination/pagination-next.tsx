@@ -5,7 +5,18 @@ import { cn } from "~/utils";
 
 import { PaginationLink } from "./pagination-link";
 
-export type PaginationNextProps = React.ComponentProps<typeof PaginationLink> & { text?: string };
+export type PaginationNextProps = Omit<React.ComponentProps<typeof PaginationLink>, "size"> & {
+  /**
+   * Visible label, hidden on narrow screens. Set `aria-label` as well when you translate it.
+   * @default "Next"
+   */
+  text?: string;
+  /**
+   * Height and padding of the link.
+   * @default "default"
+   */
+  size?: React.ComponentProps<typeof PaginationLink>["size"];
+};
 
 export function PaginationNext({ className, text = "Next", ...props }: PaginationNextProps) {
   return (
