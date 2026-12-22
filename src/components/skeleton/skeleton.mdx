@@ -1,0 +1,107 @@
+import { Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SkeletonStories from "./skeleton.stories";
+
+<Meta of={SkeletonStories} />
+
+<Title>Skeleton</Title>
+<Subtitle>A pulsing placeholder block in the shape of content that is loading.</Subtitle>
+
+<Canvas of={SkeletonStories.Playground} />
+
+<Controls of={SkeletonStories.Playground} />
+
+## When to use it
+
+- Content such as a card, a list or a table is loading and you know its layout in advance.
+- The page should keep its layout while the data loads, so nothing jumps when it arrives.
+
+Use something else when:
+
+- A short action is running, or the shape of the result is unknown — use a `Spinner`.
+- You know how much of the work is done — use a `Progress`.
+- A `Button` started the action — set `loading` on that `Button`.
+- The menu of a `Sidebar` is loading — use `SidebarMenuSkeleton`.
+- Loading has finished and there is nothing to show — use an `Empty`.
+- Loading has failed — use an `Alert`.
+
+## Usage
+
+```tsx
+import { Skeleton } from "@szum-tech/design-system";
+```
+
+```tsx
+<Skeleton className="h-4 w-48" />
+```
+
+A `Skeleton` has no size of its own. Set its height and width with `className` to match the content it stands for.
+
+## Examples
+
+### Avatar with Text
+
+Add `rounded-full` for round content such as an avatar.
+
+<Canvas of={SkeletonStories.AvatarWithText} />
+
+### In a Card
+
+Keep the real `Card` and replace only what is inside it.
+
+<Canvas of={SkeletonStories.InCard} />
+
+### Text
+
+Use one block per line and make the last one shorter.
+
+<Canvas of={SkeletonStories.Text} />
+
+### Form
+
+Use a narrow block for each label and a full-width one for each field.
+
+<Canvas of={SkeletonStories.Form} />
+
+### Table
+
+Repeat a row of blocks as many times as the rows you expect.
+
+<Canvas of={SkeletonStories.Table} />
+
+### Right to Left
+
+With `dir="rtl"` on a parent, the blocks follow the mirrored layout.
+
+<Canvas of={SkeletonStories.RightToLeft} />
+
+## API Reference
+
+`Skeleton` has no props of its own. It renders a `div` and passes every HTML prop, including `className`, to it.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"skeleton"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+A `Skeleton` is an empty `div` with no role or name, so it does not tell screen readers that something is loading. It
+cannot be focused.
+
+- Set `aria-busy="true"` on the region that is loading and remove it when the content is there.
+- To announce the loading state, add an `sr-only` text in an element with `role="status"`.
+- You can set `aria-hidden="true"` on the blocks to keep them out of the accessibility tree.
+- The pulse does not stop when the user prefers reduced motion. Add `motion-reduce:animate-none` to stop it.
