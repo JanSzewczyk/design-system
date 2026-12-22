@@ -1,0 +1,112 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Label } from "./index";
+import * as LabelStories from "./label.stories";
+
+<Meta of={LabelStories} />
+
+<Title>Label</Title>
+<Subtitle>An accessible text label for a form control.</Subtitle>
+
+<Canvas of={LabelStories.Playground} />
+
+<Controls of={LabelStories.Playground} />
+
+## When to use it
+
+- A single control needs a visible name: a `Checkbox`, a `Switch`, an `Input`.
+- A larger click area helps, since clicking the text toggles or focuses the control.
+
+Use something else when:
+
+- The control also needs a description or an error message — use a `Field` with a `FieldLabel`.
+- The text names a group of controls, such as a set of radio buttons — use a `FieldSet` with a `FieldLegend`.
+- The text shows a status, category or count — use a `Badge`.
+
+## Usage
+
+```tsx
+import { Input, Label } from "@szum-tech/design-system";
+```
+
+```tsx
+<Label htmlFor="email">Your email address</Label>
+<Input id="email" type="email" />
+```
+
+`htmlFor` must match the `id` of the control, and each `id` must be unique on the page.
+
+## Examples
+
+### With Input
+
+Put the label above a text field.
+
+<Canvas of={LabelStories.WithInput} />
+
+### Wrapping Control
+
+Nest the control inside the label to connect them without `htmlFor` and `id`.
+
+<Canvas of={LabelStories.WrappingControl} />
+
+### In a Field
+
+In a form, `Field` and `FieldLabel` add consistent spacing and room for a description and an error message.
+
+<Canvas of={LabelStories.InField} />
+
+### Disabled Control
+
+The label dims by itself when it comes after a disabled `Checkbox` or `Switch` with the same parent.
+
+<Canvas of={LabelStories.DisabledControl} />
+
+### Disabled Group
+
+When the label comes before its control, put `className="group"` and `data-disabled="true"` on a parent to dim it.
+Set `disabled` on the control as well.
+
+<Canvas of={LabelStories.DisabledGroup} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent.
+
+<Canvas of={LabelStories.RightToLeft} />
+
+## API Reference
+
+`Label` also accepts the props of a native `label`.
+
+<ArgTypes of={Label} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"label"</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Label` renders a native `label`, so its text becomes the accessible name of the control it is connected to.
+
+- Connect every label to a control, with `htmlFor` or by nesting the control inside it.
+- A placeholder does not replace a label: it disappears when the user types.
+- The label takes no keyboard focus; the control keeps its own keyboard behaviour.
+- Double-clicking the label does not select its text.
