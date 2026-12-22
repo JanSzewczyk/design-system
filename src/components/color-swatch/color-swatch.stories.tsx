@@ -292,6 +292,7 @@ AsChild.test("Styles the button and keeps it usable from the keyboard", async ({
   const button = canvas.getByRole("button", { name: "Use blue" });
   await expect(button.tagName).toBe("BUTTON");
   await expect(button).toHaveStyle({ backgroundColor: "rgb(59, 130, 246)" });
+  await expect(getComputedStyle(button).borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
   await userEvent.tab();
   await expect(button).toHaveFocus();
   await userEvent.keyboard("{Enter}");
