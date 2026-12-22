@@ -1,0 +1,227 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as PopoverStories from "./popover.stories";
+
+<Meta of={PopoverStories} />
+
+<Title>Popover</Title>
+<Subtitle>A floating panel anchored to a trigger and opened by a click.</Subtitle>
+
+<Canvas of={PopoverStories.Playground} />
+
+<Controls of={PopoverStories.Playground} />
+
+## When to use it
+
+- A small form or a few settings belong to one element and the user should keep the page in view: rename, filter, set
+  dimensions.
+- Extra details about an element are needed only on request.
+
+Use something else when:
+
+- The content only names or explains a control — use a `Tooltip`.
+- The content is a list of actions — use a `DropdownMenu`.
+- The user picks one value from a list — use a `Select`, or a `Combobox` when the list needs search.
+- The task is longer or must be finished before going back to the page — use a `Dialog`.
+- The panel holds long content or navigation — use a `Sheet`.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">Open Popover</Button>
+  </PopoverTrigger>
+  <PopoverContent aria-labelledby="dimensions-title">
+    <PopoverHeader>
+      <PopoverTitle id="dimensions-title">Dimensions</PopoverTitle>
+      <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+    </PopoverHeader>
+  </PopoverContent>
+</Popover>
+```
+
+`PopoverTitle` does not name the popover on its own: give it an `id` and pass that `id` to `aria-labelledby` on
+`PopoverContent`.
+
+## Anatomy
+
+Use the following composition to build `Popover`:
+
+```text
+Popover
+├── PopoverAnchor
+├── PopoverTrigger
+└── PopoverContent
+    └── PopoverHeader
+        ├── PopoverTitle
+        └── PopoverDescription
+```
+
+`PopoverAnchor` is optional and can also wrap the trigger. `PopoverContent` renders in a portal at the end of `body`.
+
+## Examples
+
+### Header
+
+Group a title and a description with `PopoverHeader`.
+
+<Canvas of={PopoverStories.WithHeader} />
+
+### Form
+
+Put form fields inside `PopoverContent` and set its width with a class such as `w-64`.
+
+<Canvas of={PopoverStories.WithForm} />
+
+### Alignments
+
+`align` on `PopoverContent` lines the popover up with the `start`, `center` or `end` of the trigger.
+
+<Canvas of={PopoverStories.Alignments} />
+
+### Positions
+
+`side` on `PopoverContent` places the popover: `top`, `right`, `bottom` or `left`. It flips to the opposite side when
+there is no room.
+
+<Canvas of={PopoverStories.Positions} />
+
+### Controlled
+
+Control the open state with `open` and `onOpenChange`, for example to close the popover after its form is saved.
+
+<Canvas of={PopoverStories.Controlled} />
+
+### Anchor
+
+Wrap an element in `PopoverAnchor` to position the popover against it instead of the trigger.
+
+<Canvas of={PopoverStories.WithAnchor} />
+
+### Right to Left
+
+The content is rendered in a portal, so set `dir="rtl"` on `PopoverContent` too. `left` and `right` stay physical sides.
+
+<Canvas of={PopoverStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={PopoverStories} />
+
+### Popover
+
+Holds the open state. Renders no element.
+
+### PopoverAnchor
+
+An optional element to position the popover against. Renders a `div`, or your element with `asChild`.
+
+### PopoverTrigger
+
+Opens and closes the popover. Renders a `button`, or your element with `asChild`.
+
+### PopoverContent
+
+The floating panel, with its portal. Renders a `div`.
+
+### PopoverHeader
+
+Groups the title and description. Renders a `div`.
+
+### PopoverTitle
+
+The heading of the popover. Renders an `h2`.
+
+### PopoverDescription
+
+Muted text under the title. Renders a `p`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"popover-anchor"</code>, <code>"popover-trigger"</code>, <code>"popover-content"</code>,{" "}
+        <code>"popover-header"</code>, <code>"popover-title"</code>, <code>"popover-description"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td>
+        <code>"open" | "closed"</code> on <code>PopoverTrigger</code> and <code>PopoverContent</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-side</code></td>
+      <td>
+        <code>"top" | "right" | "bottom" | "left"</code> on <code>PopoverContent</code>, the side it opened on
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-align</code></td>
+      <td>
+        <code>"start" | "center" | "end"</code> on <code>PopoverContent</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The content has `role="dialog"`. The trigger has `aria-haspopup="dialog"`, `aria-expanded` and, while the popover is
+open, `aria-controls`.
+
+- Name the popover with `aria-labelledby` pointing at the `PopoverTitle`, or with `aria-label` when it has no title.
+- To describe it, point `aria-describedby` at the `PopoverDescription`.
+- Focus moves into the popover when it opens and returns to the trigger when it closes, unless the user clicked
+  outside.
+- The rest of the page stays usable while the popover is open. Set `modal` on `Popover` to block it and keep focus
+  inside.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens or closes the popover from the trigger.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the popover and returns focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>

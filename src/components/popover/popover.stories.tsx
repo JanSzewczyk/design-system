@@ -1,8 +1,11 @@
 import * as React from "react";
 
-import { expect, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { Button } from "../button";
+import { Field, FieldGroup, FieldLabel } from "../field";
+import { Input } from "../input";
+import { Label } from "../label";
 import {
   Popover,
   PopoverAnchor,
@@ -15,306 +18,184 @@ import {
 
 const meta = preview.meta({
   argTypes: {
-    defaultOpen: {
-      control: "boolean",
-      description: "The open state when initially rendered. Use when not controlling state.",
-      table: {
-        defaultValue: { summary: "false" },
-        type: { summary: "boolean" }
-      }
-    },
-    modal: {
-      control: "boolean",
-      description:
-        "When true, interaction with outside elements will be disabled and only popover content will be visible to screen readers.",
-      table: {
-        defaultValue: { summary: "false" },
-        type: { summary: "boolean" }
-      }
-    },
-    onOpenChange: {
-      description: "Event handler called when the open state changes.",
-      table: {
-        type: { summary: "(open: boolean) => void" }
-      }
-    },
-    open: {
-      control: "boolean",
-      description: "The controlled open state of the popover. Must be used with `onOpenChange`.",
-      table: {
-        defaultValue: { summary: "undefined" },
-        type: { summary: "boolean" }
-      }
-    }
+    defaultOpen: { control: false },
+    open: { control: false }
   },
   component: Popover,
-  parameters: {
-    docs: {
-      subtitle:
-        "Popover component built on Radix UI primitives. Displays rich content in a portal overlay anchored to a trigger element. Supports controlled/uncontrolled modes, multiple placement options, and composable sub-components."
-    }
+  subcomponents: {
+    PopoverAnchor,
+    PopoverContent,
+    PopoverDescription,
+    PopoverHeader,
+    PopoverTitle,
+    PopoverTrigger
   },
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Popover"
 });
 
-// -- Example ------------------------------------------------------------------
-
-export const Example = meta.story({
-  render: () => (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline">Open Popover</Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        <p>This is the popover content. It can contain any elements.</p>
-      </PopoverContent>
-    </Popover>
-  )
+export const Playground = meta.story({
+  args: {
+    modal: false,
+    onOpenChange: fn()
+  },
+  render(args) {
+    return (
+      <Popover {...args}>
+        <PopoverTrigger asChild>
+          <Button variant="outline">Open popover</Button>
+        </PopoverTrigger>
+        <PopoverContent aria-labelledby="playground-title" className="w-80">
+          <div className="grid gap-4">
+            <div className="space-y-2">
+              <h4 className="leading-none font-medium" id="playground-title">
+                Dimensions
+              </h4>
+              <p className="text-muted-foreground text-sm">Set the dimensions for the layer.</p>
+            </div>
+            <div className="grid gap-2">
+              <div className="grid grid-cols-3 items-center gap-4">
+                <Label htmlFor="playground-width">Width</Label>
+                <Input className="col-span-2 h-8" defaultValue="100%" id="playground-width" />
+              </div>
+              <div className="grid grid-cols-3 items-center gap-4">
+                <Label htmlFor="playground-max-width">Max. width</Label>
+                <Input className="col-span-2 h-8" defaultValue="300px" id="playground-max-width" />
+              </div>
+              <div className="grid grid-cols-3 items-center gap-4">
+                <Label htmlFor="playground-height">Height</Label>
+                <Input className="col-span-2 h-8" defaultValue="25px" id="playground-height" />
+              </div>
+              <div className="grid grid-cols-3 items-center gap-4">
+                <Label htmlFor="playground-max-height">Max. height</Label>
+                <Input className="col-span-2 h-8" defaultValue="none" id="playground-max-height" />
+              </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  }
 });
 
-Example.test("trigger is visible and has correct data-slot", async ({ canvas }) => {
-  const trigger = canvas.getByRole("button", { name: "Open Popover" });
-  await expect(trigger).toBeVisible();
+Playground.test("Clicking the trigger opens and closes the popover", async ({ args, canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Open popover" });
   await expect(trigger).toHaveAttribute("data-slot", "popover-trigger");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  await userEvent.click(trigger);
+  const content = await screen.findByRole("dialog");
+  await waitFor(() => expect(content).toBeVisible());
+  await expect(content).toHaveAttribute("data-slot", "popover-content");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+
+  await userEvent.click(trigger);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
 });
 
-Example.test("popover content is not mounted initially", async () => {
-  await expect(document.querySelector('[data-slot="popover-content"]')).not.toBeInTheDocument();
+Playground.test("Enter on the trigger opens the popover", async ({ canvas, userEvent }) => {
+  canvas.getByRole("button", { name: "Open popover" }).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect(await screen.findByRole("dialog")).toBeInTheDocument();
 });
 
-Example.test("opens on trigger click", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open Popover" }));
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(screen.getByText("This is the popover content. It can contain any elements.")).toBeVisible();
+Playground.test("Space on the trigger opens the popover", async ({ canvas, userEvent }) => {
+  canvas.getByRole("button", { name: "Open popover" }).focus();
+  await userEvent.keyboard(" ");
+  await expect(await screen.findByRole("dialog")).toBeInTheDocument();
 });
 
-Example.test("closes with Escape key", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open Popover" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
+Playground.test("Focus moves to the first field and Tab to the next one", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open popover" }));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "Width" })).toHaveFocus());
+  await userEvent.tab();
+  await expect(screen.getByRole("textbox", { name: "Max. width" })).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect(screen.getByRole("textbox", { name: "Width" })).toHaveFocus();
+});
 
+Playground.test("Escape closes the popover and returns focus to the trigger", async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Open popover" });
+  await userEvent.click(trigger);
+  await screen.findByRole("dialog");
   await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).not.toBeInTheDocument();
-  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
 });
 
-Example.test("closes when clicking outside", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open Popover" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
+Playground.test("Clicking outside closes the popover", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open popover" }));
+  await screen.findByRole("dialog");
   await userEvent.click(document.body);
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).not.toBeInTheDocument();
-  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
-
-// -- WithHeader ---------------------------------------------------------------
 
 export const WithHeader = meta.story({
-  render: () => (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline">Open with Header</Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>Popover Title</PopoverTitle>
-          <PopoverDescription>This is a helpful description of the popover content.</PopoverDescription>
-        </PopoverHeader>
-        <p className="text-sm">Additional content can follow the header.</p>
-      </PopoverContent>
-    </Popover>
-  )
-});
-
-WithHeader.test("renders title, description and body inside popover", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open with Header" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(screen.getByRole("heading", { name: "Popover Title" })).toBeVisible();
-  await expect(screen.getByText("This is a helpful description of the popover content.")).toBeVisible();
-  await expect(screen.getByText("Additional content can follow the header.")).toBeVisible();
-});
-
-WithHeader.test("all sub-components have correct data-slot attributes", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Open with Header" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(document.querySelector('[data-slot="popover-header"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="popover-title"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="popover-description"]')).toBeInTheDocument();
-});
-
-// -- Positions ----------------------------------------------------------------
-
-export const Positions = meta.story({
-  render: () => (
-    <div className="flex flex-wrap items-center justify-center gap-4 p-16">
-      <Popover>
+  render(args) {
+    return (
+      <Popover {...args}>
         <PopoverTrigger asChild>
-          <Button variant="outline">Top</Button>
+          <Button variant="outline">Open Popover</Button>
         </PopoverTrigger>
-        <PopoverContent side="top">
-          <p className="text-sm">Appears above the trigger.</p>
+        <PopoverContent align="start" aria-describedby="header-description" aria-labelledby="header-title">
+          <PopoverHeader>
+            <PopoverTitle id="header-title">Dimensions</PopoverTitle>
+            <PopoverDescription id="header-description">Set the dimensions for the layer.</PopoverDescription>
+          </PopoverHeader>
         </PopoverContent>
       </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Right</Button>
-        </PopoverTrigger>
-        <PopoverContent side="right">
-          <p className="text-sm">Appears to the right of the trigger.</p>
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Bottom</Button>
-        </PopoverTrigger>
-        <PopoverContent side="bottom">
-          <p className="text-sm">Appears below the trigger.</p>
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Left</Button>
-        </PopoverTrigger>
-        <PopoverContent side="left">
-          <p className="text-sm">Appears to the left of the trigger.</p>
-        </PopoverContent>
-      </Popover>
-    </div>
-  )
+    );
+  }
 });
 
-// Note: we check content text, not data-side — Radix sets data-side after collision
-// detection which can flip the side based on available viewport space.
-
-Positions.test("opens Top popover and shows its content", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Top" }));
-
-  await waitFor(async () => {
-    await expect(screen.getByText("Appears above the trigger.")).toBeVisible();
-  });
+WithHeader.test("Title and description name and describe the popover", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Popover" }));
+  const content = await screen.findByRole("dialog", { name: "Dimensions" });
+  await expect(content).toHaveAccessibleDescription("Set the dimensions for the layer.");
+  await expect(screen.getByRole("heading", { name: "Dimensions" })).toHaveAttribute("data-slot", "popover-title");
+  await expect(screen.getByText("Set the dimensions for the layer.")).toHaveAttribute(
+    "data-slot",
+    "popover-description"
+  );
+  await expect(content.querySelector('[data-slot="popover-header"]')).toBeInTheDocument();
 });
-
-Positions.test("opens Right popover and shows its content", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Right" }));
-
-  await waitFor(async () => {
-    await expect(screen.getByText("Appears to the right of the trigger.")).toBeVisible();
-  });
-});
-
-Positions.test("opens Bottom popover and shows its content", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Bottom" }));
-
-  await waitFor(async () => {
-    await expect(screen.getByText("Appears below the trigger.")).toBeVisible();
-  });
-});
-
-Positions.test("opens Left popover and shows its content", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Left" }));
-
-  await waitFor(async () => {
-    await expect(screen.getByText("Appears to the left of the trigger.")).toBeVisible();
-  });
-});
-
-// -- Alignments ---------------------------------------------------------------
 
 export const Alignments = meta.story({
-  render: () => (
-    <div className="flex flex-wrap items-center justify-center gap-4 p-8">
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Align Start</Button>
-        </PopoverTrigger>
-        <PopoverContent align="start">
-          <p className="text-sm">Content aligned to the start of the trigger.</p>
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Align Center</Button>
-        </PopoverTrigger>
-        <PopoverContent align="center">
-          <p className="text-sm">Content centered on the trigger (default).</p>
-        </PopoverContent>
-      </Popover>
-
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline">Align End</Button>
-        </PopoverTrigger>
-        <PopoverContent align="end">
-          <p className="text-sm">Content aligned to the end of the trigger.</p>
-        </PopoverContent>
-      </Popover>
-    </div>
-  )
-});
-
-Alignments.test("opens start-aligned popover with correct data-align", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Align Start" }));
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  // data-align reflects the requested alignment (Radix does not flip alignment, only side)
-  await expect(document.querySelector('[data-slot="popover-content"]')).toHaveAttribute("data-align", "start");
-});
-
-Alignments.test("opens end-aligned popover with correct data-align", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Align End" }));
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(document.querySelector('[data-slot="popover-content"]')).toHaveAttribute("data-align", "end");
-});
-
-// -- Controlled ---------------------------------------------------------------
-
-export const Controlled = meta.story({
-  render: function ControlledPopover() {
-    const [open, setOpen] = React.useState(false);
-
+  render(args) {
     return (
-      <div className="flex items-center gap-4">
-        <Button onClick={() => setOpen((prev) => !prev)} variant="outline">
-          Toggle: {open ? "Open" : "Closed"}
-        </Button>
-        <Popover onOpenChange={setOpen} open={open}>
-          <PopoverAnchor asChild>
-            <Button>Anchor</Button>
-          </PopoverAnchor>
-          <PopoverContent>
-            <PopoverHeader>
-              <PopoverTitle>Controlled Popover</PopoverTitle>
-              <PopoverDescription>This popover is controlled by external state.</PopoverDescription>
-            </PopoverHeader>
+      <div className="flex gap-6">
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline">
+              Start
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" aria-label="Start alignment" className="w-40">
+            Aligned to start
+          </PopoverContent>
+        </Popover>
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline">
+              Center
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="center" aria-label="Center alignment" className="w-40">
+            Aligned to center
+          </PopoverContent>
+        </Popover>
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline">
+              End
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" aria-label="End alignment" className="w-40">
+            Aligned to end
           </PopoverContent>
         </Popover>
       </div>
@@ -322,84 +203,228 @@ export const Controlled = meta.story({
   }
 });
 
-Controlled.test("is initially closed", async ({ canvas }) => {
-  await expect(canvas.getByRole("button", { name: /Toggle: Closed/i })).toBeVisible();
-  await expect(document.querySelector('[data-slot="popover-content"]')).not.toBeInTheDocument();
+Alignments.test("Start lines the popover up with the start of the trigger", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Start" }));
+  await expect(await screen.findByRole("dialog")).toHaveAttribute("data-align", "start");
 });
 
-Controlled.test("opens when toggle is clicked", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: /Toggle: Closed/i }));
-
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(canvas.getByRole("button", { name: /Toggle: Open/i })).toBeVisible();
+Alignments.test("Center lines the popover up with the middle of the trigger", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Center" }));
+  await expect(await screen.findByRole("dialog")).toHaveAttribute("data-align", "center");
 });
 
-// -- WithCustomContent --------------------------------------------------------
-
-export const WithCustomContent = meta.story({
-  render: () => (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button>Settings</Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80">
-        <PopoverHeader>
-          <PopoverTitle>Notification Settings</PopoverTitle>
-          <PopoverDescription>Configure how you receive notifications.</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="text-sm font-medium">Email notifications</span>
-            <input aria-label="Toggle email notifications" defaultChecked type="checkbox" />
-          </div>
-          <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="text-sm font-medium">Push notifications</span>
-            <input aria-label="Toggle push notifications" type="checkbox" />
-          </div>
-          <div className="flex items-center justify-between rounded-md border p-2">
-            <span className="text-sm font-medium">SMS notifications</span>
-            <input aria-label="Toggle SMS notifications" type="checkbox" />
-          </div>
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
+Alignments.test("End lines the popover up with the end of the trigger", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "End" }));
+  await expect(await screen.findByRole("dialog")).toHaveAttribute("data-align", "end");
 });
 
-WithCustomContent.test("renders all notification options", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(screen.getByText("Email notifications")).toBeVisible();
-  await expect(screen.getByText("Push notifications")).toBeVisible();
-  await expect(screen.getByText("SMS notifications")).toBeVisible();
+export const Positions = meta.story({
+  render(args) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-4 p-16">
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Top</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Top side" side="top">
+            Appears above the trigger.
+          </PopoverContent>
+        </Popover>
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Right</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Right side" side="right">
+            Appears to the right of the trigger.
+          </PopoverContent>
+        </Popover>
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Bottom</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Bottom side" side="bottom">
+            Appears below the trigger.
+          </PopoverContent>
+        </Popover>
+        <Popover {...args}>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Left</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Left side" side="left">
+            Appears to the left of the trigger.
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  }
 });
 
-WithCustomContent.test("checkboxes have correct initial state", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
-
-  await expect(screen.getByRole("checkbox", { name: "Toggle email notifications" })).toBeChecked();
-  await expect(screen.getByRole("checkbox", { name: "Toggle push notifications" })).not.toBeChecked();
-  await expect(screen.getByRole("checkbox", { name: "Toggle SMS notifications" })).not.toBeChecked();
+// The content is checked instead of data-side: Radix flips the side when the viewport has no room.
+Positions.test("Each trigger opens its own popover", async ({ canvas, userEvent, step }) => {
+  for (const [name, text] of [
+    ["Top", "Appears above the trigger."],
+    ["Right", "Appears to the right of the trigger."],
+    ["Bottom", "Appears below the trigger."],
+    ["Left", "Appears to the left of the trigger."]
+  ] as const) {
+    await step(name, async () => {
+      await userEvent.click(canvas.getByRole("button", { name }));
+      await waitFor(() => expect(screen.getByText(text)).toBeVisible());
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+  }
 });
 
-WithCustomContent.test("unchecked checkbox can be toggled on", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
-  await waitFor(async () => {
-    await expect(document.querySelector('[data-slot="popover-content"]')).toBeVisible();
-  });
+export const WithForm = meta.story({
+  render(args) {
+    return (
+      <Popover {...args}>
+        <PopoverTrigger asChild>
+          <Button variant="outline">Open Popover</Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" aria-labelledby="form-title" className="w-64">
+          <PopoverHeader>
+            <PopoverTitle id="form-title">Dimensions</PopoverTitle>
+            <PopoverDescription>Set the dimensions for the layer.</PopoverDescription>
+          </PopoverHeader>
+          <FieldGroup className="gap-4">
+            <Field orientation="horizontal">
+              <FieldLabel className="w-1/2" htmlFor="form-width">
+                Width
+              </FieldLabel>
+              <Input defaultValue="100%" id="form-width" />
+            </Field>
+            <Field orientation="horizontal">
+              <FieldLabel className="w-1/2" htmlFor="form-height">
+                Height
+              </FieldLabel>
+              <Input defaultValue="25px" id="form-height" />
+            </Field>
+          </FieldGroup>
+        </PopoverContent>
+      </Popover>
+    );
+  }
+});
 
-  const pushCheckbox = screen.getByRole("checkbox", { name: "Toggle push notifications" });
-  await expect(pushCheckbox).not.toBeChecked();
+export const Controlled = meta.story({
+  render({ onOpenChange, ...args }) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState("Quarterly report");
 
-  await userEvent.click(pushCheckbox);
-  await expect(pushCheckbox).toBeChecked();
+    function handleOpenChange(nextOpen: boolean) {
+      setOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    }
+
+    function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+      event.preventDefault();
+      setName(String(new FormData(event.currentTarget).get("name")));
+      handleOpenChange(false);
+    }
+
+    return (
+      <div className="flex items-center gap-4">
+        <p className="text-sm">{name}</p>
+        <Popover {...args} onOpenChange={handleOpenChange} open={open}>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline">
+              Rename
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent aria-labelledby="rename-title">
+            <PopoverTitle id="rename-title">Rename document</PopoverTitle>
+            <form className="flex flex-col gap-2.5" onSubmit={handleSubmit}>
+              <Field>
+                <FieldLabel htmlFor="rename-name">Name</FieldLabel>
+                <Input defaultValue={name} id="rename-name" name="name" required />
+              </Field>
+              <Button size="sm" type="submit">
+                Save
+              </Button>
+            </form>
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  }
+});
+
+Controlled.test("Saving the form closes the popover", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Rename" }));
+  const input = await screen.findByRole("textbox", { name: "Name" });
+  await userEvent.clear(input);
+  await userEvent.type(input, "Annual report");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(canvas.getByText("Annual report")).toBeVisible();
+});
+
+export const WithAnchor = meta.story({
+  render(args) {
+    return (
+      <Popover {...args}>
+        <PopoverAnchor className="flex w-96 items-center justify-between gap-4 rounded border p-2.5">
+          <span className="text-sm">design-tokens.json</span>
+          <PopoverTrigger asChild>
+            <Button size="sm" variant="outline">
+              Details
+            </Button>
+          </PopoverTrigger>
+        </PopoverAnchor>
+        <PopoverContent align="start" aria-labelledby="anchor-title">
+          <PopoverHeader>
+            <PopoverTitle id="anchor-title">design-tokens.json</PopoverTitle>
+            <PopoverDescription>12 KB, changed yesterday.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+    );
+  }
+});
+
+WithAnchor.test("The popover lines up with the anchor, not the trigger", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+  const content = await screen.findByRole("dialog");
+  const anchor = document.querySelector('[data-slot="popover-anchor"]') as Element;
+  await waitFor(() =>
+    expect(Math.abs(content.getBoundingClientRect().left - anchor.getBoundingClientRect().left)).toBeLessThan(1)
+  );
+});
+
+const physicalSides = [
+  { label: "يسار", side: "left" },
+  { label: "أعلى", side: "top" },
+  { label: "أسفل", side: "bottom" },
+  { label: "يمين", side: "right" }
+] as const;
+
+export const RightToLeft = meta.story({
+  render(args) {
+    return (
+      <div className="flex flex-wrap justify-center gap-2" dir="rtl">
+        {physicalSides.map(({ label, side }) => (
+          <Popover key={side} {...args}>
+            <PopoverTrigger asChild>
+              <Button variant="outline">{label}</Button>
+            </PopoverTrigger>
+            <PopoverContent aria-labelledby={`rtl-title-${side}`} dir="rtl" side={side}>
+              <PopoverHeader>
+                <PopoverTitle id={`rtl-title-${side}`}>الأبعاد</PopoverTitle>
+                <PopoverDescription>تعيين الأبعاد للطبقة.</PopoverDescription>
+              </PopoverHeader>
+            </PopoverContent>
+          </Popover>
+        ))}
+      </div>
+    );
+  }
+});
+
+RightToLeft.test("The content reads right to left", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "أسفل" }));
+  const content = await screen.findByRole("dialog", { name: "الأبعاد" });
+  await expect(content).toHaveAttribute("dir", "rtl");
+  await expect(getComputedStyle(content).direction).toBe("rtl");
 });

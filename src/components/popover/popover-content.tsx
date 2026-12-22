@@ -3,7 +3,59 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type PopoverContentProps = React.ComponentProps<typeof PopoverPrimitive.Content>;
+type ContentPrimitiveProps = React.ComponentProps<typeof PopoverPrimitive.Content>;
+
+export type PopoverContentProps = Omit<
+  ContentPrimitiveProps,
+  "onCloseAutoFocus" | "onEscapeKeyDown" | "onInteractOutside" | "onOpenAutoFocus"
+> & {
+  /**
+   * Side of the trigger the popover opens on. It flips to the opposite side when there is no room.
+   * @default "bottom"
+   */
+  side?: ContentPrimitiveProps["side"];
+  /**
+   * Distance from the trigger in pixels.
+   * @default 4
+   */
+  sideOffset?: ContentPrimitiveProps["sideOffset"];
+  /**
+   * Which edge of the trigger the popover lines up with.
+   * @default "center"
+   */
+  align?: ContentPrimitiveProps["align"];
+  /**
+   * Shift in pixels from the `start` or `end` alignment.
+   * @default 0
+   */
+  alignOffset?: ContentPrimitiveProps["alignOffset"];
+  /**
+   * Moves the popover to keep it in view when it would leave the screen.
+   * @default true
+   */
+  avoidCollisions?: ContentPrimitiveProps["avoidCollisions"];
+  /**
+   * Smallest distance in pixels between the popover and the edge of the screen, for all sides or per side.
+   * @default 0
+   */
+  collisionPadding?: ContentPrimitiveProps["collisionPadding"];
+  /**
+   * Called when focus moves into the popover on open. Call `event.preventDefault()` to focus something else.
+   */
+  onOpenAutoFocus?: ContentPrimitiveProps["onOpenAutoFocus"];
+  /**
+   * Called when focus returns to the trigger on close. Call `event.preventDefault()` to focus something else.
+   */
+  onCloseAutoFocus?: ContentPrimitiveProps["onCloseAutoFocus"];
+  /**
+   * Called when the user presses Escape. Call `event.preventDefault()` to keep the popover open.
+   */
+  onEscapeKeyDown?: ContentPrimitiveProps["onEscapeKeyDown"];
+  /**
+   * Called when the user clicks or moves focus outside the popover. Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: ContentPrimitiveProps["onInteractOutside"];
+};
 
 export function PopoverContent({ className, align = "center", sideOffset = 4, ...props }: PopoverContentProps) {
   return (
