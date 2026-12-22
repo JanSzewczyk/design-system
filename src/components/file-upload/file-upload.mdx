@@ -1,0 +1,303 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as FileUploadStories from "./file-upload.stories";
+
+<Meta of={FileUploadStories} />
+
+<Title>File Upload</Title>
+<Subtitle>A drop zone and file list for choosing, validating and uploading files.</Subtitle>
+
+<Canvas of={FileUploadStories.Playground} />
+
+<Controls of={FileUploadStories.Playground} />
+
+## When to use it
+
+- The user adds files by dropping, pasting or browsing for them, such as attachments, photos or documents.
+- Files must be checked for type, size or number before they are accepted.
+- Each file shows its own preview, upload progress or error.
+
+Use something else when:
+
+- You only show files that were already uploaded or sent. Use `Attachment` instead.
+- You show the progress of something other than a file upload. Use `Progress` instead.
+- You show a folder structure. Use `FileTree` instead.
+
+## Usage
+
+```tsx
+import {
+  Button,
+  FileUpload,
+  FileUploadDropzone,
+  FileUploadItem,
+  FileUploadItemDelete,
+  FileUploadItemMetadata,
+  FileUploadItemPreview,
+  FileUploadList,
+  FileUploadTrigger
+} from "@szum-tech/design-system";
+```
+
+```tsx
+const [files, setFiles] = React.useState<File[]>([]);
+
+<FileUpload maxFiles={2} multiple onValueChange={setFiles} value={files}>
+  <FileUploadDropzone aria-label="Drop files here">
+    Drag and drop files here
+    <FileUploadTrigger asChild>
+      <Button variant="outline">Browse files</Button>
+    </FileUploadTrigger>
+  </FileUploadDropzone>
+  <FileUploadList>
+    {files.map((file) => (
+      <FileUploadItem key={file.name} value={file}>
+        <FileUploadItemPreview />
+        <FileUploadItemMetadata />
+        <FileUploadItemDelete aria-label={`Remove ${file.name}`}>Remove</FileUploadItemDelete>
+      </FileUploadItem>
+    ))}
+  </FileUploadList>
+</FileUpload>;
+```
+
+- `multiple` lets the user pick several files at once. `maxFiles` limits the total.
+- With `value`, the list shows exactly the files you pass. Update your state in `onValueChange`, or added files do not appear.
+- `accept`, `maxSize` and `maxFiles` reject files without a visible message. Show the reason from `onFileReject` yourself.
+
+## Anatomy
+
+Use the following composition to build `FileUpload`:
+
+```text
+FileUpload
+├── FileUploadDropzone
+│   └── FileUploadTrigger
+├── FileUploadList
+│   ├── FileUploadItem
+│   │   ├── FileUploadItemPreview
+│   │   ├── FileUploadItemMetadata
+│   │   ├── FileUploadItemProgress
+│   │   └── FileUploadItemDelete
+│   └── FileUploadItem
+└── FileUploadClear
+```
+
+`FileUploadTrigger` also works outside the drop zone, and both can be used alone.
+
+## Examples
+
+### With Validation
+
+Return a message from `onFileValidate` to reject a file. It replaces the default message passed to `onFileReject`.
+
+<Canvas of={FileUploadStories.WithValidation} />
+
+### Direct Upload
+
+Pass `onUpload` to upload files as soon as they are accepted. Report each file through `onProgress`, `onSuccess` and `onError`.
+
+<Canvas of={FileUploadStories.DirectUpload} />
+
+### Upload Error
+
+Call `onError(file, error)` when an upload fails. `FileUploadItemMetadata` shows the error's message.
+
+<Canvas of={FileUploadStories.UploadError} />
+
+### Circular Progress
+
+Set `variant="circular"` on `FileUploadItemProgress` and place it inside the preview.
+
+<Canvas of={FileUploadStories.CircularProgress} />
+
+### Fill Progress
+
+With `variant="fill"` an overlay fills the preview from the bottom.
+
+<Canvas of={FileUploadStories.FillProgress} />
+
+### With Form
+
+Connect `value` and `onValueChange` to a form field, and show rejections as field errors.
+
+<Canvas of={FileUploadStories.WithForm} />
+
+### With Chat Input
+
+The drop zone covers the whole area and shows only while files are dragged over it. The paperclip button opens the file picker.
+
+<Canvas of={FileUploadStories.WithChatInput} />
+
+### Logo Upload
+
+The parent decides which files stay. Here it keeps only the newest one, so a new logo replaces the old one.
+
+<Canvas of={FileUploadStories.LogoUpload} />
+
+### Uncontrolled
+
+Pass `defaultValue` to start with files and let the component keep them. Read them with `useFileUpload`. `FileUploadClear` removes them all.
+
+<Canvas of={FileUploadStories.Uncontrolled} />
+
+### Compact Metadata
+
+Use `size="sm"` on `FileUploadItemMetadata` in dense layouts.
+
+<Canvas of={FileUploadStories.CompactMetadata} />
+
+### Custom Preview
+
+Pass `render` to `FileUploadItemPreview`. Its second argument renders the default preview.
+
+<Canvas of={FileUploadStories.CustomPreview} />
+
+### Invalid
+
+Set `invalid` to show the error border. The drop zone also shows it for two seconds after a file is rejected.
+
+<Canvas of={FileUploadStories.Invalid} />
+
+### Disabled
+
+`disabled` turns off the drop zone, the trigger and the clear button. Disable your `FileUploadItemDelete` buttons as well.
+
+<Canvas of={FileUploadStories.Disabled} />
+
+## API Reference
+
+Pick a part's tab to see its props.
+
+<ArgTypes of={FileUploadStories} />
+
+### FileUploadDropzone
+
+Accepts dropped and pasted files, and opens the file picker on click. Renders a `div` with `role="region"`.
+
+### FileUploadTrigger
+
+Opens the file picker. Renders a `button`.
+
+### FileUploadList
+
+Holds the items. It is not rendered while there are no files, unless `forceMount` is set. Renders a `div` with `role="list"`.
+
+### FileUploadItem
+
+One file. Renders a `div` with `role="listitem"`, or nothing when the file is not in the upload.
+
+### FileUploadItemPreview
+
+A thumbnail for images, and an icon by file type for other files. Renders a `div`.
+
+### FileUploadItemMetadata
+
+The file's name, size and upload error. Pass children to replace them. Renders a `div`.
+
+### FileUploadItemProgress
+
+The upload progress. It disappears at 100% unless `forceMount` is set. Renders a `div` with `role="progressbar"`.
+
+### FileUploadItemDelete
+
+Removes its file. Renders a `button`.
+
+### FileUploadClear
+
+Removes every file. It is not rendered while there are no files, unless `forceMount` is set. Renders a `button`.
+
+### useFileUpload
+
+`useFileUpload(selector)` reads `{ files, dragOver, invalid }` from the closest `FileUpload`. `files` is a `Map` from each `File` to its `progress`, `status` and `error`, for example `useFileUpload((state) => state.files.size)`.
+
+### Deprecated
+
+`useFileUploadStore` is an alias of `useFileUpload`. It will be removed in a future major version.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>every part</td>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>file-upload</code>, <code>file-upload-dropzone</code>, <code>file-upload-trigger</code>,{" "}
+        <code>file-upload-list</code>, <code>file-upload-item</code>, <code>file-upload-preview</code>,{" "}
+        <code>file-upload-metadata</code>, <code>file-upload-progress</code>, <code>file-upload-item-delete</code>,{" "}
+        <code>file-upload-clear</code>
+      </td>
+    </tr>
+    <tr>
+      <td>FileUpload, FileUploadDropzone, FileUploadTrigger, FileUploadClear</td>
+      <td><code>data-disabled</code></td>
+      <td>present when disabled</td>
+    </tr>
+    <tr>
+      <td>FileUploadDropzone</td>
+      <td><code>data-dragging</code></td>
+      <td>present while files are dragged over it</td>
+    </tr>
+    <tr>
+      <td>FileUploadDropzone</td>
+      <td><code>data-invalid</code></td>
+      <td>present when invalid, and for two seconds after a file is rejected</td>
+    </tr>
+    <tr>
+      <td>FileUploadList</td>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code></td>
+    </tr>
+    <tr>
+      <td>FileUploadList</td>
+      <td><code>data-state</code></td>
+      <td><code>"active"</code> while it is rendered</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+- The files are a list. Each item is named after its file and described by its size, upload status and error.
+- The progress indicator has `role="progressbar"`, is named after its file and sets `aria-valuenow`.
+- The drop zone sets `aria-disabled` and `aria-invalid`.
+- The hidden file input is out of the tab order. The drop zone and the trigger open it.
+
+What you need to provide:
+
+- An `aria-label` or `aria-labelledby` on `FileUploadDropzone`, which has no name of its own.
+- A name for the file input through `label` or `aria-label` on `FileUpload`. The default is "File upload".
+- An `aria-label` with the file's name on every icon-only delete button.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens the file picker when the drop zone or the trigger is focused.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus through the drop zone, the trigger and the delete buttons.</td>
+    </tr>
+    <tr>
+      <td><kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus back.</td>
+    </tr>
+  </tbody>
+</table>

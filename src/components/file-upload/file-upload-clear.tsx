@@ -3,19 +3,34 @@ import * as React from "react";
 
 import { CLEAR_NAME } from "./file-upload.constants";
 import { useFileUploadContext } from "./file-upload.context";
-import { useFileUploadStore, useFileUploadStoreContext } from "./file-upload.store";
+import { selectors, useStore, useStoreContext } from "./file-upload.store";
 
 export type FileUploadClearProps = React.ComponentProps<"button"> & {
+  /**
+   * Renders the button even when there are no files.
+   * @default false
+   */
   forceMount?: boolean;
+  /**
+   * Renders the single child element with this part's props instead of a `button`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function FileUploadClear(props: FileUploadClearProps) {
-  const { asChild, forceMount, disabled, onClick: onClickProp, ...clearProps } = props;
-
+/**
+ * A button that removes every file. Not rendered while there are none, unless `forceMount` is set.
+ */
+export function FileUploadClear({
+  asChild,
+  forceMount,
+  disabled,
+  onClick: onClickProp,
+  ...props
+}: FileUploadClearProps) {
   const context = useFileUploadContext(CLEAR_NAME);
-  const store = useFileUploadStoreContext(CLEAR_NAME);
-  const fileCount = useFileUploadStore((state) => state.files.size);
+  const store = useStoreContext(CLEAR_NAME);
+  const fileCount = useStore(store, selectors.fileCount);
 
   const isDisabled = disabled || context.disabled;
 
@@ -25,7 +40,8 @@ export function FileUploadClear(props: FileUploadClearProps) {
 
       if (event.defaultPrevented) return;
 
-      store.dispatch({ type: "CLEAR" });
+      store.commitFiles([]);
+      store.set("invalid", false);
     },
     [store, onClickProp]
   );
@@ -42,7 +58,7 @@ export function FileUploadClear(props: FileUploadClearProps) {
       data-disabled={isDisabled ? "" : undefined}
       data-slot="file-upload-clear"
       type="button"
-      {...clearProps}
+      {...props}
       disabled={isDisabled}
       onClick={onClick}
     />

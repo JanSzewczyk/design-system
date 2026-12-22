@@ -2,19 +2,44 @@ import { Slot as SlotPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { cn } from "~/utils";
+
 import { ITEM_PROGRESS_NAME } from "./file-upload.constants";
 import { useFileUploadItemContext } from "./file-upload-item.context";
 
 export type FileUploadItemProgressProps = React.ComponentProps<"div"> & {
+  /**
+   * Look of the indicator: a bar, a ring, or an overlay that fills the parent from the bottom.
+   * @default "linear"
+   */
   variant?: "linear" | "circular" | "fill";
+  /**
+   * Diameter of the `circular` variant in pixels.
+   * @default 40
+   */
   size?: number;
-  asChild?: boolean;
+  /**
+   * Keeps the indicator visible at 100%.
+   * @default false
+   */
   forceMount?: boolean;
+  /**
+   * Renders the single child element with this part's props instead of a `div`.
+   * @default false
+   */
+  asChild?: boolean;
 };
 
-export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
-  const { variant = "linear", size = 40, asChild, forceMount, className, ...progressProps } = props;
-
+/**
+ * Shows the file's upload progress. Hidden at 100% unless `forceMount` is set.
+ */
+export function FileUploadItemProgress({
+  variant = "linear",
+  size = 40,
+  asChild,
+  forceMount,
+  className,
+  ...props
+}: FileUploadItemProgressProps) {
   const itemContext = useFileUploadItemContext(ITEM_PROGRESS_NAME);
 
   if (!itemContext.fileState) return null;
@@ -39,7 +64,7 @@ export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           aria-valuetext={`${itemContext.fileState.progress}%`}
           data-slot="file-upload-progress"
           role="progressbar"
-          {...progressProps}
+          {...props}
           className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", className)}
         >
           <svg
@@ -79,7 +104,7 @@ export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           aria-valuetext={`${progressPercentage}%`}
           data-slot="file-upload-progress"
           role="progressbar"
-          {...progressProps}
+          {...props}
           className={cn("bg-primary/50 absolute inset-0 transition-[clip-path] duration-300 ease-linear", className)}
           style={{
             clipPath: `inset(${topInset}% 0% 0% 0%)`
@@ -98,8 +123,8 @@ export function FileUploadItemProgress(props: FileUploadItemProgressProps) {
           aria-valuetext={`${itemContext.fileState.progress}%`}
           data-slot="file-upload-progress"
           role="progressbar"
-          {...progressProps}
-          className={cn("bg-primary/20 relative h-1.5 w-full overflow-hidden rounded-full", className)}
+          {...props}
+          className={cn("bg-muted relative h-1.5 w-full overflow-hidden rounded-full", className)}
         >
           <div
             className="bg-primary h-full w-full flex-1 transition-transform duration-300 ease-linear"

@@ -1,7 +1,11 @@
 import { cva } from "class-variance-authority";
 
 export const fileUploadListVariants = cva(
-  "data-[state=inactive]:fade-out-0 data-[state=active]:fade-in-0 data-[state=inactive]:slide-out-to-top-2 data-[state=active]:slide-in-from-top-2 data-[state=active]:animate-in data-[state=inactive]:animate-out flex flex-col gap-2",
+  [
+    "flex flex-col gap-1.5",
+    "data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-top-2",
+    "data-[state=inactive]:animate-out data-[state=inactive]:fade-out-0 data-[state=inactive]:slide-out-to-top-2"
+  ],
   {
     defaultVariants: {
       orientation: "vertical"

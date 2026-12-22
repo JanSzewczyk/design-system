@@ -1,17 +1,23 @@
 import { Slot as SlotPrimitive } from "radix-ui";
 import * as React from "react";
+
 import { ITEM_DELETE_NAME } from "./file-upload.constants";
-import { useFileUploadStoreContext } from "./file-upload.store";
+import { useStoreContext } from "./file-upload.store";
 import { useFileUploadItemContext } from "./file-upload-item.context";
 
 export type FileUploadItemDeleteProps = React.ComponentProps<"button"> & {
+  /**
+   * Renders the single child element with this part's props instead of a `button`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function FileUploadItemDelete(props: FileUploadItemDeleteProps) {
-  const { asChild, onClick: onClickProp, ...deleteProps } = props;
-
-  const store = useFileUploadStoreContext(ITEM_DELETE_NAME);
+/**
+ * A button that removes its file from the upload.
+ */
+export function FileUploadItemDelete({ asChild, onClick: onClickProp, ...props }: FileUploadItemDeleteProps) {
+  const store = useStoreContext(ITEM_DELETE_NAME);
   const itemContext = useFileUploadItemContext(ITEM_DELETE_NAME);
 
   const onClick = React.useCallback(
@@ -20,10 +26,8 @@ export function FileUploadItemDelete(props: FileUploadItemDeleteProps) {
 
       if (!itemContext.fileState || event.defaultPrevented) return;
 
-      store.dispatch({
-        file: itemContext.fileState.file,
-        type: "REMOVE_FILE"
-      });
+      const removedFile = itemContext.fileState.file;
+      store.commitFiles([...store.state.files.keys()].filter((file) => file !== removedFile));
     },
     [store, itemContext.fileState, onClickProp]
   );
@@ -38,7 +42,7 @@ export function FileUploadItemDelete(props: FileUploadItemDeleteProps) {
       aria-describedby={itemContext.nameId}
       data-slot="file-upload-item-delete"
       type="button"
-      {...deleteProps}
+      {...props}
       onClick={onClick}
     />
   );

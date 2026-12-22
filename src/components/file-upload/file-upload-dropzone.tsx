@@ -6,30 +6,36 @@ import { cn } from "~/utils";
 
 import { DROPZONE_NAME } from "./file-upload.constants";
 import { useFileUploadContext } from "./file-upload.context";
-import { useFileUploadStore, useFileUploadStoreContext } from "./file-upload.store";
+import { selectors, useStore, useStoreContext } from "./file-upload.store";
+import { contains, setInputFiles } from "./file-upload.utils";
 
 export type FileUploadDropzoneProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with this part's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function FileUploadDropzone(props: FileUploadDropzoneProps) {
-  const {
-    asChild,
-    className,
-    onClick: onClickProp,
-    onDragOver: onDragOverProp,
-    onDragEnter: onDragEnterProp,
-    onDragLeave: onDragLeaveProp,
-    onDrop: onDropProp,
-    onPaste: onPasteProp,
-    onKeyDown: onKeyDownProp,
-    ...dropzoneProps
-  } = props;
-
+/**
+ * The area that accepts dropped and pasted files and opens the file picker on click, Enter or Space.
+ */
+export function FileUploadDropzone({
+  asChild,
+  className,
+  onClick: onClickProp,
+  onDragOver: onDragOverProp,
+  onDragEnter: onDragEnterProp,
+  onDragLeave: onDragLeaveProp,
+  onDrop: onDropProp,
+  onPaste: onPasteProp,
+  onKeyDown: onKeyDownProp,
+  ...props
+}: FileUploadDropzoneProps) {
   const context = useFileUploadContext(DROPZONE_NAME);
-  const store = useFileUploadStoreContext(DROPZONE_NAME);
-  const dragOver = useFileUploadStore((state) => state.dragOver);
-  const invalid = useFileUploadStore((state) => state.invalid);
+  const store = useStoreContext(DROPZONE_NAME);
+  const dragOver = useStore(store, selectors.dragOver);
+  const invalid = useStore(store, selectors.invalid);
 
   const propsRef = useAsRef({
     onClick: onClickProp,
@@ -49,7 +55,7 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
 
       const target = event.target;
 
-      const isFromTrigger = target instanceof HTMLElement && target.closest('[data-slot="file-upload-trigger"]');
+      const isFromTrigger = target instanceof Element && target.closest('[data-slot="file-upload-trigger"]');
 
       if (!isFromTrigger) {
         context.inputRef.current?.click();
@@ -65,7 +71,7 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       if (event.defaultPrevented) return;
 
       event.preventDefault();
-      store.dispatch({ dragOver: true, type: "SET_DRAG_OVER" });
+      store.set("dragOver", true);
     },
     [store, propsRef]
   );
@@ -77,7 +83,7 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       if (event.defaultPrevented) return;
 
       event.preventDefault();
-      store.dispatch({ dragOver: true, type: "SET_DRAG_OVER" });
+      store.set("dragOver", true);
     },
     [store, propsRef]
   );
@@ -89,12 +95,12 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       if (event.defaultPrevented) return;
 
       const relatedTarget = event.relatedTarget;
-      if (relatedTarget && relatedTarget instanceof Node && event.currentTarget.contains(relatedTarget)) {
+      if (relatedTarget instanceof Element && contains(event.currentTarget, relatedTarget)) {
         return;
       }
 
       event.preventDefault();
-      store.dispatch({ dragOver: false, type: "SET_DRAG_OVER" });
+      store.set("dragOver", false);
     },
     [store, propsRef]
   );
@@ -106,19 +112,13 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       if (event.defaultPrevented) return;
 
       event.preventDefault();
-      store.dispatch({ dragOver: false, type: "SET_DRAG_OVER" });
+      store.set("dragOver", false);
 
-      const droppedFiles = Array.from(event.dataTransfer.files);
+      const files = Array.from(event.dataTransfer.files);
       const inputElement = context.inputRef.current;
       if (!inputElement) return;
 
-      const dataTransfer = new DataTransfer();
-      for (const file of droppedFiles) {
-        dataTransfer.items.add(file);
-      }
-
-      inputElement.files = dataTransfer.files;
-      inputElement.dispatchEvent(new Event("change", { bubbles: true }));
+      setInputFiles(inputElement, files);
     },
     [store, context.inputRef, propsRef]
   );
@@ -130,34 +130,28 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       if (event.defaultPrevented) return;
 
       event.preventDefault();
-      store.dispatch({ dragOver: false, type: "SET_DRAG_OVER" });
+      store.set("dragOver", false);
 
       const items = event.clipboardData?.items;
       if (!items) return;
 
-      const pastedFiles: File[] = [];
+      const files: File[] = [];
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         if (item?.kind === "file") {
           const file = item.getAsFile();
           if (file) {
-            pastedFiles.push(file);
+            files.push(file);
           }
         }
       }
 
-      if (pastedFiles.length === 0) return;
+      if (files.length === 0) return;
 
       const inputElement = context.inputRef.current;
       if (!inputElement) return;
 
-      const dataTransfer = new DataTransfer();
-      for (const file of pastedFiles) {
-        dataTransfer.items.add(file);
-      }
-
-      inputElement.files = dataTransfer.files;
-      inputElement.dispatchEvent(new Event("change", { bubbles: true }));
+      setInputFiles(inputElement, files);
     },
     [store, context.inputRef, propsRef]
   );
@@ -189,9 +183,9 @@ export function FileUploadDropzone(props: FileUploadDropzoneProps) {
       id={context.dropzoneId}
       role="region"
       tabIndex={context.disabled ? undefined : 0}
-      {...dropzoneProps}
+      {...props}
       className={cn(
-        "hover:bg-accent/30 focus-visible:border-ring/50 data-dragging:border-primary/30 data-invalid:border-error data-dragging:bg-accent/30 data-invalid:ring-error/20 relative flex flex-col items-center justify-center gap-2 rounded border-2 border-dashed p-6 transition-colors outline-none select-none data-disabled:pointer-events-none",
+        "hover:bg-accent/30 focus-visible:border-ring/50 data-dragging:border-primary/30 data-dragging:bg-accent/30 data-invalid:border-error data-invalid:ring-error/20 relative flex flex-col items-center justify-center gap-1.5 rounded border-2 border-dashed p-4 transition-colors outline-none select-none data-disabled:pointer-events-none",
         className
       )}
       onClick={onClick}
