@@ -2,7 +2,7 @@ export * from "./file-upload";
 export type { FileUploadContextValue } from "./file-upload.context";
 export { useFileUploadContext } from "./file-upload.context";
 export type { FileUploadStoreState } from "./file-upload.store";
-export { useFileUploadStore } from "./file-upload.store";
+export { useFileUpload, useFileUploadStore } from "./file-upload.store";
 export type { FileState, FileUploadListOrientationType } from "./file-upload.types";
 export * from "./file-upload-clear";
 export * from "./file-upload-dropzone";

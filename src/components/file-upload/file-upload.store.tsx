@@ -1,9 +1,69 @@
 import * as React from "react";
 
-import { useLazyRef } from "~/hooks/use-lazy-ref";
-
 import { ROOT_NAME } from "./file-upload.constants";
 import { type FileState } from "./file-upload.types";
+import { getFileStates, NOOP } from "./file-upload.utils";
+
+/**
+ * Minimal port of `ReactStore` / `useStore` from `@base-ui/utils/store`: immutable state, a mutable
+ * `context` for callbacks, and selector subscriptions through `useSyncExternalStore`.
+ */
+class ReactStore<State extends object, Context extends object> {
+  state: State;
+  context: Context;
+  private listeners = new Set<() => void>();
+  private updateTick = 0;
+
+  constructor(state: State, context: Context) {
+    this.state = state;
+    this.context = context;
+  }
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+
+  getSnapshot = () => this.state;
+
+  setState(newState: State) {
+    if (this.state === newState) return;
+    this.state = newState;
+    this.updateTick += 1;
+    const currentTick = this.updateTick;
+    for (const listener of this.listeners) {
+      // A recursive `setState()` call has already notified every listener.
+      if (currentTick !== this.updateTick) return;
+      listener();
+    }
+  }
+
+  update(changes: Partial<State>) {
+    for (const key in changes) {
+      if (!Object.is(this.state[key], changes[key])) {
+        this.setState({ ...this.state, ...changes });
+        return;
+      }
+    }
+  }
+
+  set<K extends keyof State>(key: K, value: State[K]) {
+    if (!Object.is(this.state[key], value)) {
+      this.setState({ ...this.state, [key]: value });
+    }
+  }
+}
+
+function useStore<State extends object, Value, Args extends unknown[]>(
+  store: ReactStore<State, object>,
+  selector: (state: State, ...args: Args) => Value,
+  ...args: Args
+): Value {
+  const getSnapshot = () => selector(store.getSnapshot(), ...args);
+  return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
+}
 
 export type FileUploadStoreState = {
   files: Map<File, FileState>;
@@ -11,212 +71,100 @@ export type FileUploadStoreState = {
   invalid: boolean;
 };
 
-type FileUploadStoreAction =
-  | { type: "ADD_FILES"; files: File[] }
-  | { type: "SET_FILES"; files: File[] }
-  | { type: "SET_PROGRESS"; file: File; progress: number }
-  | { type: "SET_SUCCESS"; file: File }
-  | { type: "SET_ERROR"; file: File; error: string }
-  | { type: "REMOVE_FILE"; file: File }
-  | { type: "SET_DRAG_OVER"; dragOver: boolean }
-  | { type: "SET_INVALID"; invalid: boolean }
-  | { type: "CLEAR" };
+interface FileUploadStoreContext {
+  isValueControlled: boolean;
+  onValueChange: (files: File[]) => void;
+}
 
-export type FileUploadStore = {
-  getState: () => FileUploadStoreState;
-  dispatch: (action: FileUploadStoreAction) => void;
-  subscribe: (listener: () => void) => () => void;
+export const selectors = {
+  dragOver: (state: FileUploadStoreState) => state.dragOver,
+  fileCount: (state: FileUploadStoreState) => state.files.size,
+  fileIndex: (state: FileUploadStoreState, file: File) => Array.from(state.files.keys()).indexOf(file) + 1,
+  fileState: (state: FileUploadStoreState, file: File) => state.files.get(file),
+  invalid: (state: FileUploadStoreState) => state.invalid
 };
 
-export const FileUploadStoreContext = React.createContext<FileUploadStore | null>(null);
+type FileUploadStore = ReturnType<typeof createFileUploadStore>;
 
-export function useFileUploadStoreContext(consumerName: string): FileUploadStore {
-  const context = React.useContext(FileUploadStoreContext);
+export function createFileUploadStore(state: FileUploadStoreState, urlCache: WeakMap<File, string>) {
+  const store = new ReactStore<FileUploadStoreState, FileUploadStoreContext>(state, {
+    isValueControlled: false,
+    onValueChange: NOOP
+  });
+
+  function setContext(context: Partial<FileUploadStoreContext>) {
+    Object.assign(store.context, context);
+  }
+
+  function setFiles(files: File[]) {
+    store.set("files", getFileStates(files, store.state.files, urlCache));
+  }
+
+  function commitFiles(files: File[]) {
+    store.context.onValueChange(files);
+    if (!store.context.isValueControlled) setFiles(files);
+  }
+
+  function updateFileState(file: File, changes: Partial<FileState>) {
+    const fileState = store.state.files.get(file);
+    if (!fileState) return;
+
+    const files = new Map(store.state.files);
+    files.set(file, { ...fileState, ...changes });
+    store.set("files", files);
+  }
+
+  return Object.assign(store, {
+    commitFiles,
+    setContext,
+    setFiles,
+    updateFileState
+  });
+}
+
+export const StoreContext = React.createContext<FileUploadStore | null>(null);
+
+export function useStoreContext(consumerName: string) {
+  const context = React.useContext(StoreContext);
   if (!context) {
     throw new Error(`\`${consumerName}\` must be used within \`${ROOT_NAME}\``);
   }
   return context;
 }
 
-export function useFileUploadStore<T>(selector: (state: FileUploadStoreState) => T): T {
-  const store = useFileUploadStoreContext("useFileUploadStore");
+const selectionCache = new WeakMap<
+  (state: FileUploadStoreState) => unknown,
+  WeakMap<FileUploadStoreState, { value: unknown }>
+>();
 
-  const lastValueRef = useLazyRef<{ value: T; state: FileUploadStoreState } | null>(() => null);
-
-  const getSnapshot = React.useCallback(() => {
-    const state = store.getState();
-    const prevValue = lastValueRef.current;
-
-    if (prevValue && prevValue.state === state) {
-      return prevValue.value;
-    }
-
-    const nextValue = selector(state);
-    lastValueRef.current = { state, value: nextValue };
-    return nextValue;
-  }, [store, selector, lastValueRef]);
-
-  return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
-}
-
-export function createFileUploadStore(
-  listeners: Set<() => void>,
-  files: Map<File, FileState>,
-  urlCache: WeakMap<File, string>,
-  propsRef: React.RefObject<{
-    onValueChange?: (files: File[]) => void;
-    onAccept?: (files: File[]) => void;
-    onFileAccept?: (file: File) => void;
-    onFileReject?: (file: File, message: string) => void;
-    onFileValidate?: (file: File) => string | null | undefined;
-    onUpload?: (
-      files: File[],
-      options: {
-        onProgress: (file: File, progress: number) => void;
-        onSuccess: (file: File) => void;
-        onError: (file: File, error: Error) => void;
-      }
-    ) => Promise<void> | void;
-  }>,
-  initialInvalid: boolean
-): FileUploadStore {
-  let state: FileUploadStoreState = {
-    dragOver: false,
-    files,
-    invalid: initialInvalid
-  };
-
-  function reducer(state: FileUploadStoreState, action: FileUploadStoreAction): FileUploadStoreState {
-    switch (action.type) {
-      case "ADD_FILES": {
-        for (const file of action.files) {
-          files.set(file, {
-            file,
-            progress: 0,
-            status: "idle"
-          });
-        }
-
-        if (propsRef.current.onValueChange) {
-          const fileList = Array.from(files.values()).map((fileState) => fileState.file);
-          propsRef.current.onValueChange(fileList);
-        }
-        return { ...state, files };
-      }
-
-      case "SET_FILES": {
-        const newFileSet = new Set(action.files);
-        for (const existingFile of files.keys()) {
-          if (!newFileSet.has(existingFile)) {
-            files.delete(existingFile);
-          }
-        }
-
-        for (const file of action.files) {
-          const existingState = files.get(file);
-          if (!existingState) {
-            files.set(file, {
-              file,
-              progress: 0,
-              status: "idle"
-            });
-          }
-        }
-        return { ...state, files };
-      }
-
-      case "SET_PROGRESS": {
-        const fileState = files.get(action.file);
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            progress: action.progress,
-            status: "uploading"
-          });
-        }
-        return { ...state, files };
-      }
-
-      case "SET_SUCCESS": {
-        const fileState = files.get(action.file);
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            progress: 100,
-            status: "success"
-          });
-        }
-        return { ...state, files };
-      }
-
-      case "SET_ERROR": {
-        const fileState = files.get(action.file);
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            error: action.error,
-            status: "error"
-          });
-        }
-        return { ...state, files };
-      }
-
-      case "REMOVE_FILE": {
-        const cachedUrl = urlCache.get(action.file);
-        if (cachedUrl) {
-          URL.revokeObjectURL(cachedUrl);
-          urlCache.delete(action.file);
-        }
-
-        files.delete(action.file);
-
-        if (propsRef.current.onValueChange) {
-          const fileList = Array.from(files.values()).map((fileState) => fileState.file);
-          propsRef.current.onValueChange(fileList);
-        }
-        return { ...state, files };
-      }
-
-      case "SET_DRAG_OVER": {
-        return { ...state, dragOver: action.dragOver };
-      }
-
-      case "SET_INVALID": {
-        return { ...state, invalid: action.invalid };
-      }
-
-      case "CLEAR": {
-        for (const file of files.keys()) {
-          const cachedUrl = urlCache.get(file);
-          if (cachedUrl) {
-            URL.revokeObjectURL(cachedUrl);
-            urlCache.delete(file);
-          }
-        }
-
-        files.clear();
-        if (propsRef.current.onValueChange) {
-          propsRef.current.onValueChange([]);
-        }
-        return { ...state, files, invalid: false };
-      }
-
-      default:
-        return state;
-    }
+function selectCached<T>(state: FileUploadStoreState, selector: (state: FileUploadStoreState) => T) {
+  let cache = selectionCache.get(selector);
+  if (!cache) {
+    cache = new WeakMap();
+    selectionCache.set(selector, cache);
   }
 
-  return {
-    dispatch: (action) => {
-      state = reducer(state, action);
-      for (const listener of listeners) {
-        listener();
-      }
-    },
-    getState: () => state,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    }
-  };
+  const cached = cache.get(state);
+  if (cached) return cached.value as T;
+
+  const value = selector(state);
+  cache.set(state, { value });
+  return value;
 }
+
+/**
+ * Subscribes to the state (`files`, `dragOver` and `invalid`) of the closest `FileUpload`.
+ */
+export function useFileUpload<T>(selector: (state: FileUploadStoreState) => T): T {
+  const store = useStoreContext("useFileUpload");
+  return useStore(store, selectCached<T>, selector);
+}
+
+/**
+ * @deprecated Use `useFileUpload`.
+ */
+export function useFileUploadStore<T>(selector: (state: FileUploadStoreState) => T): T {
+  return useFileUpload(selector);
+}
+
+export { useStore };

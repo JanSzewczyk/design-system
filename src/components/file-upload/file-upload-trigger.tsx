@@ -7,12 +7,17 @@ import { TRIGGER_NAME } from "./file-upload.constants";
 import { useFileUploadContext } from "./file-upload.context";
 
 export type FileUploadTriggerProps = React.ComponentProps<"button"> & {
+  /**
+   * Renders the single child element with this part's props instead of a `button`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
-export function FileUploadTrigger(props: FileUploadTriggerProps) {
-  const { asChild, onClick: onClickProp, ...triggerProps } = props;
-
+/**
+ * A button that opens the file picker.
+ */
+export function FileUploadTrigger({ asChild, onClick: onClickProp, ...props }: FileUploadTriggerProps) {
   const context = useFileUploadContext(TRIGGER_NAME);
 
   const propsRef = useAsRef({
@@ -38,7 +43,7 @@ export function FileUploadTrigger(props: FileUploadTriggerProps) {
       data-disabled={context.disabled ? "" : undefined}
       data-slot="file-upload-trigger"
       type="button"
-      {...triggerProps}
+      {...props}
       disabled={context.disabled}
       onClick={onClick}
     />
