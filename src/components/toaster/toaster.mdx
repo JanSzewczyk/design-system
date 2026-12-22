@@ -1,0 +1,228 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ToasterStories from "./toaster.stories";
+
+<Meta of={ToasterStories} />
+
+<Title>Toaster</Title>
+<Subtitle>The container for toast notifications. Render it once and call `toast()` to show a toast.</Subtitle>
+
+<Canvas of={ToasterStories.Playground} />
+
+<Controls of={ToasterStories.Playground} />
+
+## When to use it
+
+- An action has finished and the user needs a short confirmation: a record saved, a link copied, a file uploaded.
+- An action runs in the background and its result arrives while the user does something else.
+- The user can undo what they just did, such as archiving an item.
+
+Use something else when:
+
+- The message must stay until its cause is fixed — use an `Alert`.
+- The user must confirm something before going on — use an `AlertDialog`.
+- The error concerns one form field — use a `FieldError` next to it.
+- The content of a view is loading — use a `Skeleton` or a `Spinner`.
+
+## Usage
+
+Render `Toaster` once, at the root of the app:
+
+```tsx
+import { Toaster } from "@szum-tech/design-system";
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <main>{children}</main>
+        <Toaster />
+      </body>
+    </html>
+  );
+}
+```
+
+Then call `toast` from any client code:
+
+```tsx
+import { toast } from "@szum-tech/design-system";
+
+toast("Event has been created");
+```
+
+Two `Toaster`s without an `id` show the same toast twice. When you need a second one, give it an `id` and send toasts to
+it with `toasterId`:
+
+```tsx
+<Toaster id="editor" position="top-center" />
+```
+
+```tsx
+toast("Draft saved", { toasterId: "editor" });
+```
+
+## Examples
+
+### Types
+
+`toast.success`, `toast.info`, `toast.warning` and `toast.error` add an icon to the message. `toast.promise` follows a
+promise.
+
+<Canvas of={ToasterStories.Types} />
+
+### With Description
+
+`description` adds a second line with the details.
+
+<Canvas of={ToasterStories.WithDescription} />
+
+### Positions
+
+`position` on `Toaster` applies to every toast. In a `toast()` call it moves that toast only.
+
+<Canvas of={ToasterStories.Positions} />
+
+### With Action And Cancel
+
+`action` adds a button that runs a callback, `cancel` a quieter one. Both close the toast.
+
+<Canvas of={ToasterStories.WithActionAndCancel} />
+
+### Promise States
+
+`toast.promise` shows the loading message, then replaces it with the success or the error one. `success` and `error`
+can be functions that receive the result.
+
+<Canvas of={ToasterStories.PromiseStates} />
+
+### Durations
+
+`duration` sets how long the toast stays, in milliseconds. `Infinity` keeps it until the user closes it, so add
+`closeButton`.
+
+<Canvas of={ToasterStories.Durations} />
+
+### Close Button
+
+`closeButton` on `Toaster` adds a close button to every toast.
+
+<Canvas of={ToasterStories.CloseButton} />
+
+### Rich Colors
+
+`richColors` colours the success, info, warning and error toasts.
+
+<Canvas of={ToasterStories.RichColors} />
+
+### Expanded
+
+Toasts stack and open on hover. `expand` always shows them as a list.
+
+<Canvas of={ToasterStories.Expanded} />
+
+### Custom Icon
+
+`icon` in a `toast()` call replaces the icon of that toast. `icons` on `Toaster` replaces the whole set.
+
+<Canvas of={ToasterStories.CustomIcon} />
+
+## API Reference
+
+<ArgTypes of={ToasterStories} />
+
+### toast
+
+Each function takes a message and an options object, and returns the id of the toast. `toast.promise` takes the promise
+first.
+
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>toast</code>
+      </td>
+      <td>Shows a toast without an icon.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toast.success</code>, <code>toast.info</code>, <code>toast.warning</code>, <code>toast.error</code>
+      </td>
+      <td>Shows a toast with the icon of its type.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toast.loading</code>
+      </td>
+      <td>Shows a toast with a spinner. It stays until you update or dismiss it.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toast.promise</code>
+      </td>
+      <td>Shows the loading, success and error messages of a promise.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toast.custom</code>
+      </td>
+      <td>Shows your own element without the toast styles.</td>
+    </tr>
+    <tr>
+      <td>
+        <code>toast.dismiss</code>
+      </td>
+      <td>Closes the toast with the given id, or every toast without one.</td>
+    </tr>
+  </tbody>
+</table>
+
+Pass the `id` of a visible toast in the options to update it instead of showing a new one.
+
+## Accessibility
+
+The toasts are in a `section` with `aria-live="polite"`, so a screen reader announces them without interrupting the
+user. The section is named "Notifications" followed by the hotkey; change the name with `containerAriaLabel`.
+
+- The timer of a toast stops while the list is open, during a swipe and while the browser tab is hidden.
+- A toast can disappear before the user reads it. Never put the only copy of important information in it, and give a
+  toast with an action a longer `duration`.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Alt</kbd> + <kbd>T</kbd>
+      </td>
+      <td>
+        Opens the list of toasts and moves focus to it. Change it with <code>hotkey</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus through the toasts and their buttons.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Esc</kbd>
+      </td>
+      <td>Closes the list when focus is in it.</td>
+    </tr>
+  </tbody>
+</table>
