@@ -1,0 +1,187 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Toggle } from "./index";
+import * as ToggleStories from "./toggle.stories";
+
+<Meta of={ToggleStories} />
+
+<Title>Toggle</Title>
+<Subtitle>A two-state button that is either on or off.</Subtitle>
+
+<Canvas of={ToggleStories.Playground} />
+
+<Controls of={ToggleStories.Playground} />
+
+## When to use it
+
+- One option in a toolbar is on or off: bold text, a grid overlay, muted sound.
+- The user marks an item: a bookmark, a favourite, a pinned note.
+
+Use something else when:
+
+- Several related options sit together, or only one of them can be on — use a `ToggleGroup`.
+- It turns a setting on or off, such as in a settings page — use a `Switch`.
+- The answer is sent with a form — use a `Checkbox`.
+- A click starts an action and nothing stays on — use a `Button`.
+
+## Usage
+
+```tsx
+import { Toggle } from "@szum-tech/design-system";
+```
+
+```tsx
+<Toggle aria-label="Bold">
+  <BoldIcon />
+</Toggle>
+```
+
+The toggle keeps its own state. To control it, pass `pressed` and update it in `onPressedChange`:
+
+```tsx
+<Toggle pressed={bold} onPressedChange={setBold}>
+  Bold
+</Toggle>
+```
+
+The toggle has the `group/toggle` class, so an icon can change with the state:
+
+```tsx
+<Toggle>
+  <BookmarkIcon className="group-data-[state=on]/toggle:fill-foreground" />
+  Bookmark
+</Toggle>
+```
+
+## Examples
+
+### Outline
+
+`variant="outline"` adds a border, so the toggle is visible while it is off.
+
+<Canvas of={ToggleStories.Outline} />
+
+### With Text
+
+Put an icon next to the label as a child.
+
+<Canvas of={ToggleStories.WithText} />
+
+### Icon Only
+
+Name a toggle that has only an icon with `aria-label`.
+
+<Canvas of={ToggleStories.IconOnly} />
+
+### Inline Icon
+
+`data-icon="inline-start"` or `data-icon="inline-end"` on the icon tightens the padding on its side.
+
+<Canvas of={ToggleStories.InlineIcon} />
+
+### Sizes
+
+`size` sets the height: `sm`, `default` or `lg`.
+
+<Canvas of={ToggleStories.Sizes} />
+
+### Default Pressed
+
+`defaultPressed` turns the toggle on at the start.
+
+<Canvas of={ToggleStories.DefaultPressed} />
+
+### Controlled
+
+Use `pressed` and `onPressedChange` when other content depends on the state.
+
+<Canvas of={ToggleStories.Controlled} />
+
+### Disabled
+
+`disabled` dims the toggle and stops interaction.
+
+<Canvas of={ToggleStories.Disabled} />
+
+### Right to Left
+
+With `dir="rtl"` on the toggle or a parent, the icon moves to the right of the label.
+
+<Canvas of={ToggleStories.RightToLeft} />
+
+## API Reference
+
+`Toggle` also accepts the props of a native `button`.
+
+<ArgTypes of={Toggle} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"toggle"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"on" | "off"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "outline"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm" | "lg"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present when the toggle is disabled</td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code>: you set it on an icon</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Toggle` renders a native `button` with `aria-pressed`, so a screen reader announces whether it is on.
+
+- Give an icon-only toggle an `aria-label`.
+- Keep the name the same in both states: "Mute", not "Mute" and then "Unmute". `aria-pressed` already tells the state.
+- When you set `aria-label` next to a visible label, include the visible text in it.
+- A disabled toggle is skipped by the keyboard.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd></td>
+      <td>Turns the toggle on or off.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Turns the toggle on or off.</td>
+    </tr>
+  </tbody>
+</table>
