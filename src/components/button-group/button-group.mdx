@@ -1,0 +1,188 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ButtonGroupStories from "./button-group.stories";
+
+<Meta of={ButtonGroupStories} />
+
+<Title>Button Group</Title>
+<Subtitle>A container that joins related buttons, inputs and selects into one visual group.</Subtitle>
+
+<Canvas of={ButtonGroupStories.Playground} />
+
+<Controls of={ButtonGroupStories.Playground} />
+
+## When to use it
+
+- To join actions that belong together, such as Archive, Report and Snooze.
+- To build a split button: a main action next to a button that opens a `DropdownMenu` or a `Popover`.
+- To attach a button, a `Select` or a text prefix to an `Input`.
+
+Use something else when:
+
+- The buttons turn a state on and off, such as bold and italic — use a `ToggleGroup`.
+- An icon, text or button sits inside the border of one input — use an `InputGroup`.
+- The buttons switch between views — use `Tabs`.
+
+## Usage
+
+```tsx
+import { Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@szum-tech/design-system";
+```
+
+```tsx
+<ButtonGroup aria-label="Message actions">
+  <Button variant="outline">Archive</Button>
+  <Button variant="outline">Report</Button>
+</ButtonGroup>
+```
+
+## Anatomy
+
+Use the following composition to build a `ButtonGroup`:
+
+```text
+ButtonGroup
+├── Button, Input or Select
+├── ButtonGroupSeparator
+└── ButtonGroupText
+```
+
+## Examples
+
+### Vertical
+
+Set `orientation="vertical"` to stack the items.
+
+<Canvas of={ButtonGroupStories.VerticalOrientation} />
+
+### Sizes
+
+Set `size` on each button; the group has no size of its own.
+
+<Canvas of={ButtonGroupStories.Sizes} />
+
+### Nested
+
+Nest groups to put space between them.
+
+<Canvas of={ButtonGroupStories.Nested} />
+
+### Separator
+
+`ButtonGroupSeparator` divides buttons that have no border. Buttons with `variant="outline"` do not need it.
+
+<Canvas of={ButtonGroupStories.Separator} />
+
+### Split Button
+
+Put a `ButtonGroupSeparator` between the main action and an icon button.
+
+<Canvas of={ButtonGroupStories.SplitButton} />
+
+### Input
+
+Join an `Input` with a button. The input takes the free width.
+
+<Canvas of={ButtonGroupStories.Input} />
+
+### Text
+
+`ButtonGroupText` shows static text next to a control, such as a URL prefix.
+
+<Canvas of={ButtonGroupStories.Text} />
+
+### Text as a Label
+
+With `asChild`, `ButtonGroupText` styles your own element, such as a `Label` that names the input.
+
+<Canvas of={ButtonGroupStories.TextAsLabel} />
+
+### Dropdown Menu
+
+Attach a button that opens a `DropdownMenu` with secondary actions.
+
+<Canvas of={ButtonGroupStories.Dropdown} />
+
+### Select
+
+Pair a `Select` with an `Input`, such as a currency and an amount.
+
+<Canvas of={ButtonGroupStories.Select} />
+
+### Input Group
+
+Place an `InputGroup` next to a button for a richer input.
+
+<Canvas of={ButtonGroupStories.InputGroup} />
+
+### Popover
+
+Attach a button that opens a `Popover`.
+
+<Canvas of={ButtonGroupStories.Popover} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={ButtonGroupStories} />
+
+### ButtonGroup
+
+The container. Renders a `div` with `role="group"` and accepts the props of a `div`.
+
+### ButtonGroupSeparator
+
+A line between two items. Renders a `Separator` and accepts its props.
+
+### ButtonGroupText
+
+Static text inside the group. Renders a `div`, or your element with `asChild`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"button-group"</code>, <code>"button-group-separator"</code> or <code>"button-group-text"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code>: on <code>ButtonGroupSeparator</code> always, on <code>ButtonGroup</code> only when you set <code>orientation</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`ButtonGroup` has `role="group"`. `ButtonGroupSeparator` has `role="separator"`.
+
+- Name the group with `aria-label` or `aria-labelledby`.
+- Give every icon-only button an `aria-label`.
+- Name an input in the group with a `Label` or `aria-label`; text in `ButtonGroupText` does not name it by itself.
+
+### Keyboard Interactions
+
+The group adds no keys of its own: every item stays in the tab order.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous item.</td>
+    </tr>
+  </tbody>
+</table>

@@ -1,19 +1,27 @@
 import {
+  AlertTriangleIcon,
+  ArchiveIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   AudioLinesIcon,
   BotIcon,
   CalendarPlusIcon,
+  CheckIcon,
   ChevronDownIcon,
   ClockIcon,
+  CopyIcon,
   ListFilterIcon,
   MailCheckIcon,
   MinusIcon,
   MoreHorizontalIcon,
   PlusIcon,
   SearchIcon,
+  ShareIcon,
   TagIcon,
-  Trash2Icon
+  Trash2Icon,
+  TrashIcon,
+  UserRoundXIcon,
+  VolumeOffIcon
 } from "lucide-react";
 import * as React from "react";
 
@@ -41,6 +49,7 @@ import {
   InputGroupInput,
   InputGroup as InputGroupRoot
 } from "~/components/input-group";
+import { Label } from "~/components/label";
 import {
   PopoverContent,
   PopoverDescription,
@@ -63,17 +72,19 @@ const meta = preview.meta({
   },
   component: ButtonGroup,
   subcomponents: { ButtonGroupSeparator, ButtonGroupText },
+  tags: ["!autodocs"],
   title: "Components/Button Group"
 });
 
 // ─── Main Demo ────────────────────────────────────────────────────────────────
 
-export const EmailActions = meta.story({
-  render() {
+export const Playground = meta.story({
+  args: { orientation: "horizontal" },
+  render(args) {
     const [label, setLabel] = React.useState("personal");
 
     return (
-      <ButtonGroup>
+      <ButtonGroup {...args}>
         <ButtonGroup className="hidden sm:flex">
           <Button aria-label="Go Back" size="icon" variant="outline">
             <ArrowLeftIcon />
@@ -96,6 +107,10 @@ export const EmailActions = meta.story({
                 <DropdownMenuItem>
                   <MailCheckIcon />
                   Mark as Read
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <ArchiveIcon />
+                  Archive
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
@@ -128,7 +143,7 @@ export const EmailActions = meta.story({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem variant="error">
                   <Trash2Icon />
                   Trash
                 </DropdownMenuItem>
@@ -141,17 +156,17 @@ export const EmailActions = meta.story({
   }
 });
 
-EmailActions.test("Renders outer button group with correct data-slot", async ({ canvas }) => {
+Playground.test("Renders outer button group with correct data-slot", async ({ canvas }) => {
   const groups = canvas.getAllByRole("group");
   await expect(groups[0]).toHaveAttribute("data-slot", "button-group");
 });
 
-EmailActions.test("Archive and Report buttons are visible", async ({ canvas }) => {
+Playground.test("Archive and Report buttons are visible", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: /archive/i })).toBeVisible();
   await expect(canvas.getByRole("button", { name: /report/i })).toBeVisible();
 });
 
-EmailActions.test("Clicking More Options opens dropdown", async ({ canvas, userEvent }) => {
+Playground.test("Clicking More Options opens dropdown", async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole("button", { name: /more options/i });
   await userEvent.click(trigger);
   await waitFor(async () => {
@@ -186,6 +201,22 @@ VerticalOrientation.test("Group has data-orientation set to vertical", async ({ 
 VerticalOrientation.test("Both buttons are rendered", async ({ canvas }) => {
   await expect(canvas.getByRole("button", { name: /increase/i })).toBeVisible();
   await expect(canvas.getByRole("button", { name: /decrease/i })).toBeVisible();
+});
+
+VerticalOrientation.test("Tab moves focus between the buttons", async ({ canvas, userEvent }) => {
+  await userEvent.tab();
+  await expect(canvas.getByRole("button", { name: /increase/i })).toHaveFocus();
+  await userEvent.tab();
+  await expect(canvas.getByRole("button", { name: /decrease/i })).toHaveFocus();
+});
+
+VerticalOrientation.test("Only the outer corners are rounded", async ({ canvas }) => {
+  const first = getComputedStyle(canvas.getByRole("button", { name: /increase/i }));
+  const last = getComputedStyle(canvas.getByRole("button", { name: /decrease/i }));
+  await expect(first.borderTopLeftRadius).not.toBe("0px");
+  await expect(first.borderBottomLeftRadius).toBe("0px");
+  await expect(last.borderTopLeftRadius).toBe("0px");
+  await expect(last.borderBottomLeftRadius).toBe(first.borderTopLeftRadius);
 });
 
 // ─── Sizes ────────────────────────────────────────────────────────────────────
@@ -392,6 +423,27 @@ Text.test("Text content and input are visible", async ({ canvas }) => {
   await expect(canvas.getByPlaceholderText(/example.com/i)).toBeVisible();
 });
 
+export const TextAsLabel = meta.story({
+  render() {
+    return (
+      <ButtonGroup>
+        <ButtonGroupText asChild>
+          <Label htmlFor="button-group-name">Name</Label>
+        </ButtonGroupText>
+        <InputField id="button-group-name" placeholder="Type something here..." />
+      </ButtonGroup>
+    );
+  }
+});
+
+TextAsLabel.test("The label names the input and focuses it on click", async ({ canvas, userEvent }) => {
+  const input = canvas.getByRole("textbox", { name: "Name" });
+  const label = canvas.getByText("Name");
+  await expect(label).toHaveAttribute("data-slot", "button-group-text");
+  await userEvent.click(label);
+  await expect(input).toHaveFocus();
+});
+
 // ─── Dropdown ─────────────────────────────────────────────────────────────────
 
 export const Dropdown = meta.story({
@@ -407,13 +459,37 @@ export const Dropdown = meta.story({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
             <DropdownMenuGroup>
-              <DropdownMenuItem>Mute Conversation</DropdownMenuItem>
-              <DropdownMenuItem>Mark as Read</DropdownMenuItem>
-              <DropdownMenuItem>Report Conversation</DropdownMenuItem>
+              <DropdownMenuItem>
+                <VolumeOffIcon />
+                Mute Conversation
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CheckIcon />
+                Mark as Read
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <AlertTriangleIcon />
+                Report Conversation
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <UserRoundXIcon />
+                Block User
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <ShareIcon />
+                Share Conversation
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CopyIcon />
+                Copy Conversation
+              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>Delete Conversation</DropdownMenuItem>
+              <DropdownMenuItem variant="error">
+                <TrashIcon />
+                Delete Conversation
+              </DropdownMenuItem>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -439,11 +515,7 @@ Dropdown.test("Clicking dropdown trigger reveals menu items", async ({ canvas, u
 
 // ─── Select ───────────────────────────────────────────────────────────────────
 
-const CURRENCIES = [
-  { label: "US Dollar", value: "$" },
-  { label: "Euro", value: "€" },
-  { label: "British Pound", value: "£" }
-];
+const CURRENCIES = ["$", "€", "£"];
 
 export const Select = meta.story({
   render() {
@@ -452,18 +524,18 @@ export const Select = meta.story({
     return (
       <ButtonGroup>
         <ButtonGroup>
-          <SelectField onValueChange={setCurrency} placeholder={currency} value={currency}>
+          <SelectField aria-label="Currency" onValueChange={setCurrency} value={currency}>
             <SelectContent className="min-w-24">
               <SelectGroup>
-                {CURRENCIES.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.value}
+                {CURRENCIES.map((symbol) => (
+                  <SelectItem key={symbol} value={symbol}>
+                    {symbol}
                   </SelectItem>
                 ))}
               </SelectGroup>
             </SelectContent>
           </SelectField>
-          <InputField pattern="[0-9]*" placeholder="10.00" />
+          <InputField aria-label="Amount" pattern="[0-9]*" placeholder="10.00" />
         </ButtonGroup>
         <ButtonGroup>
           <Button aria-label="Send" size="icon" variant="outline">
@@ -478,6 +550,14 @@ export const Select = meta.story({
 Select.test("Currency select and amount input are rendered", async ({ canvas }) => {
   await expect(canvas.getByPlaceholderText("10.00")).toBeVisible();
   await expect(canvas.getByRole("button", { name: /send/i })).toBeVisible();
+});
+
+Select.test("Choosing a currency updates the trigger", async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole("combobox", { name: "Currency" });
+  await expect(trigger).toHaveTextContent("$");
+  await userEvent.click(trigger);
+  await userEvent.click(await screen.findByRole("option", { name: "€" }));
+  await expect(trigger).toHaveTextContent("€");
 });
 
 // ─── InputGroup ───────────────────────────────────────────────────────────────
@@ -500,15 +580,20 @@ export const InputGroup = meta.story({
               placeholder={voiceEnabled ? "Record and send audio..." : "Send a message..."}
             />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                aria-label="Toggle voice mode"
-                aria-pressed={voiceEnabled}
-                data-active={voiceEnabled}
-                onClick={() => setVoiceEnabled(!voiceEnabled)}
-                size="xs"
-              >
-                <AudioLinesIcon />
-              </InputGroupButton>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <InputGroupButton
+                    aria-label="Toggle voice mode"
+                    aria-pressed={voiceEnabled}
+                    data-active={voiceEnabled}
+                    onClick={() => setVoiceEnabled(!voiceEnabled)}
+                    size="icon-xs"
+                  >
+                    <AudioLinesIcon />
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent>Voice Mode</TooltipContent>
+              </Tooltip>
             </InputGroupAddon>
           </InputGroupRoot>
         </ButtonGroup>
@@ -554,7 +639,7 @@ export const Popover = meta.story({
               <ChevronDownIcon />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="rounded-xl text-sm">
+          <PopoverContent align="end" className="text-sm">
             <PopoverHeader>
               <PopoverTitle>Start a new task with Copilot</PopoverTitle>
               <PopoverDescription>Describe your task in natural language.</PopoverDescription>
