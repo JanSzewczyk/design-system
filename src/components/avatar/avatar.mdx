@@ -1,0 +1,154 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as AvatarStories from "./avatar.stories";
+
+<Meta of={AvatarStories} />
+
+<Title>Avatar</Title>
+<Subtitle>An image of a user or an entity, with a fallback shown when the image is missing.</Subtitle>
+
+<Canvas of={AvatarStories.Playground} />
+
+<Controls of={AvatarStories.Playground} />
+
+## When to use it
+
+- Showing who a comment, a row or an account belongs to, by picture or initials.
+- Representing a team, a company or another entity by its logo.
+- Adding a presence dot or a small icon to a person, with `AvatarBadge`.
+
+Use something else when:
+
+- Several people share a small space — use an `AvatarGroup`.
+- A text label shows a status, a category or a count — use a `Badge`.
+- The picture has not been fetched yet and there is nothing to show — use a `Skeleton`.
+
+## Usage
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from "@szum-tech/design-system";
+```
+
+```tsx
+<Avatar>
+  <AvatarImage src="/tony-hawk.png" alt="Tony Hawk" />
+  <AvatarFallback>TH</AvatarFallback>
+</Avatar>
+```
+
+- Always add an `AvatarFallback`: it shows while the image loads and stays when it fails.
+- Keep the fallback to one or two letters, or an icon.
+
+## Anatomy
+
+Use the following composition to build an `Avatar`:
+
+```text
+Avatar
+├── AvatarImage
+├── AvatarFallback
+└── AvatarBadge
+```
+
+## Examples
+
+### Sizes
+
+`size` sets the width and height: `sm` is 24px, `default` 32px and `lg` 40px. The fallback text and the badge follow it.
+
+<Canvas of={AvatarStories.Sizes} />
+
+### Custom size
+
+For any other size pass a `size-*` class to `Avatar`, and a text size to `AvatarFallback`.
+
+<Canvas of={AvatarStories.CustomSize} />
+
+### Fallback
+
+The fallback takes the place of an image that is missing or cannot load.
+
+<Canvas of={AvatarStories.Fallback} />
+
+### Rounded
+
+Add `className="rounded-full"` for a round avatar. The image and the fallback take the same corners.
+
+<Canvas of={AvatarStories.Rounded} />
+
+### Badge
+
+`AvatarBadge` puts a dot in the bottom-right corner. Set its color with a semantic token such as `bg-success`.
+
+<Canvas of={AvatarStories.Badge} />
+
+### Badge with icon
+
+Put an icon inside `AvatarBadge`. The icon is hidden in the `sm` size.
+
+<Canvas of={AvatarStories.BadgeWithIcon} />
+
+### Dropdown
+
+Wrap the avatar in a `Button` to open a menu from it.
+
+<Canvas of={AvatarStories.Dropdown} />
+
+### In an Avatar Group
+
+`AvatarGroup` stacks avatars and sets the size of each one, so `size` on the avatars does not change their width and height there.
+
+<Canvas of={AvatarStories.InAvatarGroup} />
+
+### Right to left
+
+The badge stays in the bottom-right corner in a right-to-left layout.
+
+<Canvas of={AvatarStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab for its own props.
+
+<ArgTypes of={AvatarStories} />
+
+### AvatarImage
+
+The picture. Renders an `img` once the image has loaded, and nothing before that.
+
+### AvatarFallback
+
+Initials or an icon shown until the image has loaded. Renders a `span`.
+
+### AvatarBadge
+
+A dot or a small icon over the bottom-right corner. Renders a `span`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"avatar" | "avatar-image" | "avatar-fallback" | "avatar-badge"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm" | "lg"</code> on <code>Avatar</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Avatar` adds no role and has no keyboard interaction. The loaded image is a native `img`.
+
+- Give `AvatarImage` an `alt` with the name of the person or entity. When the name is written next to the avatar, use `alt=""` so it is not read twice.
+- `alt` is not used while the fallback shows. When nothing else names the person, put the name in an `aria-label` on the button or link around the avatar.
+- A badge that carries meaning, such as "online", is only a color to a screen reader user. Add the status as text, for example `<span className="sr-only">Online</span>` inside `AvatarBadge`.
