@@ -1,222 +1,218 @@
-import { expect, within } from "storybook/test";
+import * as React from "react";
+
+import { expect, fn } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Textarea } from "./textarea";
+import { Button, Field, FieldDescription, FieldError, FieldLabel } from "~/components";
+
+import { Textarea } from "./index";
 
 const meta = preview.meta({
+  args: {
+    onChange: fn()
+  },
+  argTypes: {
+    disabled: { control: "boolean" },
+    invalid: { control: "boolean" },
+    placeholder: { control: "text" },
+    readOnly: { control: "boolean" },
+    required: { control: "boolean" },
+    rows: { control: "number" }
+  },
   component: Textarea,
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Textarea"
 });
 
-export const Default = meta.story({
-  play: async ({ canvas }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test that textarea is rendered and accessible
-    await expect(textarea).toBeInTheDocument();
-    await expect(textarea).toBeVisible();
-    await expect(textarea).not.toBeDisabled();
+export const Playground = meta.story({
+  args: {
+    "aria-label": "Message",
+    disabled: false,
+    invalid: false,
+    placeholder: "Type your message here.",
+    readOnly: false,
+    required: false
+  },
+  render(args) {
+    return <Textarea {...args} />;
   }
 });
 
-export const Base = meta.story({
-  args: {},
-  play: async ({ canvas }) => {
-    const textareas = canvas.getAllByRole("textbox");
+Playground.test("Typing fills the textarea and Enter starts a new line", async ({ args, canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox", { name: "Message" });
+  await userEvent.type(textarea, "First line{enter}Second line");
+  await expect(textarea).toHaveValue("First line\nSecond line");
+  await expect(args.onChange).toHaveBeenCalled();
+});
 
-    // Test all textareas are rendered
-    await expect(textareas).toHaveLength(3);
+Playground.test("Tab moves focus in and out and does not insert a tab", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox");
 
-    // Test placeholder
-    const placeholderTextarea = canvas.getByPlaceholderText("With Placeholder");
-    await expect(placeholderTextarea).toBeInTheDocument();
+  await userEvent.tab();
+  await expect(textarea).toHaveFocus();
 
-    // Test default value
-    const defaultValueTextarea = canvas.getByDisplayValue("With default value");
-    await expect(defaultValueTextarea).toBeInTheDocument();
-    await expect(defaultValueTextarea).toHaveValue("With default value");
-  },
-  render: (args) => (
-    <div className="w-full max-w-sm space-y-4">
-      <Textarea {...args} />
-      <Textarea placeholder="With Placeholder" {...args} />
-      <Textarea defaultValue="With default value" {...args} />
-    </div>
+  await userEvent.tab();
+  await expect(textarea).not.toHaveFocus();
+  await expect(textarea).toHaveValue("");
+});
+
+Playground.test("Is not announced as invalid by default", async ({ canvas }) => {
+  await expect(canvas.getByRole("textbox")).toBeValid();
+});
+
+export const InField = meta.story({
+  render: () => (
+    <Field>
+      <FieldLabel htmlFor="textarea-message">Message</FieldLabel>
+      <FieldDescription>Enter your message below.</FieldDescription>
+      <Textarea id="textarea-message" placeholder="Type your message here." />
+    </Field>
   )
+});
+
+InField.test("Clicking the label focuses the textarea", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByText("Message"));
+  await expect(canvas.getByRole("textbox", { name: "Message" })).toHaveFocus();
 });
 
 export const Disabled = meta.story({
-  args: {
-    disabled: true
-  },
-  play: async ({ canvas, userEvent }) => {
-    const textareas = canvas.getAllByRole("textbox");
-
-    // Test all textareas are disabled
-    for (const textarea of textareas) {
-      await expect(textarea).toBeDisabled();
-    }
-
-    // Test that disabled textarea cannot be interacted with
-    const firstTextarea = textareas[0];
-    await userEvent.click(firstTextarea);
-    await userEvent.type(firstTextarea, "This should not work");
-    await expect(firstTextarea).toHaveValue("");
-  },
-  render: (args) => (
-    <div className="w-full max-w-sm space-y-4">
-      <Textarea {...args} />
-      <Textarea placeholder="With Placeholder" {...args} />
-      <Textarea defaultValue="With default value" {...args} />
-    </div>
+  render: () => (
+    <Field data-disabled>
+      <FieldLabel htmlFor="textarea-disabled">Message</FieldLabel>
+      <Textarea disabled id="textarea-disabled" placeholder="Type your message here." />
+    </Field>
   )
+});
+
+Disabled.test("Is disabled and skipped by Tab", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox");
+  await expect(textarea).toBeDisabled();
+  await userEvent.tab();
+  await expect(textarea).not.toHaveFocus();
 });
 
 export const Invalid = meta.story({
-  args: {
-    invalid: true
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const textareas = canvas.getAllByRole("textbox");
-
-    // Test all textareas have invalid attribute/styling
-    for (const textarea of textareas) {
-      await expect(textarea).toBeVisible();
-      // Check if invalid prop is applied (this might need adjustment based on your implementation)
-      await expect(textarea).toHaveAttribute("aria-invalid", "true");
-    }
-  },
-  render: (args) => (
-    <div className="w-full max-w-sm space-y-4">
-      <Textarea {...args} />
-      <Textarea placeholder="With Placeholder" {...args} />
-      <Textarea defaultValue="With default value" {...args} />
-    </div>
+  render: () => (
+    <Field data-invalid>
+      <FieldLabel htmlFor="textarea-invalid">Message</FieldLabel>
+      <Textarea
+        aria-describedby="textarea-invalid-error"
+        id="textarea-invalid"
+        invalid
+        placeholder="Type your message here."
+      />
+      <FieldError id="textarea-invalid-error">Please enter a valid message.</FieldError>
+    </Field>
   )
+});
+
+Invalid.test("Is announced as invalid with its error message", async ({ canvas }) => {
+  const textarea = canvas.getByRole("textbox");
+  await expect(textarea).toBeInvalid();
+  await expect(textarea).toHaveAccessibleDescription("Please enter a valid message.");
+});
+
+Invalid.test("Shows the error ring", async ({ canvas }) => {
+  await expect(getComputedStyle(canvas.getByRole("textbox")).boxShadow).toContain("3px");
 });
 
 export const ReadOnly = meta.story({
-  args: {
-    defaultValue: "This is read-only content",
-    readOnly: true
-  },
-  play: async ({ canvas, userEvent }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test readonly attribute
-    await expect(textarea).toHaveAttribute("readonly");
-    await expect(textarea).toHaveValue("This is read-only content");
-
-    // Test that content cannot be changed
-    await userEvent.click(textarea);
-    await userEvent.type(textarea, "Should not change");
-    await expect(textarea).toHaveValue("This is read-only content");
-  }
-});
-
-export const UserInteraction = meta.story({
-  args: {
-    placeholder: "Type something here..."
-  },
-  play: async ({ canvas, userEvent }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test typing functionality
-    await userEvent.click(textarea);
-    await userEvent.type(textarea, "Hello, World!");
-    await expect(textarea).toHaveValue("Hello, World!");
-
-    // Test clearing content
-    await userEvent.clear(textarea);
-    await expect(textarea).toHaveValue("");
-
-    // Test multiline input
-    await userEvent.type(textarea, "Line 1{enter}Line 2{enter}Line 3");
-    await expect(textarea).toHaveValue("Line 1\nLine 2\nLine 3");
-  }
-});
-
-export const FocusAndBlur = meta.story({
-  args: {
-    placeholder: "Focus and blur test"
-  },
-  play: async ({ canvas, userEvent }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test focus
-    await userEvent.click(textarea);
-    await expect(textarea).toHaveFocus();
-
-    // Test blur
-    await userEvent.tab();
-    await expect(textarea).not.toHaveFocus();
-  }
-});
-
-export const KeyboardNavigation = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const input = canvas.getByPlaceholderText("Previous element");
-    const textarea = canvas.getByPlaceholderText("Textarea for keyboard test");
-    const button = canvas.getByRole("button");
-
-    // Start from input
-    await userEvent.click(input);
-    await expect(input).toHaveFocus();
-
-    // Tab to textarea
-    await userEvent.tab();
-    await expect(textarea).toHaveFocus();
-
-    // Tab to button
-    await userEvent.tab();
-    await expect(button).toHaveFocus();
-
-    // Shift+Tab back to textarea
-    await userEvent.tab({ shift: true });
-    await expect(textarea).toHaveFocus();
-  },
   render: () => (
-    <div className="space-y-4">
-      <input placeholder="Previous element" />
-      <Textarea placeholder="Textarea for keyboard test" />
-      <button type="button">Next element</button>
+    <Field>
+      <FieldLabel htmlFor="textarea-read-only">Delivery note</FieldLabel>
+      <Textarea defaultValue="Leave the parcel with the neighbour at number 12." id="textarea-read-only" readOnly />
+      <FieldDescription>The order has shipped, so the note can no longer be changed.</FieldDescription>
+    </Field>
+  )
+});
+
+ReadOnly.test("Takes focus but keeps its text", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox");
+  await userEvent.type(textarea, "Ring the bell.");
+  await expect(textarea).toHaveFocus();
+  await expect(textarea).toHaveValue("Leave the parcel with the neighbour at number 12.");
+});
+
+const BIO_LIMIT = 80;
+
+export const CharacterLimit = meta.story({
+  render: function TextareaWithCharacterLimit() {
+    const [bio, setBio] = React.useState("Front-end developer.");
+
+    return (
+      <Field>
+        <FieldLabel htmlFor="textarea-bio">Bio</FieldLabel>
+        <Textarea
+          aria-describedby="textarea-bio-count"
+          id="textarea-bio"
+          maxLength={BIO_LIMIT}
+          onChange={(event) => setBio(event.target.value)}
+          value={bio}
+        />
+        <FieldDescription id="textarea-bio-count">
+          {BIO_LIMIT - bio.length} of {BIO_LIMIT} characters left
+        </FieldDescription>
+      </Field>
+    );
+  }
+});
+
+CharacterLimit.test("The count follows the text", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox", { name: "Bio" });
+  await userEvent.clear(textarea);
+  await expect(canvas.getByText("80 of 80 characters left")).toBeVisible();
+  await userEvent.type(textarea, "Designer");
+  await expect(canvas.getByText("72 of 80 characters left")).toBeVisible();
+});
+
+CharacterLimit.test("Text past the limit is cut off", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox", { name: "Bio" });
+  await userEvent.clear(textarea);
+  await userEvent.click(textarea);
+  await userEvent.paste("a".repeat(BIO_LIMIT + 5));
+  await expect(textarea).toHaveValue("a".repeat(BIO_LIMIT));
+  await expect(canvas.getByText("0 of 80 characters left")).toBeVisible();
+});
+
+export const MaxHeight = meta.story({
+  render: () => (
+    <Field>
+      <FieldLabel htmlFor="textarea-release-notes">Release notes</FieldLabel>
+      <Textarea className="max-h-32" id="textarea-release-notes" placeholder="List what changed." />
+    </Field>
+  )
+});
+
+MaxHeight.test("Grows with its text, then scrolls", async ({ canvas, userEvent }) => {
+  const textarea = canvas.getByRole("textbox");
+  const emptyHeight = textarea.offsetHeight;
+
+  await userEvent.click(textarea);
+  await userEvent.paste("Line\n".repeat(4));
+  await expect(textarea.offsetHeight).toBeGreaterThan(emptyHeight);
+  await expect(textarea.offsetHeight).toBeLessThan(128);
+
+  await userEvent.paste("Line\n".repeat(20));
+  await expect(textarea.offsetHeight).toBe(128);
+  await expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
+});
+
+export const WithButton = meta.story({
+  render: () => (
+    <div className="grid w-full gap-2">
+      <Textarea aria-label="Message" placeholder="Type your message here." />
+      <Button>Send message</Button>
     </div>
   )
 });
 
-export const MaxLength = meta.story({
-  args: {
-    maxLength: 10,
-    placeholder: "Max 10 characters"
-  },
-  play: async ({ canvas, userEvent }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test maxLength attribute
-    await expect(textarea).toHaveAttribute("maxlength", "10");
-
-    // Test typing within limit
-    await userEvent.click(textarea);
-    await userEvent.type(textarea, "1234567890");
-    await expect(textarea).toHaveValue("1234567890");
-
-    // Test typing beyond limit (should not exceed)
-    await userEvent.type(textarea, "11");
-    await expect(textarea).toHaveValue("1234567890");
-  }
-});
-
-export const Required = meta.story({
-  args: {
-    placeholder: "This field is required",
-    required: true
-  },
-  play: async ({ canvas }) => {
-    const textarea = canvas.getByRole("textbox");
-
-    // Test required attribute
-    await expect(textarea).toBeRequired();
-    await expect(textarea).toHaveAttribute("required");
-  }
+export const RightToLeft = meta.story({
+  render: () => (
+    <Field className="w-full max-w-xs" dir="rtl" lang="ar">
+      <FieldLabel dir="rtl" htmlFor="textarea-feedback">
+        التعليقات
+      </FieldLabel>
+      <Textarea dir="rtl" id="textarea-feedback" placeholder="تعليقاتك تساعدنا على التحسين..." rows={4} />
+      <FieldDescription dir="rtl">شاركنا أفكارك حول خدمتنا.</FieldDescription>
+    </Field>
+  )
 });

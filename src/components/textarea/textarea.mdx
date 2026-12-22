@@ -1,0 +1,153 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Textarea } from "./index";
+import * as TextareaStories from "./textarea.stories";
+
+<Meta of={TextareaStories} />
+
+<Title>Textarea</Title>
+<Subtitle>A styled native multi-line text input.</Subtitle>
+
+<Canvas of={TextareaStories.Playground} />
+
+<Controls of={TextareaStories.Playground} />
+
+## When to use it
+
+- The user enters free text that can take several lines: a comment, a description, a message.
+- Line breaks in the text matter, such as in a delivery address or release notes.
+
+Use something else when:
+
+- The text fits on one line, such as a name or an email address — use an `Input`.
+- The field needs a header, a footer or buttons inside its border — use an `InputGroup` with an `InputGroupTextarea`.
+- The answer comes from a fixed list — use a `Select` or a `RadioGroup`.
+- The user provides a file — use `FileUpload`.
+
+## Usage
+
+```tsx
+import { Field, FieldLabel, Textarea } from "@szum-tech/design-system";
+```
+
+```tsx
+<Field>
+  <FieldLabel htmlFor="message">Message</FieldLabel>
+  <Textarea id="message" placeholder="Type your message here." />
+</Field>
+```
+
+- Always give the textarea a label: match `htmlFor` with its `id`, or set `aria-label` when there is no visible text.
+- The textarea grows with its text in browsers that support `field-sizing`. Set a `max-h-*` class to limit its height.
+
+## Examples
+
+### In a Field
+
+Use `Field`, `FieldLabel` and `FieldDescription` to add a label and helper text.
+
+<Canvas of={TextareaStories.InField} />
+
+### Character Limit
+
+Keep the text yourself with `value` and `onChange` to show how many characters are left. `maxLength` stops longer text.
+
+<Canvas of={TextareaStories.CharacterLimit} />
+
+### Max Height
+
+Set a `max-h-*` class. The textarea grows up to that height, then scrolls.
+
+<Canvas of={TextareaStories.MaxHeight} />
+
+### With Button
+
+Put a `Button` under the textarea to send its text.
+
+<Canvas of={TextareaStories.WithButton} />
+
+### Invalid
+
+Set `invalid` on the textarea and `data-invalid` on the `Field`. Link the `FieldError` with `aria-describedby`.
+
+<Canvas of={TextareaStories.Invalid} />
+
+### Read-only
+
+Set `readOnly` when the text can be read and copied but not changed.
+
+<Canvas of={TextareaStories.ReadOnly} />
+
+### Disabled
+
+Set `disabled` on the textarea and `data-disabled` on the `Field` to dim the label too.
+
+<Canvas of={TextareaStories.Disabled} />
+
+### Right to Left
+
+Set `dir="rtl"` on the `Field`, or on any parent.
+
+<Canvas of={TextareaStories.RightToLeft} />
+
+## API Reference
+
+`Textarea` also accepts the props of a native `textarea`.
+
+<ArgTypes of={Textarea} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"textarea"</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Textarea` renders a native `textarea`, which screen readers announce as a multi-line text field. `invalid` sets
+`aria-invalid`.
+
+- A placeholder does not replace a label: it disappears when the user types.
+- Link helper text, a character count or an error message with `aria-describedby`, so it is read with the field.
+- A disabled textarea takes no focus and is not submitted with its form. Use `readOnly` when the user still needs to
+  read or copy the text.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the textarea, then to the next control. It does not insert a tab.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Starts a new line. It does not submit the form.</td>
+    </tr>
+  </tbody>
+</table>
