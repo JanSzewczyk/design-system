@@ -49,6 +49,10 @@ Playground.test("Is a status named Loading", async ({ canvas }) => {
   await expect(canvas.getByRole("status", { name: "Loading" })).toBeVisible();
 });
 
+Playground.test("Rotates", async ({ canvas }) => {
+  await expect(canvas.getByRole("status")).toHaveStyle({ animationName: "spin" });
+});
+
 export const Sizes = meta.story({
   render() {
     return (
