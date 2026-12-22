@@ -13,8 +13,6 @@ interface GetBadgeLabel<T> {
   getBadgeLabel: (item: T) => string;
 }
 
-type BadgeOverflowElement = React.ComponentRef<typeof BadgeOverflow>;
-
 export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
   (T extends object ? GetBadgeLabel<T> : Partial<GetBadgeLabel<T>>) & {
     /** Items to show as badges, in order. */
@@ -29,7 +27,8 @@ export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
     /** Renders the overflow badge for the number of hidden items. Defaults to a `+N` badge. */
     renderOverflow?: (count: number) => React.ReactNode;
     /**
-     * Renders the single child element with the container's props instead of a `div`.
+     * Meant to render a child element instead of the `div`. Do not set it: the badges are generated, so there is no
+     * single child to render and the component throws.
      * @default false
      */
     asChild?: boolean;
@@ -40,20 +39,18 @@ export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
  *
  * @summary Shows a long list of tags or labels in limited space.
  */
-export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
-  const {
-    items,
-    getBadgeLabel: getBadgeLabelProp,
-    lineCount = 1,
-    renderBadge,
-    renderOverflow,
-    asChild,
-    className,
-    style,
-    ref,
-    ...rootProps
-  } = props;
-
+export function BadgeOverflow<T = string>({
+  items,
+  getBadgeLabel: getBadgeLabelProp,
+  lineCount = 1,
+  renderBadge,
+  renderOverflow,
+  asChild,
+  className,
+  style,
+  ref,
+  ...props
+}: BadgeOverflowProps<T>) {
   const getBadgeLabel = React.useCallback(
     (item: T): string => {
       if (typeof item === "object" && !getBadgeLabelProp) {
@@ -64,7 +61,7 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
     [getBadgeLabelProp]
   );
 
-  const rootRef = React.useRef<BadgeOverflowElement | null>(null);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
   const composedRef = useComposedRefs(ref, rootRef);
   const measureRef = React.useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = React.useState(0);
@@ -150,7 +147,7 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
       const badgeWidth = badgeWidths.get(label);
 
       if (!badgeWidth) {
-        // Skip items that haven't been measured yet
+        // Skip items that haven't been measured yet.
         continue;
       }
 
@@ -169,7 +166,6 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
         currentLineWidth = widthWithGap;
         visible.push(item);
       } else {
-        // We're on the last line and this badge doesn't fit
         break;
       }
     }
@@ -180,10 +176,10 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
     };
   }, [items, getBadgeLabel, containerWidth, lineCount, badgeGap, overflowBadgeWidth, badgeWidths]);
 
-  const Component = asChild ? SlotPrimitive.Slot : "div";
+  const Comp = asChild ? SlotPrimitive.Slot : "div";
 
   return (
-    <React.Fragment>
+    <>
       <div className="pointer-events-none invisible absolute flex flex-wrap" ref={measureRef} style={{ gap: badgeGap }}>
         {items.map((item, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: items are arbitrary values without a stable id
@@ -192,15 +188,13 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
         {renderOverflow ? (
           renderOverflow(99)
         ) : (
-          <div className="inline-flex h-5 shrink-0 items-center rounded-md border px-1.5 text-xs font-semibold">
-            +99
-          </div>
+          <div className="inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-xs font-medium">+99</div>
         )}
       </div>
       {isMeasured ? (
-        <Component
+        <Comp
           data-slot="badge-overflow"
-          {...rootProps}
+          {...props}
           className={cn("flex flex-wrap", className)}
           ref={composedRef}
           style={{
@@ -216,15 +210,15 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
             (renderOverflow ? (
               renderOverflow(hiddenCount)
             ) : (
-              <div className="inline-flex h-5 shrink-0 items-center rounded-md border px-1.5 text-xs font-semibold">
+              <div className="inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-xs font-medium">
                 +{hiddenCount}
               </div>
             ))}
-        </Component>
+        </Comp>
       ) : (
-        <Component
+        <Comp
           data-slot="badge-overflow"
-          {...rootProps}
+          {...props}
           className={cn("flex flex-wrap", className)}
           ref={composedRef}
           style={{
@@ -237,8 +231,8 @@ export function BadgeOverflow<T = string>(props: BadgeOverflowProps<T>) {
             // biome-ignore lint/suspicious/noArrayIndexKey: items are arbitrary values without a stable id
             <React.Fragment key={index}>{renderBadge(item, getBadgeLabel(item))}</React.Fragment>
           ))}
-        </Component>
+        </Comp>
       )}
-    </React.Fragment>
+    </>
   );
 }
