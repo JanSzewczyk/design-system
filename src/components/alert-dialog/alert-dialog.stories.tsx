@@ -47,7 +47,7 @@ const meta = preview.meta({
     AlertDialogTitle,
     AlertDialogTrigger
   },
-  tags: ["!autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Alert Dialog"
 });
 
