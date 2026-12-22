@@ -8,12 +8,13 @@
 
   --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.97 0.014 254.604);
+  --primary-text: oklch(0.488 0.243 264.376);
 
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
 
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.54 0 0);
 
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
@@ -23,9 +24,10 @@
 
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.293 0.076 61.979);
+  --warning-text: oklch(0.5 0.1 70.08);
 
   --error: oklch(0.577 0.245 27.325);
-  --error-foreground: oklch(0.971 0.013 17.38);
+  --error-foreground: oklch(1 0 0);
 
   --border: oklch(0.922 0 0);
 
@@ -61,6 +63,7 @@
 
   --primary: oklch(0.424 0.199 265.638);
   --primary-foreground: oklch(0.97 0.014 254.604);
+  --primary-text: oklch(0.66 0.179 265.638);
 
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
@@ -72,10 +75,11 @@
   --accent-foreground: oklch(0.985 0 0);
 
   --success: oklch(0.627 0.178 151.984);
-  --success-foreground: oklch(0.982 0.018 155.826);
+  --success-foreground: oklch(0.15 0.04 152);
 
   --warning: oklch(0.801 0.175 70.08);
   --warning-foreground: oklch(0.293 0.076 61.979);
+  --warning-text: oklch(0.801 0.175 70.08);
 
   --error: oklch(0.704 0.191 22.216);
   --error-foreground: oklch(0.15 0.06 22.216);
@@ -94,7 +98,7 @@
 
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary: oklch(0.55 0.214 259.815);
   --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -115,6 +119,7 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -130,6 +135,7 @@
 
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
