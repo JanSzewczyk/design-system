@@ -1,0 +1,198 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as CollapsibleStories from "./collapsible.stories";
+
+<Meta of={CollapsibleStories} />
+
+<Title>Collapsible</Title>
+<Subtitle>An element that shows and hides one section of content.</Subtitle>
+
+<Canvas of={CollapsibleStories.Playground} />
+
+<Controls of={CollapsibleStories.Playground} />
+
+## When to use it
+
+- One block of secondary content, such as order details or advanced settings, is needed only by some users.
+- Part of the section stays visible and a trigger adds the rest.
+- You build your own expandable layout, such as a nested list, and need only the behaviour.
+
+Use something else when:
+
+- Several related sections each have their own heading — use an `Accordion`.
+- The sections are views of the same context and one is always shown — use `Tabs`.
+- The content should float above the page — use a `Popover`, or a `Dialog` when the user must deal with it first.
+- You show files and folders — use a `FileTree`.
+- Most users need the content — show it on the page.
+
+## Usage
+
+```tsx
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@szum-tech/design-system";
+```
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger asChild>
+    <Button variant="outline">Show details</Button>
+  </CollapsibleTrigger>
+  <CollapsibleContent>Ships within two working days.</CollapsibleContent>
+</Collapsible>
+```
+
+The parts have no styles of their own. Use `asChild` to render a `Button` as the trigger, and set the layout with
+`className`.
+
+## Anatomy
+
+Use the following composition to build a `Collapsible`:
+
+```text
+Collapsible
+├── CollapsibleTrigger
+└── CollapsibleContent
+```
+
+Content that stays visible goes directly in `Collapsible`, outside `CollapsibleContent`.
+
+## Examples
+
+### Default Open
+
+Set `defaultOpen` to show the content at the start.
+
+<Canvas of={CollapsibleStories.DefaultOpen} />
+
+### Controlled
+
+Set `open` and `onOpenChange` to open the content from your own code or to change the trigger's text.
+
+<Canvas of={CollapsibleStories.Controlled} />
+
+### Disabled
+
+`disabled` on `Collapsible` blocks the trigger.
+
+<Canvas of={CollapsibleStories.Disabled} />
+
+### In a Card
+
+Style the open state with `data-[state=open]:` classes. Here the background changes and the chevron turns.
+
+<Canvas of={CollapsibleStories.InCard} />
+
+### Settings Panel
+
+Keep the common fields visible and put the rest in `CollapsibleContent`.
+
+<Canvas of={CollapsibleStories.SettingsPanel} />
+
+### File Tree
+
+Nest one `Collapsible` in the content of another. Each one keeps its own state.
+
+<Canvas of={CollapsibleStories.FileTree} />
+
+### Right to Left
+
+Set `dir="rtl"` on `Collapsible` or on a parent to mirror the layout.
+
+<Canvas of={CollapsibleStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={CollapsibleStories} />
+
+### Collapsible
+
+The root. It holds whether the content is open. Renders a `div`.
+
+### CollapsibleTrigger
+
+The button that opens and closes the content. Renders a `button`.
+
+### CollapsibleContent
+
+The content that is shown and hidden. Its children are removed from the page while it is closed, unless you set
+`forceMount`. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"collapsible"</code>, <code>"collapsible-trigger"</code>, <code>"collapsible-content"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"open" | "closed"</code> on every part</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Set on every part when <code>disabled</code> is set</td>
+    </tr>
+  </tbody>
+</table>
+
+### CSS variables
+
+`CollapsibleContent` sets its measured size, so you can animate it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--radix-collapsible-content-height</code></td>
+      <td>Height of the content when it opens or closes</td>
+    </tr>
+    <tr>
+      <td><code>--radix-collapsible-content-width</code></td>
+      <td>Width of the content when it opens or closes</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The collapsible follows the WAI-ARIA disclosure pattern. The trigger is a `button` with `aria-expanded`, and with
+`aria-controls` while the content is open.
+
+- Give an icon-only trigger a name, for example with an `sr-only` text.
+- Focus stays on the trigger when the content opens or closes.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens or closes the content when the trigger has focus.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous focusable element.</td>
+    </tr>
+  </tbody>
+</table>
