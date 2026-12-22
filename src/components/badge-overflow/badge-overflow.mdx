@@ -1,0 +1,113 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { BadgeOverflow } from "./index";
+import * as BadgeOverflowStories from "./badge-overflow.stories";
+
+<Meta of={BadgeOverflowStories} />
+
+<Title>Badge Overflow</Title>
+<Subtitle>A wrapping row of badges limited to a set number of lines; badges that do not fit are replaced by a `+N` count.</Subtitle>
+
+<Canvas of={BadgeOverflowStories.Playground} />
+
+<Controls of={BadgeOverflowStories.Playground} />
+
+## When to use it
+
+- A list of tags, skills or categories must fit in limited space, such as a table cell or a card.
+- The number of labels, or the width of the container, is not known in advance.
+
+Use something else when:
+
+- There are only a few labels and they always fit — use `Badge` on its own.
+- The items are people or images — use an `AvatarGroup`.
+- The user picks the values in a form — use a `Combobox`.
+
+## Usage
+
+```tsx
+import { Badge, BadgeOverflow } from "@szum-tech/design-system";
+```
+
+```tsx
+<BadgeOverflow
+  items={["React", "TypeScript", "Next.js"]}
+  renderBadge={(_, label) => <Badge variant="secondary">{label}</Badge>}
+/>
+```
+
+- The container needs a width of its own, from its parent or a class. The badges are counted again when it changes.
+- `renderBadge` must return one element per item. Every badge is also rendered in an invisible layer to measure it, so do not put an `id` in it.
+- Two items with the same label must have badges of the same width: the widths are stored by label.
+- The gap between the badges is 4px. A plain `gap-*` class does not change it; use an important one, such as `gap-2!`.
+
+## Anatomy
+
+`BadgeOverflow` renders the badges for you:
+
+```text
+BadgeOverflow              data-slot="badge-overflow"
+├── renderBadge(item)      your Badge
+├── renderBadge(item)      your Badge
+└── renderOverflow(count)  your element, or the default +N badge
+```
+
+## Examples
+
+### Multiple lines
+
+`lineCount` sets how many lines the badges may fill before the rest are counted. With two or more lines, keep the container wide enough for a badge and the count next to each other: in a narrower one the count can wrap onto an extra line.
+
+<Canvas of={BadgeOverflowStories.MultiLine} />
+
+### Object items
+
+For an array of objects, `getBadgeLabel` is required and returns the text of each badge. `renderBadge` receives the whole item, so the badge can depend on its other fields.
+
+<Canvas of={BadgeOverflowStories.ObjectItems} />
+
+### Interactive tags
+
+Change `items` to add or remove badges; the hidden count follows. For a label the user can click, render a `Button` with `size="xs"` instead of a `Badge`.
+
+<Canvas of={BadgeOverflowStories.InteractiveTags} />
+
+### Hidden tags in a popover
+
+`renderOverflow` receives the number of hidden items. They are the last ones in the list, so `items.slice(-count)` returns them.
+
+<Canvas of={BadgeOverflowStories.HiddenTagsPopover} />
+
+## API Reference
+
+`BadgeOverflow` also accepts the props of a native `div`.
+
+<ArgTypes of={BadgeOverflow} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"badge-overflow"</code> on the root
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`BadgeOverflow` is a layout container: it adds no role and has no keyboard interaction. The layer used for measuring is hidden from assistive technology and cannot be focused.
+
+- The default `+N` badge is plain text, and the hidden items are not in the accessibility tree. When they matter, render a `Button` through `renderOverflow` that shows them, and give it an accessible name.
+- A label the user can click must be a `Button` or a link with an accessible name, not a `Badge` with `onClick`.
