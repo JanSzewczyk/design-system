@@ -5,25 +5,42 @@ import { cn } from "~/utils";
 
 import { COLOR_PICKER_ALPHA_SLIDER_NAME } from "./color-picker.constants";
 import { useColorPickerContext } from "./color-picker.context";
-import { useColorPickerStore, useColorPickerStoreContext } from "./color-picker.store";
+import { selectors, useColorPickerStoreContext, useStore } from "./color-picker.store";
 
-export type ColorPickerAlphaSliderProps = React.ComponentProps<typeof SliderPrimitive.Root>;
+export type ColorPickerAlphaSliderProps = Omit<
+  React.ComponentProps<typeof SliderPrimitive.Root>,
+  "aria-label" | "onValueChange"
+> & {
+  /**
+   * Accessible name of the slider's thumb.
+   * @default "Alpha"
+   */
+  "aria-label"?: string;
+  /** Called with the new value, `[0-100]`, when the user moves the thumb. */
+  onValueChange?: (value: number[]) => void;
+};
 
-export function ColorPickerAlphaSlider(props: ColorPickerAlphaSliderProps) {
-  const { className, ...sliderProps } = props;
-
+export function ColorPickerAlphaSlider({
+  "aria-label": ariaLabel = "Alpha",
+  className,
+  onValueChange: onValueChangeProp,
+  ...props
+}: ColorPickerAlphaSliderProps) {
   const context = useColorPickerContext(COLOR_PICKER_ALPHA_SLIDER_NAME);
   const store = useColorPickerStoreContext(COLOR_PICKER_ALPHA_SLIDER_NAME);
-  const color = useColorPickerStore((state) => state.color);
-  const hsv = useColorPickerStore((state) => state.hsv);
+
+  const color = useStore(store, selectors.color);
+  const hsv = useStore(store, selectors.hsv);
 
   const onValueChange = React.useCallback(
     (values: number[]) => {
       const alpha = (values[0] ?? 0) / 100;
-      store.setColor({ ...color, a: alpha });
-      store.setHsv({ ...hsv, a: alpha });
+      const newColor = { ...color, a: alpha };
+      const newHsv = { ...hsv, a: alpha };
+      store.setColor(newColor, newHsv);
+      onValueChangeProp?.(values);
     },
-    [color, hsv, store]
+    [color, hsv, store, onValueChangeProp]
   );
 
   const gradientColor = `rgb(${color?.r ?? 0}, ${color?.g ?? 0}, ${color?.b ?? 0})`;
@@ -31,7 +48,7 @@ export function ColorPickerAlphaSlider(props: ColorPickerAlphaSliderProps) {
   return (
     <SliderPrimitive.Root
       data-slot="color-picker-alpha-slider"
-      {...sliderProps}
+      {...props}
       className={cn("relative flex w-full touch-none items-center select-none", className)}
       disabled={context.disabled}
       max={100}
@@ -50,11 +67,16 @@ export function ColorPickerAlphaSlider(props: ColorPickerAlphaSliderProps) {
       >
         <div
           className="absolute inset-0 rounded-full"
-          style={{ background: `linear-gradient(to right, transparent, ${gradientColor})` }}
+          style={{
+            background: `linear-gradient(to right, transparent, ${gradientColor})`
+          }}
         />
         <SliderPrimitive.Range className="absolute h-full" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="border-primary/50 bg-background focus-visible:ring-ring block size-4 rounded-full border shadow transition-colors focus-visible:ring-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50" />
+      <SliderPrimitive.Thumb
+        aria-label={ariaLabel}
+        className="border-primary/50 bg-background focus-visible:ring-ring block size-3 rounded-full border shadow transition-colors focus-visible:ring-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+      />
     </SliderPrimitive.Root>
   );
 }

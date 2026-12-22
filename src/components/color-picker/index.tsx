@@ -1,5 +1,5 @@
 export * from "./color-picker";
-export { useColorPickerStore } from "./color-picker.store";
+export { useColorPicker, useColorPickerStore } from "./color-picker.store";
 export * from "./color-picker.types";
 export * from "./color-picker-alpha-slider";
 export * from "./color-picker-area";

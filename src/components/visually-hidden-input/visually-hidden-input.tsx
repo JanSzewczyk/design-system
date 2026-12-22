@@ -1,55 +1,60 @@
 import * as React from "react";
 
+import { useIsomorphicLayoutEffect } from "~/hooks";
+
+const visuallyHiddenInput: React.CSSProperties = {
+  border: 0,
+  clipPath: "inset(50%)",
+  height: 1,
+  margin: -1,
+  overflow: "hidden",
+  padding: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: 1
+};
+
 type InputValue = string[] | string;
 
-export type VisuallyHiddenInputProps<T = InputValue> = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "checked" | "onReset"
-> & {
+export interface VisuallyHiddenInputProps<T = InputValue>
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "checked" | "onReset"> {
   value?: T;
   checked?: boolean;
   control: HTMLElement | null;
   bubbles?: boolean;
-};
+}
 
-export function VisuallyHiddenInput<T = InputValue>(props: VisuallyHiddenInputProps<T>) {
-  const { control, value, checked, bubbles = true, type = "hidden", style, ...inputProps } = props;
-
+export function VisuallyHiddenInput<T = InputValue>({
+  control,
+  value,
+  checked,
+  bubbles = true,
+  type = "hidden",
+  style,
+  ...props
+}: VisuallyHiddenInputProps<T>) {
   const isCheckInput = React.useMemo(() => type === "checkbox" || type === "radio" || type === "switch", [type]);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const prevValueRef = React.useRef<{
-    value: T | boolean | undefined;
-    previous: T | boolean | undefined;
-  }>({
-    previous: isCheckInput ? checked : value,
-    value: isCheckInput ? checked : value
-  });
+  const prevValueRef = React.useRef<T | boolean | undefined>(isCheckInput ? checked : value);
 
-  const prevValue = React.useMemo(() => {
-    const currentValue = isCheckInput ? checked : value;
-    if (prevValueRef.current.value !== currentValue) {
-      prevValueRef.current.previous = prevValueRef.current.value;
-      prevValueRef.current.value = currentValue;
-    }
-    return prevValueRef.current.previous;
-  }, [isCheckInput, value, checked]);
+  const [measuredSize, setMeasuredSize] = React.useState<{
+    control: HTMLElement;
+    width: number;
+    height: number;
+  } | null>(null);
 
-  const [controlSize, setControlSize] = React.useState<{
+  const controlSize = React.useMemo<{
     width?: number;
     height?: number;
-  }>({});
+  }>(
+    () =>
+      control && measuredSize?.control === control ? { height: measuredSize.height, width: measuredSize.width } : {},
+    [control, measuredSize]
+  );
 
-  React.useLayoutEffect(() => {
-    if (!control) {
-      setControlSize({});
-      return;
-    }
-
-    setControlSize({
-      height: control.offsetHeight,
-      width: control.offsetWidth
-    });
+  useIsomorphicLayoutEffect(() => {
+    if (!control) return;
 
     if (typeof window === "undefined") return;
 
@@ -72,7 +77,7 @@ export function VisuallyHiddenInput<T = InputValue>(props: VisuallyHiddenInputPr
         height = control.offsetHeight;
       }
 
-      setControlSize({ height, width });
+      setMeasuredSize({ control, height, width });
     });
 
     resizeObserver.observe(control, { box: "border-box" });
@@ -82,13 +87,16 @@ export function VisuallyHiddenInput<T = InputValue>(props: VisuallyHiddenInputPr
   }, [control]);
 
   React.useEffect(() => {
+    const currentValue = isCheckInput ? checked : value;
+    const prevValue = prevValueRef.current;
+    prevValueRef.current = currentValue;
+
     const input = inputRef.current;
     if (!input) return;
 
     const inputProto = window.HTMLInputElement.prototype;
     const propertyKey = isCheckInput ? "checked" : "value";
     const eventType = isCheckInput ? "click" : "input";
-    const currentValue = isCheckInput ? checked : value;
 
     const serializedCurrentValue = isCheckInput
       ? checked
@@ -105,29 +113,20 @@ export function VisuallyHiddenInput<T = InputValue>(props: VisuallyHiddenInputPr
       setter.call(input, serializedCurrentValue);
       input.dispatchEvent(event);
     }
-  }, [prevValue, value, checked, bubbles, isCheckInput]);
+  }, [value, checked, bubbles, isCheckInput]);
 
   const composedStyle = React.useMemo<React.CSSProperties>(() => {
     return {
       ...style,
       ...(controlSize.width !== undefined && controlSize.height !== undefined ? controlSize : {}),
-      border: 0,
-      clip: "rect(0 0 0 0)",
-      clipPath: "inset(50%)",
-      height: "1px",
-      margin: "-1px",
-      overflow: "hidden",
-      padding: 0,
-      position: "absolute",
-      whiteSpace: "nowrap",
-      width: "1px"
+      ...visuallyHiddenInput
     };
   }, [style, controlSize]);
 
   return (
     <input
       type={type}
-      {...inputProps}
+      {...props}
       aria-hidden={isCheckInput}
       defaultChecked={isCheckInput ? checked : undefined}
       ref={inputRef}

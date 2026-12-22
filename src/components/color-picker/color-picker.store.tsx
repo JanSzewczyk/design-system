@@ -1,89 +1,180 @@
 import * as React from "react";
 
+import { COLOR_PICKER_ROOT_NAME } from "./color-picker.constants";
 import { type ColorFormat, type ColorValue, type HSVColorValue } from "./color-picker.types";
-import { colorToString, hsvToRgb } from "./color-picker.utils";
+import { colorToString, hsvToRgb, isSameColor, NOOP, parseColorValue, rgbToHex, rgbToHsv } from "./color-picker.utils";
 
-export type ColorPickerStoreState = {
+/**
+ * Minimal port of `ReactStore` / `useStore` from `@base-ui/utils/store`: immutable state, a mutable
+ * `context` for callbacks, and selector subscriptions through `useSyncExternalStore`.
+ */
+class ReactStore<State extends object, Context extends object> {
+  state: State;
+  context: Context;
+  private listeners = new Set<() => void>();
+  private updateTick = 0;
+
+  constructor(state: State, context: Context) {
+    this.state = state;
+    this.context = context;
+  }
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+
+  getSnapshot = () => this.state;
+
+  setState(newState: State) {
+    if (this.state === newState) return;
+    this.state = newState;
+    this.updateTick += 1;
+    const currentTick = this.updateTick;
+    for (const listener of this.listeners) {
+      // A recursive `setState()` call has already notified every listener.
+      if (currentTick !== this.updateTick) return;
+      listener();
+    }
+  }
+
+  update(changes: Partial<State>) {
+    for (const key in changes) {
+      if (!Object.is(this.state[key], changes[key])) {
+        this.setState({ ...this.state, ...changes });
+        return;
+      }
+    }
+  }
+
+  set<K extends keyof State>(key: K, value: State[K]) {
+    if (!Object.is(this.state[key], value)) {
+      this.setState({ ...this.state, [key]: value });
+    }
+  }
+}
+
+export function useStore<State extends object, Value>(
+  store: ReactStore<State, object>,
+  selector: (state: State) => Value
+): Value {
+  const getSnapshot = () => selector(store.getSnapshot());
+  return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
+}
+
+interface ColorPickerState {
   color: ColorValue;
   hsv: HSVColorValue;
   open: boolean;
   format: ColorFormat;
+}
+
+interface ColorPickerStoreCallbacks {
+  isValueControlled: boolean;
+  isOpenControlled: boolean;
+  isFormatControlled: boolean;
+  onValueChange: (value: string) => void;
+  onOpenChange: (open: boolean) => void;
+  onFormatChange: (format: ColorFormat) => void;
+}
+
+export const selectors = {
+  color: (state: ColorPickerState) => state.color,
+  format: (state: ColorPickerState) => state.format,
+  hex: (state: ColorPickerState) => rgbToHex(state.color),
+  hsv: (state: ColorPickerState) => state.hsv,
+  open: (state: ColorPickerState) => state.open
 };
 
-export type ColorPickerStore = {
-  subscribe: (cb: () => void) => () => void;
-  getState: () => ColorPickerStoreState;
-  setColor: (value: ColorValue) => void;
-  setHsv: (value: HSVColorValue) => void;
-  setOpen: (value: boolean) => void;
-  setFormat: (value: ColorFormat) => void;
-  notify: () => void;
-};
+type ColorPickerStore = ReturnType<typeof createColorPickerStore>;
+
+export function createColorPickerStore(state: ColorPickerState) {
+  const store = new ReactStore<ColorPickerState, ColorPickerStoreCallbacks>(state, {
+    isFormatControlled: false,
+    isOpenControlled: false,
+    isValueControlled: false,
+    onFormatChange: NOOP,
+    onOpenChange: NOOP,
+    onValueChange: NOOP
+  });
+
+  let controlledValue: string | undefined;
+  let pendingHsv: HSVColorValue | null = null;
+
+  function setContext(context: Partial<ColorPickerStoreCallbacks>) {
+    Object.assign(store.context, context);
+  }
+
+  function syncValue(value: string) {
+    controlledValue = value;
+    const color = parseColorValue(value, store.state.color.a);
+    if (isSameColor(color, store.state.color)) return;
+    const hsv = pendingHsv && isSameColor(hsvToRgb(pendingHsv), color) ? pendingHsv : rgbToHsv(color);
+    pendingHsv = null;
+    store.update({ color, hsv });
+  }
+
+  function setColor(color: ColorValue, hsv: HSVColorValue) {
+    const { state, context } = store;
+    if (!isSameColor(state.color, color)) {
+      context.onValueChange(colorToString(color, state.format));
+    }
+    // Changes a controlled value can't express, like hex alpha, stay local.
+    if (
+      context.isValueControlled &&
+      controlledValue !== undefined &&
+      !isSameColor(parseColorValue(controlledValue, color.a), color)
+    ) {
+      pendingHsv = hsv;
+      return;
+    }
+    store.update({ color, hsv });
+  }
+
+  function setOpen(open: boolean) {
+    if (store.state.open === open) return;
+    store.context.onOpenChange(open);
+    if (!store.context.isOpenControlled) store.set("open", open);
+  }
+
+  function setFormat(format: ColorFormat) {
+    if (store.state.format === format) return;
+    store.context.onFormatChange(format);
+    if (!store.context.isFormatControlled) store.set("format", format);
+  }
+
+  return Object.assign(store, {
+    setColor,
+    setContext,
+    setFormat,
+    setOpen,
+    syncValue
+  });
+}
 
 export const ColorPickerStoreContext = React.createContext<ColorPickerStore | null>(null);
 
-export function useColorPickerStoreContext(consumerName: string): ColorPickerStore {
+export function useColorPickerStoreContext(consumerName: string) {
   const context = React.useContext(ColorPickerStoreContext);
   if (!context) {
-    throw new Error(`\`${consumerName}\` must be used within \`ColorPicker\``);
+    throw new Error(`\`${consumerName}\` must be used within \`${COLOR_PICKER_ROOT_NAME}\``);
   }
   return context;
 }
 
-export function useColorPickerStore<U>(selector: (state: ColorPickerStoreState) => U): U {
-  const store = useColorPickerStoreContext("useColorPickerStore");
-  const getSnapshot = React.useCallback(() => selector(store.getState()), [store, selector]);
-  return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
+/**
+ * Subscribes to the state (`color`, `hsv`, `format` and `open`) of the closest `ColorPicker`.
+ */
+export function useColorPicker<U>(selector: (state: ColorPickerState) => U): U {
+  const store = useColorPickerStoreContext("useColorPicker");
+  return useStore(store, selector);
 }
 
-export function createColorPickerStore(
-  listenersRef: React.RefObject<Set<() => void>>,
-  stateRef: React.RefObject<ColorPickerStoreState>,
-  propsRef: React.RefObject<{
-    onValueChange?: (value: string) => void;
-    onOpenChange?: (open: boolean) => void;
-    onFormatChange?: (format: ColorFormat) => void;
-  }>
-): ColorPickerStore {
-  const store: ColorPickerStore = {
-    getState: () => stateRef.current,
-    notify: () => {
-      for (const cb of listenersRef.current) cb();
-    },
-    setColor: (value: ColorValue) => {
-      if (Object.is(stateRef.current.color, value)) return;
-      const prevState = { ...stateRef.current };
-      stateRef.current.color = value;
-      if (propsRef.current.onValueChange) {
-        propsRef.current.onValueChange(colorToString(value, prevState.format));
-      }
-      store.notify();
-    },
-    setFormat: (value: ColorFormat) => {
-      if (Object.is(stateRef.current.format, value)) return;
-      stateRef.current.format = value;
-      propsRef.current.onFormatChange?.(value);
-      store.notify();
-    },
-    setHsv: (value: HSVColorValue) => {
-      if (Object.is(stateRef.current.hsv, value)) return;
-      const prevState = { ...stateRef.current };
-      stateRef.current.hsv = value;
-      if (propsRef.current.onValueChange) {
-        propsRef.current.onValueChange(colorToString(hsvToRgb(value), prevState.format));
-      }
-      store.notify();
-    },
-    setOpen: (value: boolean) => {
-      if (Object.is(stateRef.current.open, value)) return;
-      stateRef.current.open = value;
-      propsRef.current.onOpenChange?.(value);
-      store.notify();
-    },
-    subscribe: (cb) => {
-      listenersRef.current.add(cb);
-      return () => listenersRef.current.delete(cb);
-    }
-  };
-  return store;
+/**
+ * @deprecated Use `useColorPicker`.
+ */
+export function useColorPickerStore<U>(selector: (state: ColorPickerState) => U): U {
+  return useColorPicker(selector);
 }
