@@ -1,0 +1,191 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as BreadcrumbStories from "./breadcrumb.stories";
+
+<Meta of={BreadcrumbStories} />
+
+<Title>Breadcrumb</Title>
+<Subtitle>A list of links to the pages above the current one in the site hierarchy.</Subtitle>
+
+<Canvas of={BreadcrumbStories.Playground} />
+
+<Controls of={BreadcrumbStories.Playground} />
+
+## When to use it
+
+- A page sits two or more levels deep: a project inside a workspace, a file inside folders.
+- The user can arrive from a search or a shared link and needs to see where the page belongs.
+
+Use something else when:
+
+- The links are the main navigation of the app — use a `Sidebar`.
+- The items switch between views of the same page — use `Tabs`.
+- The items are steps of a process in a fixed order — use a `Stepper`.
+- The user moves through the pages of one long list — use a `Pagination`.
+
+## Usage
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/">Home</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/components">Components</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
+
+`BreadcrumbSeparator` renders an `li`, so place it between the items, not inside a `BreadcrumbItem`. Use
+`BreadcrumbPage` for the last item, the page the user is on.
+
+## Anatomy
+
+Use the following composition to build a `Breadcrumb`:
+
+```text
+Breadcrumb
+└── BreadcrumbList
+    ├── BreadcrumbItem
+    │   └── BreadcrumbLink
+    ├── BreadcrumbSeparator
+    ├── BreadcrumbItem
+    │   └── BreadcrumbEllipsis
+    ├── BreadcrumbSeparator
+    └── BreadcrumbItem
+        └── BreadcrumbPage
+```
+
+## Examples
+
+### Three levels
+
+Links to the parent pages, then the current page.
+
+<Canvas of={BreadcrumbStories.ThreeLevel} />
+
+### Custom separator
+
+Pass an icon as the child of `BreadcrumbSeparator` to replace the chevron.
+
+<Canvas of={BreadcrumbStories.CustomSeparator} />
+
+### Dropdown
+
+Put a `DropdownMenu` in a `BreadcrumbItem` to offer the other pages of a level.
+
+<Canvas of={BreadcrumbStories.WithDropdown} />
+
+### Collapsed
+
+`BreadcrumbEllipsis` stands for the levels left out of a long path.
+
+<Canvas of={BreadcrumbStories.Collapsed} />
+
+### Link component
+
+`asChild` on `BreadcrumbLink` styles your own link, such as the one from your router.
+
+<Canvas of={BreadcrumbStories.LinkComponent} />
+
+### Right to left
+
+Set `dir="rtl"` on `Breadcrumb` or a parent. The default chevron is mirrored; mirror a directional icon of your own
+with `rtl:rotate-180`.
+
+<Canvas of={BreadcrumbStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab for its own props.
+
+<ArgTypes of={BreadcrumbStories} />
+
+### BreadcrumbList
+
+The ordered list of items. Renders an `ol`.
+
+### BreadcrumbItem
+
+One level of the path. Renders an `li`.
+
+### BreadcrumbLink
+
+A link to a parent page. Renders an `a`, or your element with `asChild`.
+
+### BreadcrumbPage
+
+The current page, which is not clickable. Renders a `span`.
+
+### BreadcrumbSeparator
+
+The icon between two items, a chevron by default. Renders an `li`.
+
+### BreadcrumbEllipsis
+
+An icon that stands for hidden levels. Renders a `span`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"breadcrumb" | "breadcrumb-list" | "breadcrumb-item" | "breadcrumb-link" | "breadcrumb-page" | "breadcrumb-separator" | "breadcrumb-ellipsis"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Breadcrumb` renders a `nav` with the label `breadcrumb`. `BreadcrumbPage` has `role="link"`, `aria-disabled="true"`
+and `aria-current="page"`.
+
+- Separators and `BreadcrumbEllipsis` are hidden from screen readers. A button that contains only the ellipsis needs a
+  name of its own: add an `sr-only` text or an `aria-label`.
+- Set `aria-label` on `Breadcrumb` to translate the label.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous link. The current page is skipped.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd></td>
+      <td>Opens the focused link.</td>
+    </tr>
+  </tbody>
+</table>
