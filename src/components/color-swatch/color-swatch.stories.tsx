@@ -69,7 +69,9 @@ export const Playground = meta.story({
 });
 
 Playground.test("Is an image named after its colour", async ({ canvas }) => {
-  const [swatch] = canvas.getAllByRole("img", { name: "Color swatch: #3b82f6" });
+  // The first swatch is the one the controls drive; the palette below repeats its colour.
+  const [swatch] = canvas.getAllByRole("img");
+  await expect(swatch).toHaveAccessibleName("Color swatch: #3b82f6");
   await expect(swatch).toHaveAttribute("data-slot", "color-swatch");
   await expect(swatch).toHaveStyle({ backgroundColor: "rgb(59, 130, 246)" });
 });
@@ -198,11 +200,14 @@ export const ColorFormats = meta.story({
 });
 
 ColorFormats.test("Shows the colour of every format", async ({ canvas }) => {
-  const swatches = canvas.getAllByRole("img");
-  await expect(swatches).toHaveLength(5);
-  for (const swatch of swatches) {
-    await expect(getComputedStyle(swatch).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  }
+  const shown = canvas.getAllByRole("img").map((swatch) => getComputedStyle(swatch).backgroundColor);
+  await expect(shown).toEqual([
+    "rgb(255, 87, 51)",
+    "rgb(59, 130, 246)",
+    "rgb(42, 109, 244)",
+    "oklch(0.637 0.237 25.331)",
+    "rgb(102, 51, 153)"
+  ]);
 });
 
 export const NoColor = meta.story({
@@ -291,6 +296,7 @@ export const AsChild = meta.story({
 AsChild.test("Styles the button and keeps it usable from the keyboard", async ({ args, canvas, userEvent }) => {
   const button = canvas.getByRole("button", { name: "Use blue" });
   await expect(button.tagName).toBe("BUTTON");
+  await expect(button).toHaveAttribute("data-size", "icon");
   await expect(button).toHaveStyle({ backgroundColor: "rgb(59, 130, 246)" });
   await expect(getComputedStyle(button).borderTopColor).not.toBe("rgba(0, 0, 0, 0)");
   await userEvent.tab();

@@ -81,9 +81,9 @@ export function ColorSwatch({
       aria-disabled={disabled || undefined}
       aria-label={ariaLabel}
       data-disabled={disabled ? "" : undefined}
-      data-size={size}
       data-slot="color-swatch"
       role="img"
+      {...(!asChild && { "data-size": size })}
       {...props}
       className={cn(colorSwatchVariants({ size }), className)}
       style={{
