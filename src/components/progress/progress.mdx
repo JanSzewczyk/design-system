@@ -1,0 +1,142 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Progress } from "./index";
+import * as ProgressStories from "./progress.stories";
+
+<Meta of={ProgressStories} />
+
+<Title>Progress</Title>
+<Subtitle>A bar that shows how much of a task is done.</Subtitle>
+
+<Canvas of={ProgressStories.Playground} />
+
+<Controls of={ProgressStories.Playground} />
+
+## When to use it
+
+- A task takes a while and you know how much of it is done, such as an upload, an import or an export.
+- You show how far a user is towards a goal or a limit, such as a completed profile or used storage.
+
+Use something else when:
+
+- You do not know how long the task takes — use a `Spinner`.
+- Content is loading and its layout is known — use a `Skeleton`.
+- The user moves through named steps — use a `Stepper`.
+- The user picks files and uploads them — use a `FileUpload`, which has its own progress indicator.
+- The user sets the value — use a `Slider`.
+
+## Usage
+
+```tsx
+import { Progress } from "@szum-tech/design-system";
+```
+
+```tsx
+<Progress aria-label="Upload progress" value={33} />
+```
+
+Pass `value` as a percentage from 0 to 100, and always give the bar a name with `aria-label` or `aria-labelledby`.
+
+## Anatomy
+
+`Progress` renders all of its parts for you:
+
+```text
+Progress          data-slot="progress"
+└── Indicator     data-slot="progress-indicator"
+```
+
+Style the track with `className`, for example `h-2` for a thicker bar, and the filled part with a `data-slot` selector,
+for example `[&_[data-slot=progress-indicator]]:bg-success`.
+
+## Examples
+
+### With Label
+
+Put a `FieldLabel` above the bar and point `aria-labelledby` at its `id`. `htmlFor` does not name the bar, because it is
+not a form control.
+
+<Canvas of={ProgressStories.WithLabel} />
+
+### Values
+
+The bar is empty at 0 and full at 100.
+
+<Canvas of={ProgressStories.Values} />
+
+### Controlled
+
+Keep the value in state and the bar animates to each new value. Here a `Slider` sets it.
+
+<Canvas of={ProgressStories.Controlled} />
+
+### Value Text
+
+By default, screen readers announce a percentage. Use `getValueLabel` when a count or an amount says more.
+
+<Canvas of={ProgressStories.ValueText} />
+
+### Indeterminate
+
+Without a `value` the bar is empty and announced as indeterminate. Nothing moves, so use it only for the short time
+before the first value is known.
+
+<Canvas of={ProgressStories.Indeterminate} />
+
+### File Upload List
+
+In a list, name each bar after its item.
+
+<Canvas of={ProgressStories.FileUploadList} />
+
+### Right to Left
+
+The bar fills from the left in both directions. Add `rtl:rotate-180` to fill it from the right in right-to-left layouts.
+
+<Canvas of={ProgressStories.RightToLeft} />
+
+## API Reference
+
+### Progress
+
+The track with its indicator. Renders a `div` and accepts all its props.
+
+<ArgTypes of={Progress} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"progress"</code> on the root, <code>"progress-indicator"</code> on the filled part</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"indeterminate" | "loading" | "complete"</code> on both parts</td>
+    </tr>
+    <tr>
+      <td><code>data-value</code></td>
+      <td>The current value, on both parts. Absent when there is no value.</td>
+    </tr>
+    <tr>
+      <td><code>data-max</code></td>
+      <td>The maximum, on both parts</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The bar has `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`. Without a
+value, `aria-valuenow` and `aria-valuetext` are left out.
+
+- Name every bar with `aria-label`, or with `aria-labelledby` when its label is visible.
+- The bar cannot be focused and has no keyboard interactions.
+- Screen readers may not announce changes on their own. Tell the user when a long task ends, for example with a toast.
