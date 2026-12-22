@@ -1,0 +1,229 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ToggleGroupStories from "./toggle-group.stories";
+
+<Meta of={ToggleGroupStories} />
+
+<Title>Toggle Group</Title>
+<Subtitle>A set of toggle buttons where one or more can be on.</Subtitle>
+
+<Canvas of={ToggleGroupStories.Playground} />
+
+<Controls of={ToggleGroupStories.Playground} />
+
+## When to use it
+
+- To switch several related options on and off, such as bold, italic and underline in a toolbar.
+- To switch between a few views or filters of the same content, such as a list and a grid.
+- The options are short, an icon or one or two words, and should all stay visible.
+
+Use something else when:
+
+- There is only one option to turn on or off — use a `Toggle`.
+- The user answers a question in a form, or the options need descriptions — use a `RadioGroup`, or a `Checkbox` for each
+  option when more than one can be picked.
+- Each option shows a different panel of content — use `Tabs`.
+- The buttons run actions and have no on state — use a `ButtonGroup`.
+
+## Usage
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@szum-tech/design-system";
+```
+
+```tsx
+<ToggleGroup aria-label="View" defaultValue="list" type="single">
+  <ToggleGroupItem value="list">List</ToggleGroupItem>
+  <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+</ToggleGroup>
+```
+
+- Always set `type`. With `single` the value is a string, with `multiple` it is an array of strings.
+- With `single`, clicking the item that is on turns it off and calls `onValueChange` with `""`. Ignore the empty value
+  when one item must always be on:
+
+```tsx
+<ToggleGroup
+  aria-label="View"
+  onValueChange={(value) => {
+    if (value) setView(value);
+  }}
+  type="single"
+  value={view}
+>
+  <ToggleGroupItem value="list">List</ToggleGroupItem>
+  <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+</ToggleGroup>
+```
+
+- Set `variant` and `size` on the group. The group's values take precedence over the ones set on an item.
+
+## Anatomy
+
+Use the following composition to build a `ToggleGroup`:
+
+```text
+ToggleGroup
+├── ToggleGroupItem
+└── ToggleGroupItem
+```
+
+## Examples
+
+### Outline
+
+Set `variant="outline"` to give the items a border. With `type="single"` one item can be on at a time.
+
+<Canvas of={ToggleGroupStories.Outline} />
+
+### Sizes
+
+Set `size` on the group; it applies to every item.
+
+<Canvas of={ToggleGroupStories.Sizes} />
+
+### Spacing
+
+Set `spacing` to separate the items. The value is in spacing scale units: `2` is 8px.
+
+<Canvas of={ToggleGroupStories.Spacing} />
+
+### Vertical
+
+Set `orientation="vertical"` to stack the items.
+
+<Canvas of={ToggleGroupStories.Vertical} />
+
+### Icon with Text
+
+Set `data-icon="inline-start"` or `data-icon="inline-end"` on the icon to tighten the padding on its side. It works in joined groups (`spacing` of `0`).
+
+<Canvas of={ToggleGroupStories.IconWithText} />
+
+### Font Weight Selector
+
+Style the items with `className` and control the group with `value` and `onValueChange`. This one ignores an empty value, so one item is always on.
+
+<Canvas of={ToggleGroupStories.FontWeightSelector} />
+
+### Disabled
+
+Set `disabled` on the group to disable every item.
+
+<Canvas of={ToggleGroupStories.Disabled} />
+
+### Disabled Item
+
+Set `disabled` on one item. The arrow keys skip it.
+
+<Canvas of={ToggleGroupStories.DisabledItem} />
+
+### Right to Left
+
+Set `dir="rtl"` on the group itself: a `dir` on a parent element does not reach it.
+
+<Canvas of={ToggleGroupStories.RightToLeft} />
+
+## API Reference
+
+Pick a part's tab for its props.
+
+<ArgTypes of={ToggleGroupStories} />
+
+### ToggleGroup
+
+The container that holds the value. Renders a `div`.
+
+### ToggleGroupItem
+
+One option of the group. Renders a `button`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"toggle-group"</code> or <code>"toggle-group-item"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"on" | "off"</code> on every item</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on an item when it or the group is disabled</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "outline"</code> on the group and every item</td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"sm" | "default" | "lg"</code> on the group and every item</td>
+    </tr>
+    <tr>
+      <td><code>data-spacing</code></td>
+      <td>The value of <code>spacing</code> on the group and every item</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on the group</td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code>: you set it on an icon in an item</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+With `type="single"` the group has `role="radiogroup"` and its items `role="radio"` with `aria-checked`. With
+`type="multiple"` the group has `role="toolbar"` and its items are buttons with `aria-pressed`.
+
+- Name the group with `aria-label` or `aria-labelledby`.
+- Give every icon-only item an `aria-label`. Keep it the same when the item is on: the state is announced separately.
+
+### Keyboard Interactions
+
+The group is one tab stop. The arrow keys move focus without changing the value.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus into the group, to the item that is on or to the first item, and then out of it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Right</kbd> / <kbd>Arrow Down</kbd></td>
+      <td>Moves focus to the next item, and from the last to the first.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Left</kbd> / <kbd>Arrow Up</kbd></td>
+      <td>Moves focus to the previous item, and from the first to the last.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>Moves focus to the first or last item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd> / <kbd>Enter</kbd></td>
+      <td>Turns the focused item on or off.</td>
+    </tr>
+  </tbody>
+</table>
+
+With `dir="rtl"` the left and right arrow keys are swapped.
