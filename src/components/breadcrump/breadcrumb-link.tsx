@@ -3,6 +3,10 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type BreadcrumbLinkProps = React.ComponentProps<"a"> & {
+  /**
+   * Renders the single child element, such as a router link, with the link's styles instead of an `a`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
