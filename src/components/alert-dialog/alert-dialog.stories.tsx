@@ -1,8 +1,18 @@
-import { InfoIcon, Trash2Icon } from "lucide-react";
+import { BluetoothIcon, CircleFadingPlusIcon, Trash2Icon } from "lucide-react";
+import * as React from "react";
 
-import { expect, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
 import { Button } from "../button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "../dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,11 +22,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogMedia,
+  AlertDialogOverlay,
+  AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger
 } from ".";
 
 const meta = preview.meta({
+  argTypes: {
+    defaultOpen: { control: false },
+    open: { control: false }
+  },
   component: AlertDialog,
   subcomponents: {
     AlertDialogAction,
@@ -26,16 +42,22 @@ const meta = preview.meta({
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogMedia,
+    AlertDialogOverlay,
+    AlertDialogPortal,
     AlertDialogTitle,
     AlertDialogTrigger
   },
+  tags: ["!autodocs"],
   title: "Components/Alert Dialog"
 });
 
-export const BasicDialog = meta.story({
-  render() {
+export const Playground = meta.story({
+  args: {
+    onOpenChange: fn()
+  },
+  render(args) {
     return (
-      <AlertDialog>
+      <AlertDialog {...args}>
         <AlertDialogTrigger asChild>
           <Button variant="outline">Show Dialog</Button>
         </AlertDialogTrigger>
@@ -57,71 +79,78 @@ export const BasicDialog = meta.story({
   }
 });
 
-BasicDialog.test("Renders all expected content", async ({ canvas, userEvent, step }) => {
-  await step("Trigger button is visible", async () => {
-    await expect(canvas.getByRole("button", { name: "Show Dialog" })).toBeVisible();
-  });
-
-  await step("Open dialog", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
-    await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-  });
-
-  await step("Content has correct data-slot and data-size", async () => {
-    const dialog = screen.getByRole("alertdialog");
-    await expect(dialog).toHaveAttribute("data-slot", "alert-dialog-content");
-    await expect(dialog).toHaveAttribute("data-size", "default");
-  });
-
-  await step("Overlay is rendered", async () => {
-    await expect(document.querySelector('[data-slot="alert-dialog-overlay"]')).toBeInTheDocument();
-  });
-
-  await step("Header, footer, title and description are rendered", async () => {
-    await expect(document.querySelector('[data-slot="alert-dialog-header"]')).toBeInTheDocument();
-    await expect(document.querySelector('[data-slot="alert-dialog-footer"]')).toBeInTheDocument();
-    const title = document.querySelector('[data-slot="alert-dialog-title"]');
-    await expect(title).toBeInTheDocument();
-    await expect(title?.textContent).toBe("Are you absolutely sure?");
-    await expect(document.querySelector('[data-slot="alert-dialog-description"]')).toBeInTheDocument();
-  });
-
-  await step("Action and cancel buttons are rendered", async () => {
-    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeVisible());
-    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel" })).toBeVisible());
-  });
+Playground.test("Title and description name and describe the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  const dialog = await screen.findByRole("alertdialog", { name: "Are you absolutely sure?" });
+  await waitFor(() => expect(dialog).toBeVisible());
+  await expect(dialog).toHaveAccessibleDescription(/this action cannot be undone/i);
+  await expect(dialog).toHaveAttribute("data-slot", "alert-dialog-content");
+  await expect(dialog).toHaveAttribute("data-size", "default");
 });
 
-BasicDialog.test("Cancel closes the dialog", async ({ canvas, userEvent, step }) => {
-  await step("Open dialog", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
-    await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-  });
-
-  await step("Click cancel and verify closed", async () => {
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-  });
+Playground.test("The overlay dims the page", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  await screen.findByRole("alertdialog");
+  const overlay = document.querySelector('[data-slot="alert-dialog-overlay"]');
+  await expect(overlay).toBeInTheDocument();
+  await expect(getComputedStyle(overlay as Element).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 });
 
-BasicDialog.test("Action closes the dialog", async ({ canvas, userEvent, step }) => {
-  await step("Open dialog", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
-    await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-  });
-
-  await step("Click action and verify closed", async () => {
-    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-  });
+Playground.test("Focus starts on Cancel and stays inside the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  const cancel = await screen.findByRole("button", { name: "Cancel" });
+  await waitFor(() => expect(cancel).toHaveFocus());
+  await userEvent.tab();
+  await expect(screen.getByRole("button", { name: "Continue" })).toHaveFocus();
+  await userEvent.tab();
+  await expect(cancel).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect(screen.getByRole("button", { name: "Continue" })).toHaveFocus();
 });
 
-export const SmallDialog = meta.story({
-  render() {
+Playground.test("Enter on the trigger opens the dialog", async ({ canvas, userEvent }) => {
+  canvas.getByRole("button", { name: "Show Dialog" }).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+});
+
+Playground.test("Escape closes the dialog and returns focus to the trigger", async ({ args, canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Show Dialog" });
+  await userEvent.click(trigger);
+  await screen.findByRole("alertdialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+});
+
+Playground.test("Clicking the overlay keeps the dialog open", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  await screen.findByRole("alertdialog");
+  await userEvent.click(document.querySelector('[data-slot="alert-dialog-overlay"]') as Element);
+  await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+  await expect(screen.getByRole("alertdialog")).toHaveAttribute("data-state", "open");
+});
+
+Playground.test("Cancel closes the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+});
+
+Playground.test("The action closes the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+});
+
+export const Small = meta.story({
+  render(args) {
     return (
-      <AlertDialog>
+      <AlertDialog {...args}>
         <AlertDialogTrigger asChild>
-          <Button variant="outline">Show Small Dialog</Button>
+          <Button variant="outline">Show Dialog</Button>
         </AlertDialogTrigger>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
@@ -140,35 +169,26 @@ export const SmallDialog = meta.story({
   }
 });
 
-SmallDialog.test("Renders with data-size sm", async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Show Small Dialog" }));
-  const dialog = screen.getByRole("alertdialog");
-  await expect(dialog).toHaveAttribute("data-size", "sm");
-});
-
-SmallDialog.test("Cancel closes the small dialog", async ({ canvas, userEvent, step }) => {
-  await step("Open dialog", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Show Small Dialog" }));
-    await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-  });
-
-  await step("Click cancel and verify closed", async () => {
-    await userEvent.click(screen.getByRole("button", { name: "Don't allow" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-  });
+Small.test("Places the two buttons side by side", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show Dialog" }));
+  await expect(await screen.findByRole("alertdialog")).toHaveAttribute("data-size", "sm");
+  const cancel = screen.getByRole("button", { name: "Don't allow" });
+  const action = screen.getByRole("button", { name: "Allow" });
+  await waitFor(() => expect(cancel.offsetTop).toBe(action.offsetTop));
+  await expect(cancel.offsetWidth).toBe(action.offsetWidth);
 });
 
 export const WithMedia = meta.story({
-  render() {
+  render(args) {
     return (
-      <AlertDialog>
+      <AlertDialog {...args}>
         <AlertDialogTrigger asChild>
           <Button variant="outline">Share Project</Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogMedia>
-              <InfoIcon />
+              <CircleFadingPlusIcon />
             </AlertDialogMedia>
             <AlertDialogTitle>Share this project?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -185,30 +205,17 @@ export const WithMedia = meta.story({
   }
 });
 
-WithMedia.test("Renders all expected content", async ({ canvas, userEvent, step }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Share Project" }));
-
-  await step("Dialog has default size", async () => {
-    const dialog = screen.getByRole("alertdialog");
-    await expect(dialog).toHaveAttribute("data-size", "default");
-  });
-
-  await step("Media is rendered", async () => {
-    await expect(document.querySelector('[data-slot="alert-dialog-media"]')).toBeInTheDocument();
-  });
-});
-
 export const SmallWithMedia = meta.story({
-  render() {
+  render(args) {
     return (
-      <AlertDialog>
+      <AlertDialog {...args}>
         <AlertDialogTrigger asChild>
-          <Button variant="outline">Show Small Media Dialog</Button>
+          <Button variant="outline">Show Dialog</Button>
         </AlertDialogTrigger>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogMedia>
-              <InfoIcon />
+              <BluetoothIcon />
             </AlertDialogMedia>
             <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -225,23 +232,10 @@ export const SmallWithMedia = meta.story({
   }
 });
 
-SmallWithMedia.test("Renders all expected content", async ({ canvas, userEvent, step }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Show Small Media Dialog" }));
-
-  await step("Dialog has sm size", async () => {
-    const dialog = screen.getByRole("alertdialog");
-    await expect(dialog).toHaveAttribute("data-size", "sm");
-  });
-
-  await step("Media is rendered", async () => {
-    await expect(document.querySelector('[data-slot="alert-dialog-media"]')).toBeInTheDocument();
-  });
-});
-
-export const DestructiveDialog = meta.story({
-  render() {
+export const Destructive = meta.story({
+  render(args) {
     return (
-      <AlertDialog>
+      <AlertDialog {...args}>
         <AlertDialogTrigger asChild>
           <Button variant="error">Delete Chat</Button>
         </AlertDialogTrigger>
@@ -251,10 +245,13 @@ export const DestructiveDialog = meta.story({
               <Trash2Icon />
             </AlertDialogMedia>
             <AlertDialogTitle>Delete chat?</AlertDialogTitle>
-            <AlertDialogDescription>This will permanently delete this chat conversation.</AlertDialogDescription>
+            <AlertDialogDescription>
+              This will permanently delete this chat conversation. View <a href="#settings">Settings</a> to delete any
+              memories saved during this chat.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
             <AlertDialogAction variant="error">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -263,27 +260,152 @@ export const DestructiveDialog = meta.story({
   }
 });
 
-DestructiveDialog.test("Renders all expected content", async ({ canvas, userEvent, step }) => {
+Destructive.test("The action takes the button variant and keeps its own data-slot", async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole("button", { name: "Delete Chat" }));
-  await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-
-  await step("Destructive action button is rendered", async () => {
-    await waitFor(() => expect(screen.getByRole("button", { name: "Delete" })).toBeVisible());
-  });
-
-  await step("Media is rendered", async () => {
-    await expect(document.querySelector('[data-slot="alert-dialog-media"]')).toBeInTheDocument();
-  });
+  const action = await screen.findByRole("button", { name: "Delete" });
+  await expect(action).toHaveAttribute("data-variant", "error");
+  await expect(action).toHaveAttribute("data-slot", "alert-dialog-action");
+  await expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-variant", "outline");
 });
 
-DestructiveDialog.test("Cancel closes destructive dialog", async ({ canvas, userEvent, step }) => {
-  await step("Open dialog", async () => {
-    await userEvent.click(canvas.getByRole("button", { name: "Delete Chat" }));
-    await waitFor(() => expect(screen.getByRole("alertdialog")).toBeVisible());
-  });
+export const Controlled = meta.story({
+  render({ onOpenChange }) {
+    const [open, setOpen] = React.useState(false);
+    const [isDeleting, setIsDeleting] = React.useState(false);
 
-  await step("Click cancel and verify closed", async () => {
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-  });
+    function handleOpenChange(nextOpen: boolean) {
+      setOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    }
+
+    async function handleDelete(event: React.MouseEvent) {
+      event.preventDefault();
+      setIsDeleting(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setIsDeleting(false);
+      handleOpenChange(false);
+    }
+
+    return (
+      <AlertDialog onOpenChange={handleOpenChange} open={open}>
+        <AlertDialogTrigger asChild>
+          <Button variant="error">Delete Project</Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this project?</AlertDialogTitle>
+            <AlertDialogDescription>Its files and history are removed for good.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={isDeleting} onClick={handleDelete} variant="error">
+              {isDeleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    );
+  }
+});
+
+Controlled.test("Stays open until the action finishes", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Delete Project" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  await expect(await screen.findByRole("button", { name: "Deleting…" })).toBeDisabled();
+  await expect(screen.getByRole("alertdialog")).toHaveAttribute("data-state", "open");
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(), { timeout: 5000 });
+});
+
+export const InDialog = meta.story({
+  render(args) {
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline">Open Dialog</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Alert Dialog Example</DialogTitle>
+            <DialogDescription>Click the button below to open an alert dialog.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <AlertDialog {...args}>
+              <AlertDialogTrigger asChild>
+                <Button>Open Alert Dialog</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent size="sm">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete your account and remove your data from
+                    our servers.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction>Continue</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
+
+InDialog.test("Closing the alert dialog leaves the dialog open", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Open Alert Dialog" }));
+  await screen.findByRole("alertdialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  await expect(await screen.findByRole("dialog", { name: "Alert Dialog Example" })).toHaveAttribute(
+    "data-state",
+    "open"
+  );
+});
+
+export const RightToLeft = meta.story({
+  render(args) {
+    return (
+      <div className="flex gap-4" dir="rtl">
+        <AlertDialog {...args}>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline">إظهار الحوار</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent dir="rtl" lang="ar">
+            <AlertDialogHeader>
+              <AlertDialogTitle>هل أنت متأكد تمامًا؟</AlertDialogTitle>
+              <AlertDialogDescription>
+                لا يمكن التراجع عن هذا الإجراء. سيؤدي هذا إلى حذف حسابك نهائيًا من خوادمنا.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>إلغاء</AlertDialogCancel>
+              <AlertDialogAction>متابعة</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <AlertDialog {...args}>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline">إظهار الحوار (صغير)</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent dir="rtl" lang="ar" size="sm">
+            <AlertDialogHeader>
+              <AlertDialogMedia>
+                <BluetoothIcon />
+              </AlertDialogMedia>
+              <AlertDialogTitle>السماح للملحق بالاتصال؟</AlertDialogTitle>
+              <AlertDialogDescription>هل تريد السماح لملحق USB بالاتصال بهذا الجهاز؟</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>عدم السماح</AlertDialogCancel>
+              <AlertDialogAction>السماح</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    );
+  }
 });
