@@ -5,9 +5,11 @@ import { cn } from "~/utils";
 import { Separator } from "../separator";
 
 export type FieldSeparatorProps = React.ComponentProps<"div"> & {
+  /** Text shown in the middle of the line, such as "Or continue with". */
   children?: React.ReactNode;
 };
 
+/** A line between the fields of a `FieldGroup`. */
 export function FieldSeparator({ children, className, ...props }: FieldSeparatorProps) {
   return (
     <div

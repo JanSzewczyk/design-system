@@ -2,8 +2,15 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type FieldLegendProps = React.ComponentProps<"legend"> & { variant?: "legend" | "label" };
+export type FieldLegendProps = React.ComponentProps<"legend"> & {
+  /**
+   * Text size: `"legend"` for a section heading, `"label"` to match the size of a `FieldLabel`.
+   * @default "legend"
+   */
+  variant?: "legend" | "label";
+};
 
+/** The heading of a `FieldSet`. */
 export function FieldLegend({ className, variant = "legend", ...props }: FieldLegendProps) {
   return (
     <legend

@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as FieldStories from "./field.stories";
 
@@ -7,7 +7,11 @@ import * as FieldStories from "./field.stories";
 <Title>Field</Title>
 <Subtitle>A wrapper that lays out a form control with its label, description and error message.</Subtitle>
 
-<Canvas of={FieldStories.Example} />
+<Canvas of={FieldStories.Playground} />
+
+`orientation` changes the first field.
+
+<Controls of={FieldStories.Playground} />
 
 ## When to use it
 
@@ -35,7 +39,11 @@ import { Field, FieldDescription, FieldError, FieldLabel, Input } from "@szum-te
 </Field>
 ```
 
+`htmlFor` on the label must match the `id` of the control.
+
 ## Anatomy
+
+Use the following composition to build a form section:
 
 ```text
 FieldSet
@@ -59,39 +67,64 @@ FieldSet
 
 ### Input
 
-<Canvas of={FieldStories.InputStory} />
+The description can sit under the control or between the label and the control.
+
+<Canvas of={FieldStories.WithInput} />
 
 ### Textarea
 
-<Canvas of={FieldStories.TextareaStory} />
+<Canvas of={FieldStories.WithTextarea} />
 
 ### Select
 
-<Canvas of={FieldStories.SelectStory} />
+<Canvas of={FieldStories.WithSelect} />
+
+### Slider
+
+Use a `FieldTitle` when a `label` cannot name the control, and name the thumbs with `thumbLabels`.
+
+<Canvas of={FieldStories.WithSlider} />
 
 ### Fieldset
 
 `FieldSet` and `FieldLegend` group related fields under one heading.
 
-<Canvas of={FieldStories.FieldsetStory} />
+<Canvas of={FieldStories.AddressFieldset} />
 
 ### Checkbox
 
-Set `orientation="horizontal"` to put the control next to its label.
+Set `orientation="horizontal"` to put the control next to its label. Add a `FieldContent` when the label has a
+description.
 
-<Canvas of={FieldStories.CheckboxStory} />
+<Canvas of={FieldStories.WithCheckboxes} />
 
 ### Radio
 
-<Canvas of={FieldStories.RadioStory} />
+`FieldLegend` with `variant="label"` gives the group a heading the size of a label.
+
+<Canvas of={FieldStories.WithRadioGroup} />
+
+### Switch
+
+<Canvas of={FieldStories.WithSwitch} />
 
 ### Choice Card
 
-Wrap a `Field` in a `FieldLabel` to make the whole card select the checkbox or radio.
+Wrap a `Field` in a `FieldLabel` to make the whole card select its radio, checkbox or switch. The card is highlighted
+when the control is checked, hovered or focused with the keyboard.
 
-<Canvas of={FieldStories.ChoiceCard} />
+<Canvas of={FieldStories.RadioChoiceCards} />
 
-<Canvas of={FieldStories.ChoiceCardRadioButtons} />
+<Canvas of={FieldStories.CheckboxChoiceCards} />
+
+<Canvas of={FieldStories.SwitchChoiceCards} />
+
+### Field Group
+
+`FieldGroup` stacks fields. Add `data-slot="checkbox-group"` to bring a list of checkboxes closer together, and a
+`FieldSeparator` between sections.
+
+<Canvas of={FieldStories.GroupedFields} />
 
 ### Horizontal
 
@@ -104,16 +137,141 @@ them side by side from the `md` container width.
 
 <Canvas of={FieldStories.Responsive} />
 
-### Separator and Legend
+### Separator with Text
+
+Text inside a `FieldSeparator` sits in the middle of the line.
 
 <Canvas of={FieldStories.WithSeparatorAndLegend} />
 
+### Invalid
+
+Set `data-invalid` on the `Field` to colour its label, and `invalid` on the control. Put the `FieldError` right after
+the control.
+
+<Canvas of={FieldStories.Invalid} />
+
 ### Error Messages
 
-`FieldError` takes an `errors` array, such as the errors of a form library, and shows each distinct message once.
+`FieldError` takes an `errors` array, such as the errors of a form library or the `issues` of a schema validator, and
+shows each distinct message once.
 
 <Canvas of={FieldStories.ErrorDeduplication} />
 
+### Validation on Submit
+
+`FieldError` renders nothing while there is no message, so it can stay in the form.
+
+<Canvas of={FieldStories.ValidationOnSubmit} />
+
+### Disabled
+
+Set `data-disabled` on the `Field` to dim its label or title, and `disabled` on the control.
+
+<Canvas of={FieldStories.Disabled} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent. `Select` needs its own `dir`.
+
+<Canvas of={FieldStories.RightToLeft} />
+
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={FieldStories} />
+
+### Field
+
+One control with its label and messages. Renders a `div` with `role="group"` and accepts all its props.
+
+### FieldSet
+
+Groups related fields. Renders a `fieldset` and accepts all its props.
+
+### FieldLegend
+
+The heading of a `FieldSet`. Renders a `legend` and accepts all its props.
+
+### FieldGroup
+
+Stacks fields, and is the container that `orientation="responsive"` measures. Renders a `div` and accepts all its props.
+
+### FieldLabel
+
+The label of a control, or a choice card around a `Field`. Renders a `Label` and accepts all its props.
+
+### FieldContent
+
+Groups the label, description and error next to a control. Renders a `div` and accepts all its props.
+
+### FieldTitle
+
+Text styled as a label. Renders a `div` and accepts all its props.
+
+### FieldDescription
+
+Helper text; links in it are underlined. Renders a `p` and accepts all its props.
+
+### FieldSeparator
+
+A line between fields, with optional text. Renders a `div` and accepts all its props.
+
+### FieldError
+
+The validation message. Renders a `div` with `role="alert"` and accepts all its props, or nothing when there is no
+message.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-invalid</code></td>
+      <td>You set it on <code>Field</code>: colours the text of the field</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>You set it on <code>Field</code>: dims its <code>FieldLabel</code> and <code>FieldTitle</code></td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"vertical" | "horizontal" | "responsive"</code> on <code>Field</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"legend" | "label"</code> on <code>FieldLegend</code></td>
+    </tr>
+    <tr>
+      <td><code>data-content</code></td>
+      <td><code>"true" | "false"</code> on <code>FieldSeparator</code>: whether it has text</td>
+    </tr>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"field"</code>, <code>"field-set"</code>, <code>"field-legend"</code>, <code>"field-group"</code>,{" "}
+        <code>"field-label"</code> on <code>FieldLabel</code> and <code>FieldTitle</code>, <code>"field-content"</code>,{" "}
+        <code>"field-description"</code>, <code>"field-separator"</code>, <code>"field-separator-content"</code> on the
+        text of a separator, <code>"field-error"</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`FieldLabel` names the control its `htmlFor` points to, and `FieldLegend` names its `FieldSet`. `FieldError` has
+`role="alert"`, so a screen reader announces it when it appears.
+
+- `Field` does not connect the description or the error to the control. Give them an `id` and list it in the control's
+  `aria-describedby`.
+- `data-invalid` and `data-disabled` only change the look of the field. Set `invalid` and `disabled` on the control too.
+- `FieldTitle` is not a `label`. Outside a choice card, name the control another way, such as with `aria-label`.
+- A `RadioGroup` does not take its name from the `FieldLegend` around it. Give it an `aria-label`.
+- The parts are not focusable and add no keyboard interactions; the keys are those of the control inside.
