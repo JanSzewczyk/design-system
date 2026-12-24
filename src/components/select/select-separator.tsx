@@ -1,10 +1,11 @@
 import { Select as SelectPrimitive } from "radix-ui";
-import React from "react";
+import * as React from "react";
 
 import { cn } from "~/utils";
 
 export type SelectSeparatorProps = React.ComponentProps<typeof SelectPrimitive.Separator>;
 
+/** A line between groups or items. */
 export function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
