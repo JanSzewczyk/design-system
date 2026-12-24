@@ -1,15 +1,23 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { useTimelineStore } from "~/components/timeline/timeline.store";
-import { useTimelineItemContext } from "~/components/timeline/timeline-item.context";
 import { cn } from "~/utils";
 
 import { TIMELINE_CONNECTOR_NAME } from "./timeline.constants";
 import { useTimelineContext } from "./timeline.context";
-import { timelineConnectorVariants } from "./timeline.styles";
+import { selectors, useStore, useStoreContext } from "./timeline.store";
+import { timelineConnectorVariants } from "./timeline-connector.styles";
+import { useTimelineItemContext } from "./timeline-item.context";
 
 export type TimelineConnectorProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with the part's props instead of a `div`.
+   * @default false
+   */
   asChild?: boolean;
+  /**
+   * Renders the connector on the last item too, where it is left out by default.
+   * @default false
+   */
   forceMount?: boolean;
 };
 
@@ -17,7 +25,8 @@ export function TimelineConnector({ asChild = false, forceMount, className, ...p
   const { orientation, variant, activeIndex } = useTimelineContext(TIMELINE_CONNECTOR_NAME);
   const { id, status, isAlternateRight } = useTimelineItemContext(TIMELINE_CONNECTOR_NAME);
 
-  const nextItemStatus = useTimelineStore((state) => state.getNextItemStatus(id, activeIndex));
+  const store = useStoreContext(TIMELINE_CONNECTOR_NAME);
+  const nextItemStatus = useStore(store, selectors.nextItemStatus, id, activeIndex);
 
   const isLastItem = nextItemStatus === undefined;
 

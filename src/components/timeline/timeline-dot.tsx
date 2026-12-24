@@ -1,13 +1,19 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { useTimelineItemContext } from "~/components/timeline/timeline-item.context";
 import { cn } from "~/utils";
 
 import { TIMELINE_DOT_NAME } from "./timeline.constants";
 import { useTimelineContext } from "./timeline.context";
-import { timelineDotVariants } from "./timeline.styles";
+import { timelineDotVariants } from "./timeline-dot.styles";
+import { useTimelineItemContext } from "./timeline-item.context";
 
-export type TimelineDotProps = React.ComponentProps<"div"> & { asChild?: boolean };
+export type TimelineDotProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with the part's props instead of a `div`.
+   * @default false
+   */
+  asChild?: boolean;
+};
 
 export function TimelineDot({ asChild = false, className, ...props }: TimelineDotProps) {
   const { orientation, variant } = useTimelineContext(TIMELINE_DOT_NAME);

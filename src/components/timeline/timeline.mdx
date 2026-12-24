@@ -1,0 +1,264 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as TimelineStories from "./timeline.stories";
+
+<Meta of={TimelineStories} />
+
+<Title>Timeline</Title>
+<Subtitle>A list of events on a vertical or horizontal line, each with a dot, a time, a title and a description.</Subtitle>
+
+<Canvas of={TimelineStories.Playground} />
+
+<Controls of={TimelineStories.Playground} />
+
+## When to use it
+
+- You show events in the order they happen, usually with a date: a project history, a roadmap, release notes.
+- You mark how far a schedule has come, with past, current and future events.
+
+Use something else when:
+
+- The user moves through the steps, or each step has its own content. Use a `Stepper` instead.
+- You show how much of one task is done. Use a `Progress` instead.
+- The rows share several fields to compare or sort. Use a `Table` instead.
+
+## Usage
+
+```tsx
+import {
+  Timeline,
+  TimelineConnector,
+  TimelineContent,
+  TimelineDescription,
+  TimelineDot,
+  TimelineHeader,
+  TimelineItem,
+  TimelineTime,
+  TimelineTitle
+} from "@szum-tech/design-system";
+```
+
+```tsx
+<Timeline activeIndex={1}>
+  <TimelineItem>
+    <TimelineDot />
+    <TimelineConnector />
+    <TimelineContent>
+      <TimelineHeader>
+        <TimelineTime dateTime="2025-01-15">January 15, 2025</TimelineTime>
+        <TimelineTitle>Project Kickoff</TimelineTitle>
+      </TimelineHeader>
+      <TimelineDescription>Initial meeting to define scope.</TimelineDescription>
+    </TimelineContent>
+  </TimelineItem>
+  <TimelineItem>
+    <TimelineDot />
+    <TimelineConnector />
+    <TimelineContent>
+      <TimelineHeader>
+        <TimelineTime dateTime="2025-02-01">February 1, 2025</TimelineTime>
+        <TimelineTitle>Design Phase</TimelineTitle>
+      </TimelineHeader>
+      <TimelineDescription>Created wireframes and mockups.</TimelineDescription>
+    </TimelineContent>
+  </TimelineItem>
+</Timeline>
+```
+
+- `activeIndex` counts from zero. Items before it are completed, items after it are pending. Without it, every item is
+  pending.
+- Put a `TimelineConnector` in every item. The last item leaves it out on its own.
+- Items take their status from their order on the page, so you do not number them.
+
+## Anatomy
+
+Use the following composition to build `Timeline`:
+
+```text
+Timeline
+├── TimelineItem
+│   ├── TimelineDot
+│   ├── TimelineConnector
+│   └── TimelineContent
+│       ├── TimelineHeader
+│       │   ├── TimelineTime
+│       │   └── TimelineTitle
+│       └── TimelineDescription
+└── TimelineItem
+```
+
+## Examples
+
+### Horizontal
+
+Set `orientation="horizontal"` to run the line from left to right. It suits a few short items.
+
+<Canvas of={TimelineStories.Horizontal} />
+
+### Alternate
+
+`variant="alternate"` puts every second item on the other side of the line.
+
+<Canvas of={TimelineStories.Alternate} />
+
+### Horizontal Alternate
+
+With both props, content alternates below and above the line.
+
+<Canvas of={TimelineStories.HorizontalAlternate} />
+
+### With Custom Dots
+
+Pass an icon as the child of `TimelineDot` and set `--timeline-dot-size` on `Timeline` to make room for it. The line
+stays centred on the dots.
+
+<Canvas of={TimelineStories.WithCustomDots} />
+
+### Without Active Index
+
+Leave out `activeIndex` for a plain history, where no event is the current one.
+
+<Canvas of={TimelineStories.WithoutActiveIndex} />
+
+### Force Mounted Connector
+
+`forceMount` keeps the connector on the last item, to show that more events will follow.
+
+<Canvas of={TimelineStories.ForceMountedConnector} />
+
+### As Ordered List
+
+Use `asChild` to render your own elements, such as `ol`, `li` and headings.
+
+<Canvas of={TimelineStories.AsOrderedList} />
+
+### Right to Left
+
+`dir="rtl"` moves the line to the right. Without `dir`, the timeline follows the nearest direction provider. Use it with
+the default variant only: `alternate` is laid out for left-to-right text.
+
+<Canvas of={TimelineStories.RightToLeft} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab to see its props.
+
+<ArgTypes of={TimelineStories} />
+
+### TimelineItem
+
+One event. It works out its own status from its position. Renders a `div` with `role="listitem"`.
+
+### TimelineDot
+
+The marker on the line. Its border takes the primary color once the item is completed or active. Renders a `div`.
+
+### TimelineConnector
+
+The line to the next item. It takes the primary color once the next item is completed or active. Renders a `div`.
+
+### TimelineContent
+
+Holds the header and the description. Renders a `div`.
+
+### TimelineHeader
+
+Groups the time and the title. Renders a `div`.
+
+### TimelineTime
+
+The date or time of the event. Renders a `time`.
+
+### TimelineTitle
+
+The name of the event. Renders a `div`.
+
+### TimelineDescription
+
+Secondary text for the event. Renders a `div`.
+
+### CSS variables
+
+Set these on `Timeline`, for example `className="[--timeline-dot-size:2rem]"`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Sets</th>
+      <th>Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>--timeline-dot-size</code></td>
+      <td>Width and height of the dot</td>
+      <td><code>0.875rem</code></td>
+    </tr>
+    <tr>
+      <td><code>--timeline-connector-thickness</code></td>
+      <td>Thickness of the line</td>
+      <td><code>0.125rem</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>every part</td>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>timeline</code>, <code>timeline-item</code>, <code>timeline-dot</code>, <code>timeline-connector</code>,{" "}
+        <code>timeline-content</code>, <code>timeline-header</code>, <code>timeline-time</code>,{" "}
+        <code>timeline-title</code>, <code>timeline-description</code>
+      </td>
+    </tr>
+    <tr>
+      <td>Timeline, TimelineItem, TimelineDot, TimelineConnector</td>
+      <td><code>data-orientation</code></td>
+      <td><code>"vertical" | "horizontal"</code></td>
+    </tr>
+    <tr>
+      <td>Timeline</td>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "alternate"</code></td>
+    </tr>
+    <tr>
+      <td>TimelineItem, TimelineDot, TimelineConnector, TimelineContent</td>
+      <td><code>data-status</code></td>
+      <td><code>"completed" | "active" | "pending"</code></td>
+    </tr>
+    <tr>
+      <td>TimelineItem</td>
+      <td><code>data-alternate-right</code></td>
+      <td>present on every second item of the alternate variant</td>
+    </tr>
+    <tr>
+      <td>TimelineConnector</td>
+      <td><code>data-completed</code></td>
+      <td>present when the next item is completed or active</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+- `Timeline` has `role="list"` and each `TimelineItem` has `role="listitem"`, so screen readers announce the number of
+  events.
+- The active item has `aria-current="step"`.
+- Completed and pending items differ only by color. When the difference matters, say it in the text too.
+- Connectors are hidden from assistive technology.
+- Give `TimelineTime` a machine-readable `dateTime`, such as `2025-01-15`.
+- An icon in `TimelineDot` is decoration. Put its meaning in the title or description.
+
+`Timeline` has no keyboard interactions, because nothing in it takes focus.

@@ -3,6 +3,10 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type TimelineTimeProps = React.ComponentProps<"time"> & {
+  /**
+   * Renders the single child element with the part's props instead of a `time`.
+   * @default false
+   */
   asChild?: boolean;
 };
 
@@ -10,6 +14,6 @@ export function TimelineTime({ asChild = false, className, ...props }: TimelineT
   const TimePrimitive = asChild ? Slot.Root : "time";
 
   return (
-    <TimePrimitive className={cn("text-muted-foreground text-xs", className)} data-slot="timeline-time" {...props} />
+    <TimePrimitive data-slot="timeline-time" {...props} className={cn("text-muted-foreground text-xs", className)} />
   );
 }
