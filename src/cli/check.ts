@@ -187,17 +187,26 @@ function declaredNames(pattern: unknown): string[] {
   return [];
 }
 
+/** The statements that declare names directly in a scope: a file, a block, a `switch` or the head of a `for` loop. */
+function statementsOf(scope: Node): Node[] {
+  if (scope.type === "Program" || scope.type === "BlockStatement") return scope.body as Node[];
+  if (scope.type === "SwitchStatement") return (scope.cases as Node[]).flatMap((branch) => branch.consequent as Node[]);
+  if (scope.type === "ForStatement") return [scope.init].filter(isNode);
+  if (scope.type === "ForOfStatement" || scope.type === "ForInStatement") return [scope.left].filter(isNode);
+  return [];
+}
+
 /**
- * Maps each name bound directly in a file, block or function to the design-system export it stands for: `*` for a
- * namespace import, `undefined` for an import from another package, a declaration or a parameter.
+ * Maps each name bound directly in a scope to the design-system export it stands for: `*` for a
+ * namespace import, `undefined` for any other binding: a declaration, a parameter or an import from another package.
  */
 function scopeBindings(scope: Node): Map<string, string | undefined> {
   const names = new Map<string, string | undefined>();
-  for (const parameter of (scope.params as Node[] | undefined) ?? []) {
-    for (const name of declaredNames(parameter)) names.set(name, undefined);
-  }
-  if (scope.type !== "Program" && scope.type !== "BlockStatement") return names;
-  for (const statement of scope.body as Node[]) {
+  const ownName = scope.type === "FunctionExpression" || scope.type === "ClassExpression" ? scope.id : undefined;
+  const catchParameter = scope.type === "CatchClause" ? scope.param : undefined;
+  const parameters = [ownName, catchParameter, ...((scope.params as Node[] | undefined) ?? [])];
+  for (const name of parameters.flatMap(declaredNames)) names.set(name, undefined);
+  for (const statement of statementsOf(scope)) {
     if (statement.type === "ImportDeclaration") {
       const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
       for (const specifier of statement.specifiers as Node[]) {
