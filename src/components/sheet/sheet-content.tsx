@@ -2,46 +2,76 @@ import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { Button } from "~/components/button";
 import { cn } from "~/utils";
 
-import { sheetContentStyles } from "./sheet-content.styles";
+import { sheetContentVariants } from "./sheet-content.styles";
 import { type SheetContentSide } from "./sheet-content.types";
+import { SheetOverlay } from "./sheet-overlay";
+import { SheetPortal } from "./sheet-portal";
 
-export type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
+type ContentPrimitiveProps = React.ComponentProps<typeof SheetPrimitive.Content>;
+
+export type SheetContentProps = ContentPrimitiveProps & {
+  /**
+   * Edge of the screen the sheet slides in from.
+   * @default "right"
+   */
   side?: SheetContentSide;
+  /**
+   * Shows the X button in the top corner.
+   * @default true
+   */
   showCloseButton?: boolean;
+  /**
+   * Called when focus moves into the sheet on open. Call `event.preventDefault()` to focus something else than the
+   * first focusable element.
+   */
+  onOpenAutoFocus?: ContentPrimitiveProps["onOpenAutoFocus"];
+  /**
+   * Called when focus returns to the trigger on close. Call `event.preventDefault()` to focus something else.
+   */
+  onCloseAutoFocus?: ContentPrimitiveProps["onCloseAutoFocus"];
+  /**
+   * Called when the user presses Escape. Call `event.preventDefault()` to keep the sheet open.
+   */
+  onEscapeKeyDown?: ContentPrimitiveProps["onEscapeKeyDown"];
+  /**
+   * Called when the user presses the pointer outside the sheet. Call `event.preventDefault()` to keep it open.
+   */
+  onPointerDownOutside?: ContentPrimitiveProps["onPointerDownOutside"];
+  /**
+   * Called when the pointer or focus goes outside the sheet. Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: ContentPrimitiveProps["onInteractOutside"];
 };
 
 export function SheetContent({
-  side = "right",
-  showCloseButton = true,
   className,
   children,
+  side = "right",
+  showCloseButton = true,
   ...props
 }: SheetContentProps) {
   return (
-    <SheetPrimitive.Portal data-slot="sheet-portal">
-      <SheetPrimitive.Overlay
-        className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=open]:animate-in fixed inset-0 z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs"
-        data-slot="sheet-overlay"
-      />
+    <SheetPortal>
+      <SheetOverlay />
       <SheetPrimitive.Content
-        className={cn(sheetContentStyles({ side }), className)}
+        className={cn(sheetContentVariants({ side }), className)}
         data-side={side}
         data-slot="sheet-content"
         {...props}
       >
         {children}
         {showCloseButton ? (
-          <SheetPrimitive.Close
-            className="focus:ring-ring focus:ring-offset-background absolute top-3 right-3 rounded opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 disabled:pointer-events-none"
-            data-slot="sheet-close"
-          >
-            <XIcon />
-            <span className="sr-only">Close</span>
+          <SheetPrimitive.Close asChild data-slot="sheet-close">
+            <Button className="absolute end-3 top-3" size="icon-sm" variant="ghost">
+              <XIcon />
+              <span className="sr-only">Close</span>
+            </Button>
           </SheetPrimitive.Close>
         ) : null}
       </SheetPrimitive.Content>
-    </SheetPrimitive.Portal>
+    </SheetPortal>
   );
 }

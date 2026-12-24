@@ -1,8 +1,11 @@
 import * as React from "react";
 
-import { expect, screen, waitFor } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Button } from "~/components";
+import { Button } from "../button";
+import { Field, FieldGroup, FieldLabel } from "../field";
+import { Input } from "../input";
+import { Label } from "../label";
 import {
   Sheet,
   SheetClose,
@@ -14,334 +17,268 @@ import {
   SheetTrigger
 } from ".";
 
+// The footer button can also be named "Close", so the X is found as the direct child of the content.
+function getXButton(sheet: HTMLElement) {
+  return sheet.querySelector(':scope > [data-slot="sheet-close"]') as HTMLElement;
+}
+
 const meta = preview.meta({
   argTypes: {
-    defaultOpen: {
-      control: "boolean",
-      description: "The open state of sheet when it is initially rendered. Use when not controlling state.",
-      table: {
-        defaultValue: { summary: "false" },
-        type: { summary: "boolean" }
-      }
-    },
-    modal: {
-      control: "boolean",
-      description:
-        "When true, interaction with outside elements will be disabled and only sheet content will be visible to screen readers.",
-      table: {
-        defaultValue: { summary: "true" },
-        type: { summary: "boolean" }
-      }
-    },
-    onOpenChange: {
-      description: "Event handler called when open state changes.",
-      table: {
-        type: { summary: "(open: boolean) => void" }
-      }
-    },
-    open: {
-      control: "boolean",
-      description: "The controlled open state of sheet. Must be used with `onOpenChange`.",
-      table: {
-        defaultValue: { summary: "undefined" },
-        type: { summary: "boolean" }
-      }
-    }
+    defaultOpen: { control: false },
+    open: { control: false }
   },
   component: Sheet,
-  parameters: {
-    docs: {
-      subtitle:
-        "Sheet component built on Radix UI primitives. Provides a side panel that slides in from any edge of screen. Supports top, right, bottom, and left positions with customizable close button behavior."
-    }
+  subcomponents: {
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger
   },
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Sheet"
 });
 
-const BasicSheetContent = () => (
-  <SheetContent>
-    <SheetHeader>
-      <SheetTitle>Sheet Title</SheetTitle>
-      <SheetDescription>This is a description of what this sheet is for.</SheetDescription>
-    </SheetHeader>
-    <div className="py-4">
-      <p>This is main content of sheet.</p>
-    </div>
-    <SheetFooter>
-      <SheetClose asChild>
-        <Button color="neutral">Cancel</Button>
-      </SheetClose>
-      <Button>Confirm</Button>
-    </SheetFooter>
-  </SheetContent>
-);
-
-// -----------------------------------------------------------------------------
-// Story 1: Sheet (Main story with comprehensive tests)
-// -----------------------------------------------------------------------------
-
-export const SheetStory = meta.story({
-  render: () => (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button>Open Sheet</Button>
-      </SheetTrigger>
-      <BasicSheetContent />
-    </Sheet>
-  )
-});
-
-// Rendering Tests
-SheetStory.test("Trigger button is visible with correct data-slot attribute", async ({ canvas }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await expect(triggerButton).toBeVisible();
-  await expect(triggerButton).toHaveAttribute("data-slot", "sheet-trigger");
-});
-
-SheetStory.test("Sheet is initially closed", async () => {
-  await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-});
-
-SheetStory.test("Clicking trigger button opens sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  const sheet = await screen.findByRole("dialog");
-  // Wait for animation to complete before checking visibility
-  await waitFor(async () => {
-    await expect(sheet).toBeVisible();
-  });
-});
-
-SheetStory.test("All data-slot attributes are present when sheet is open", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  await expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="sheet-content"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="sheet-header"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="sheet-title"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="sheet-description"]')).toBeInTheDocument();
-  await expect(document.querySelector('[data-slot="sheet-footer"]')).toBeInTheDocument();
-});
-
-SheetStory.test("Sheet content has correct data-side attribute", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const content = document.querySelector('[data-slot="sheet-content"]');
-  await expect(content).toHaveAttribute("data-side", "right");
-});
-
-SheetStory.test("Clicking close button (X) closes sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const closeButton = document.querySelector('[data-slot="sheet-close"]') as HTMLElement;
-  await userEvent.click(closeButton);
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-SheetStory.test("Clicking SheetClose button in footer closes sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const cancelButton = screen.getByRole("button", { name: "Cancel" });
-  await userEvent.click(cancelButton);
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-SheetStory.test("Clicking overlay closes sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const overlay = document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement;
-  await userEvent.click(overlay);
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-SheetStory.test("Pressing Escape key closes sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-// Accessibility Tests
-SheetStory.test("Focus returns to trigger button after closing sheet", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  await expect(triggerButton).toHaveFocus();
-});
-
-SheetStory.test("Dialog has correct ARIA attributes", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  const sheet = await screen.findByRole("dialog");
-  await expect(sheet).toHaveAttribute("role", "dialog");
-});
-
-SheetStory.test("Focus is trapped within dialog when open", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet" });
-  await userEvent.click(triggerButton);
-
-  const sheet = await screen.findByRole("dialog");
-
-  // Focus should be inside the dialog
-  const focusedElement = document.activeElement;
-  await expect(sheet).toContainElement(focusedElement as HTMLElement);
-});
-
-export const SheetWithoutCloseButton = meta.story({
-  render: () => (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button>Open Sheet without X Button</Button>
-      </SheetTrigger>
-      <SheetContent showCloseButton={false}>
-        <SheetHeader>
-          <SheetTitle>No X Button Sheet</SheetTitle>
-          <SheetDescription>This sheet does not have a close button in top-right corner.</SheetDescription>
-        </SheetHeader>
-        <div className="py-4">
-          <p>You can close this sheet using:</p>
-          <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1 text-sm">
-            <li>The Cancel button below</li>
-            <li>The Escape key</li>
-            <li>Clicking outside sheet</li>
-          </ul>
-        </div>
-        <SheetFooter>
-          <SheetClose asChild>
-            <Button color="neutral">Cancel</Button>
-          </SheetClose>
-          <Button>Confirm</Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  )
-});
-
-SheetWithoutCloseButton.test(
-  "Close button is not present when showCloseButton={false}",
-  async ({ canvas, userEvent }) => {
-    const triggerButton = canvas.getByRole("button", { name: "Open Sheet without X Button" });
-    await userEvent.click(triggerButton);
-
-    await screen.findByRole("dialog");
-
-    // Check that X close button (direct child of sheet-content) is not present
-    // The X button is the last direct child of SheetPrimitive.Content
-    // SheetClose button in footer is nested deeper, so we check direct children only
-    const sheetContent = document.querySelector('[data-slot="sheet-content"]');
-    const closeButton = sheetContent?.querySelector(':scope > [data-slot="sheet-close"]');
-    await expect(closeButton).not.toBeInTheDocument();
-  }
-);
-
-SheetWithoutCloseButton.test("Can still close sheet with overlay click", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet without X Button" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const overlay = document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement;
-  await userEvent.click(overlay);
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-SheetWithoutCloseButton.test("Can still close sheet with Escape key", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet without X Button" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-SheetWithoutCloseButton.test("Can still close sheet with SheetClose button", async ({ canvas, userEvent }) => {
-  const triggerButton = canvas.getByRole("button", { name: "Open Sheet without X Button" });
-  await userEvent.click(triggerButton);
-
-  await screen.findByRole("dialog");
-
-  const cancelButton = screen.getByRole("button", { name: "Cancel" });
-  await userEvent.click(cancelButton);
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-// -----------------------------------------------------------------------------
-// Story 3: SheetControlled
-// -----------------------------------------------------------------------------
-
-export const SheetControlled = meta.story({
-  render: () => {
-    const [open, setOpen] = React.useState(false);
+export const Playground = meta.story({
+  args: {
+    onOpenChange: fn()
+  },
+  render(args) {
     return (
-      <div>
-        <Button onClick={() => setOpen(true)}>Open Controlled Sheet</Button>
-        <Button color="neutral" onClick={() => setOpen(false)}>
-          Close Controlled Sheet
+      <Sheet {...args}>
+        <SheetTrigger asChild>
+          <Button variant="outline">Open</Button>
+        </SheetTrigger>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Edit profile</SheetTitle>
+            <SheetDescription>Make changes to your profile here. Click save when you&apos;re done.</SheetDescription>
+          </SheetHeader>
+          <div className="grid flex-1 auto-rows-min gap-6 px-4">
+            <div className="grid gap-3">
+              <Label htmlFor="sheet-demo-name">Name</Label>
+              <Input defaultValue="Pedro Duarte" id="sheet-demo-name" />
+            </div>
+            <div className="grid gap-3">
+              <Label htmlFor="sheet-demo-username">Username</Label>
+              <Input defaultValue="@peduarte" id="sheet-demo-username" />
+            </div>
+          </div>
+          <SheetFooter>
+            <Button type="submit">Save changes</Button>
+            <SheetClose asChild>
+              <Button variant="outline">Close</Button>
+            </SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+});
+
+Playground.test("The sheet is closed until the trigger is clicked", async ({ args, canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Open" });
+  await expect(trigger).toHaveAttribute("data-slot", "sheet-trigger");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  await userEvent.click(trigger);
+  const sheet = await screen.findByRole("dialog");
+  await waitFor(() => expect(sheet).toBeVisible());
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
+});
+
+Playground.test("Title and description name and describe the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  const sheet = await screen.findByRole("dialog", { name: "Edit profile" });
+  await expect(sheet).toHaveAccessibleDescription(/make changes to your profile here/i);
+});
+
+Playground.test("Every part has its data-slot and the sheet opens on the right", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  const sheet = await screen.findByRole("dialog");
+  await expect(sheet).toHaveAttribute("data-slot", "sheet-content");
+  await expect(sheet).toHaveAttribute("data-side", "right");
+  await expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeInTheDocument();
+  for (const part of ["header", "title", "description", "footer"]) {
+    await expect(sheet.querySelector(`[data-slot="sheet-${part}"]`)).toBeInTheDocument();
+  }
+});
+
+Playground.test("Enter on the trigger opens the sheet", async ({ canvas, userEvent }) => {
+  canvas.getByRole("button", { name: "Open" }).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect(await screen.findByRole("dialog")).toBeInTheDocument();
+});
+
+Playground.test("Tab keeps focus inside the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  const sheet = await screen.findByRole("dialog");
+  const name = screen.getByRole("textbox", { name: "Name" });
+  await waitFor(() => expect(name).toHaveFocus());
+  await userEvent.tab({ shift: true });
+  await expect(getXButton(sheet)).toHaveFocus();
+  await userEvent.tab();
+  await expect(name).toHaveFocus();
+});
+
+Playground.test("The X button closes the sheet", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  const close = getXButton(await screen.findByRole("dialog"));
+  await expect(close).toHaveAccessibleName("Close");
+  await userEvent.click(close);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+});
+
+Playground.test("SheetClose in the footer closes the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  const sheet = await screen.findByRole("dialog");
+  await userEvent.click(sheet.querySelector('[data-slot="sheet-footer"] [data-slot="sheet-close"]') as Element);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+Playground.test("Clicking the overlay closes the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+  await screen.findByRole("dialog");
+  await userEvent.click(document.querySelector('[data-slot="sheet-overlay"]') as Element);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+Playground.test("Escape closes the sheet and returns focus to the trigger", async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Open" });
+  await userEvent.click(trigger);
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+const SHEET_SIDES = ["top", "right", "bottom", "left"] as const;
+
+export const Sides = meta.story({
+  render(args) {
+    return (
+      <div className="flex flex-wrap gap-2">
+        {SHEET_SIDES.map((side) => (
+          <Sheet key={side} {...args}>
+            <SheetTrigger asChild>
+              <Button className="capitalize" variant="outline">
+                {side}
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="data-[side=bottom]:max-h-[50vh] data-[side=top]:max-h-[50vh]" side={side}>
+              <SheetHeader>
+                <SheetTitle>Edit profile</SheetTitle>
+                <SheetDescription>
+                  Make changes to your profile here. Click save when you&apos;re done.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="no-scrollbar overflow-y-auto px-4">
+                {Array.from({ length: 10 }, (_, index) => `paragraph-${index}`).map((paragraph) => (
+                  <p className="mb-2 leading-relaxed" key={paragraph}>
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore
+                    et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+                    aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                    cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
+                    culpa qui officia deserunt mollit anim id est laborum.
+                  </p>
+                ))}
+              </div>
+              <SheetFooter>
+                <Button type="submit">Save changes</Button>
+                <SheetClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </SheetClose>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
+        ))}
+      </div>
+    );
+  }
+});
+
+Sides.test("side attaches the sheet to that edge of the screen", async ({ canvas, userEvent }) => {
+  for (const side of SHEET_SIDES) {
+    await userEvent.click(canvas.getByRole("button", { name: side }));
+    const sheet = await screen.findByRole("dialog");
+    await expect(sheet).toHaveAttribute("data-side", side);
+    await expect(getComputedStyle(sheet)[side]).toBe("0px");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  }
+});
+
+Sides.test("A max height on the content replaces the default one", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "bottom" }));
+  const sheet = await screen.findByRole("dialog");
+  await expect(sheet.offsetHeight).toBeLessThanOrEqual(Math.ceil(window.innerHeight / 2));
+});
+
+export const WithoutCloseButton = meta.story({
+  render(args) {
+    return (
+      <Sheet {...args}>
+        <SheetTrigger asChild>
+          <Button variant="outline">Open Sheet</Button>
+        </SheetTrigger>
+        <SheetContent showCloseButton={false}>
+          <SheetHeader>
+            <SheetTitle>No Close Button</SheetTitle>
+            <SheetDescription>
+              This sheet doesn&apos;t have a close button in the top-right corner. Click outside to close.
+            </SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+});
+
+WithoutCloseButton.test("Renders no X button", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Sheet" }));
+  await screen.findByRole("dialog");
+  await expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+});
+
+WithoutCloseButton.test("Clicking the overlay still closes the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Sheet" }));
+  await screen.findByRole("dialog");
+  await userEvent.click(document.querySelector('[data-slot="sheet-overlay"]') as Element);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+WithoutCloseButton.test("Escape still closes the sheet", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Sheet" }));
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
+
+export const Controlled = meta.story({
+  render(args) {
+    const [open, setOpen] = React.useState(false);
+
+    return (
+      <div className="flex items-center gap-4">
+        <Button onClick={() => setOpen(true)} variant="outline">
+          Show filters
         </Button>
-        <Sheet onOpenChange={setOpen} open={open}>
+        <p className="text-muted-foreground text-sm">Filters are {open ? "open" : "closed"}.</p>
+        <Sheet {...args} onOpenChange={setOpen} open={open}>
           <SheetContent>
             <SheetHeader>
-              <SheetTitle>Controlled Sheet</SheetTitle>
-              <SheetDescription>This sheet is controlled by external state.</SheetDescription>
+              <SheetTitle>Filters</SheetTitle>
+              <SheetDescription>Narrow down the list of invoices.</SheetDescription>
             </SheetHeader>
-            <div className="py-4">
-              <p>Sheet is {open ? "open" : "closed"}</p>
+            <div className="grid gap-3 px-4">
+              <Label htmlFor="sheet-controlled-customer">Customer</Label>
+              <Input id="sheet-controlled-customer" placeholder="Acme Inc." />
             </div>
             <SheetFooter>
-              <Button color="neutral" onClick={() => setOpen(false)}>
-                Close Programmatically
-              </Button>
+              <Button onClick={() => setOpen(false)}>Apply filters</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -350,98 +287,65 @@ export const SheetControlled = meta.story({
   }
 });
 
-SheetControlled.test("External open button opens controlled sheet", async ({ canvas, userEvent }) => {
-  const openButton = canvas.getByRole("button", { name: "Open Controlled Sheet" });
-  await userEvent.click(openButton);
-
-  const sheet = await screen.findByRole("dialog");
-  // Wait for animation to complete before checking visibility
-  await waitFor(async () => {
-    await expect(sheet).toBeVisible();
-  });
+Controlled.test("The sheet follows the outside state and can be reopened", async ({ canvas, userEvent }) => {
+  const show = canvas.getByRole("button", { name: "Show filters" });
+  await userEvent.click(show);
+  await screen.findByRole("dialog", { name: "Filters" });
+  await expect(canvas.getByText("Filters are open.")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(canvas.getByText("Filters are closed.")).toBeVisible();
+  await userEvent.click(show);
+  await expect(await screen.findByRole("dialog", { name: "Filters" })).toBeInTheDocument();
 });
 
-SheetControlled.test("Sheet can be opened multiple times", async ({ canvas, userEvent }) => {
-  // First open
-  const openButton = canvas.getByRole("button", { name: "Open Controlled Sheet" });
-  await userEvent.click(openButton);
-
+Controlled.test("Escape updates the outside state", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Show filters" }));
   await screen.findByRole("dialog");
-
-  // First close
   await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  // Second open
-  await userEvent.click(openButton);
-
-  const sheet = await screen.findByRole("dialog");
-  // Wait for animation to complete before checking visibility
-  await waitFor(async () => {
-    await expect(sheet).toBeVisible();
-  });
-
-  // Second close
-  await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(canvas.getByText("Filters are closed.")).toBeVisible();
 });
 
-SheetControlled.test("Controlled sheet opens and closes correctly", async ({ canvas, userEvent }) => {
-  const openButton = canvas.getByRole("button", { name: "Open Controlled Sheet" });
-  await userEvent.click(openButton);
-
-  await screen.findByRole("dialog");
-
-  // Verify state text shows "open" while dialog is open
-  // Wait for animation to complete
-  await waitFor(async () => {
-    const stateText = screen.getByText(/Sheet is open/i);
-    await expect(stateText).toBeVisible();
-  });
-
-  // Close sheet
-  await userEvent.keyboard("{Escape}");
-
-  await waitFor(async () => {
-    await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-});
-
-// -----------------------------------------------------------------------------
-// Story 4: SheetSideVariants (Visual-only for documentation)
-// -----------------------------------------------------------------------------
-
-const SHEET_SIDES = ["top", "right", "bottom", "left"] as const;
-
-export const SheetSideVariants = meta.story({
-  name: "Side Variants",
-  render: () => (
-    <div className="grid grid-cols-2 gap-2">
-      {SHEET_SIDES.map((side) => (
-        <Sheet key={side}>
+export const RightToLeft = meta.story({
+  render(args) {
+    return (
+      <div dir="rtl">
+        <Sheet {...args}>
           <SheetTrigger asChild>
-            <Button color="neutral">{side}</Button>
+            <Button variant="outline">فتح</Button>
           </SheetTrigger>
-          <SheetContent side={side}>
+          <SheetContent dir="rtl" lang="ar" side="left">
             <SheetHeader>
-              <SheetTitle>Edit profile</SheetTitle>
-              <SheetDescription>Make changes to your profile here. Click save when you&apos;re done.</SheetDescription>
+              <SheetTitle>تعديل الملف الشخصي</SheetTitle>
+              <SheetDescription>قم بإجراء تغييرات على ملفك الشخصي هنا. انقر حفظ عند الانتهاء.</SheetDescription>
             </SheetHeader>
-            <div className="grid gap-4 py-4">Some content</div>
+            <FieldGroup className="px-4">
+              <Field>
+                <FieldLabel htmlFor="sheet-rtl-name">الاسم</FieldLabel>
+                <Input defaultValue="Pedro Duarte" id="sheet-rtl-name" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="sheet-rtl-username">اسم المستخدم</FieldLabel>
+                <Input defaultValue="peduarte" id="sheet-rtl-username" />
+              </Field>
+            </FieldGroup>
             <SheetFooter>
+              <Button type="submit">حفظ التغييرات</Button>
               <SheetClose asChild>
-                <Button type="submit">Save changes</Button>
+                <Button variant="outline">إغلاق</Button>
               </SheetClose>
             </SheetFooter>
           </SheetContent>
         </Sheet>
-      ))}
-    </div>
-  )
+      </div>
+    );
+  }
+});
+
+RightToLeft.test("The X button moves to the left, away from the title", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "فتح" }));
+  await screen.findByRole("dialog", { name: "تعديل الملف الشخصي" });
+  const close = screen.getByRole("button", { name: "Close" });
+  await expect(getComputedStyle(close).left).toBe("12px");
 });
