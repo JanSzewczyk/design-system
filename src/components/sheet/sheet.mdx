@@ -7,7 +7,7 @@ import * as SheetStories from "./sheet.stories";
 <Title>Sheet</Title>
 <Subtitle>A dialog that slides in from an edge of the screen.</Subtitle>
 
-<Canvas of={SheetStories.SheetStory} />
+<Canvas of={SheetStories.Playground} />
 
 ## When to use it
 
@@ -55,7 +55,12 @@ import {
 </Sheet>
 ```
 
+`asChild` on `SheetTrigger` and `SheetClose` turns your own `Button` into the control. `SheetHeader` and `SheetFooter`
+have their own padding; give the content between them `px-4` to line it up.
+
 ## Anatomy
+
+Use the following composition to build `Sheet`:
 
 ```text
 Sheet
@@ -68,34 +73,135 @@ Sheet
         └── SheetClose
 ```
 
+`SheetContent` renders the portal, the overlay and the X button for you.
+
 ## Examples
 
 ### Side
 
-`side` on `SheetContent` sets the edge the sheet slides in from: `top`, `right`, `bottom` or `left`.
+`side` on `SheetContent` sets the edge the sheet slides in from: `top`, `right`, `bottom` or `left`. Put long content in
+an element with `overflow-y-auto` so the header and footer stay in view. A `top` or `bottom` sheet takes up to 90% of the
+screen height; override it with `data-[side=bottom]:max-h-*`.
 
-<Canvas of={SheetStories.SheetSideVariants} />
+<Canvas of={SheetStories.Sides} />
 
 ### Without Close Button
 
 `showCloseButton={false}` on `SheetContent` removes the X button. It is on by default.
 
-<Canvas of={SheetStories.SheetWithoutCloseButton} />
+<Canvas of={SheetStories.WithoutCloseButton} />
 
 ### Controlled
 
 Control the open state with `open` and `onOpenChange`.
 
-<Canvas of={SheetStories.SheetControlled} />
+<Canvas of={SheetStories.Controlled} />
+
+### Right to Left
+
+The content is rendered in a portal, so set `dir="rtl"` on `SheetContent` too. The X button moves to the left. `side` is
+a physical edge, so choose `left` yourself.
+
+<Canvas of={SheetStories.RightToLeft} />
 
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={SheetStories} />
+
+### Sheet
+
+Holds the open state. Renders no element.
+
+### SheetTrigger
+
+Opens the sheet. Renders a `button`, or your element with `asChild`.
+
+### SheetContent
+
+The panel, with its portal, overlay and X button. Renders a `div`.
+
+### SheetHeader
+
+Holds the title and description. Renders a `div`.
+
+### SheetTitle
+
+Names the sheet. Renders an `h2`.
+
+### SheetDescription
+
+Describes the sheet. Renders a `p`.
+
+### SheetFooter
+
+Holds the buttons and stays at the bottom of the panel. Renders a `div`.
+
+### SheetClose
+
+Closes the sheet. Renders a `button`, or your element with `asChild`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"sheet-trigger"</code>, <code>"sheet-overlay"</code>, <code>"sheet-content"</code>,{" "}
+        <code>"sheet-header"</code>, <code>"sheet-title"</code>, <code>"sheet-description"</code>,{" "}
+        <code>"sheet-footer"</code>, <code>"sheet-close"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-side</code></td>
+      <td><code>"top" | "right" | "bottom" | "left"</code> on <code>SheetContent</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td>
+        <code>"open" | "closed"</code> on <code>SheetTrigger</code>, <code>SheetContent</code> and the overlay
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
-Built on the Radix UI Dialog primitive.
+The content has `role="dialog"`, named by `SheetTitle` and described by `SheetDescription`.
 
 - Focus moves into the sheet when it opens, stays inside it and returns to the trigger when it closes.
-- Always render a `SheetTitle`; it names the sheet.
+- Always render a `SheetTitle`; it names the sheet. Hide it with `className="sr-only"` when the design has no title.
 - <kbd>Esc</kbd> and a click on the overlay close the sheet.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens the sheet from the trigger, or activates the focused button.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element inside the sheet.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the sheet and returns focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
