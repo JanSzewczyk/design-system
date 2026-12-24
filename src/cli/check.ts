@@ -175,26 +175,58 @@ function attributeOfValue(node: Node, ancestors: Node[]): { attribute: Node; ele
   return undefined;
 }
 
+/** The names a declaration or parameter introduces, also through destructuring. */
+function declaredNames(pattern: unknown): string[] {
+  if (!isNode(pattern)) return [];
+  if (pattern.type === "Identifier") return [pattern.name as string];
+  if (pattern.type === "AssignmentPattern") return declaredNames(pattern.left);
+  if (pattern.type === "RestElement") return declaredNames(pattern.argument);
+  if (pattern.type === "ObjectProperty") return declaredNames(pattern.value);
+  if (pattern.type === "ObjectPattern") return (pattern.properties as Node[]).flatMap(declaredNames);
+  if (pattern.type === "ArrayPattern") return (pattern.elements as unknown[]).flatMap(declaredNames);
+  return [];
+}
+
 /**
- * Maps each name bound at the top level to the design-system export it stands for: `*` for a namespace import,
- * `undefined` for an import from another package or a component declared in the file.
+ * Maps each name bound directly in a file, block or function to the design-system export it stands for: `*` for a
+ * namespace import, `undefined` for an import from another package, a declaration or a parameter.
  */
-function boundComponents(ast: Node): Map<string, string | undefined> {
+function scopeBindings(scope: Node): Map<string, string | undefined> {
   const names = new Map<string, string | undefined>();
-  for (const statement of (ast.program as { body: Node[] }).body) {
-    if (statement.type !== "ImportDeclaration") {
-      const declaration = isNode(statement.declaration) ? statement.declaration : statement;
-      const declared = (declaration.declarations as Node[] | undefined) ?? [declaration];
-      for (const { id } of declared) if (nameOf(id)) names.set(nameOf(id) ?? "", undefined);
+  for (const parameter of (scope.params as Node[] | undefined) ?? []) {
+    for (const name of declaredNames(parameter)) names.set(name, undefined);
+  }
+  if (scope.type !== "Program" && scope.type !== "BlockStatement") return names;
+  for (const statement of scope.body as Node[]) {
+    if (statement.type === "ImportDeclaration") {
+      const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
+      for (const specifier of statement.specifiers as Node[]) {
+        const exported = specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(specifier.imported);
+        names.set(nameOf(specifier.local) ?? "", fromDesignSystem ? exported : undefined);
+      }
       continue;
     }
-    const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
-    for (const specifier of statement.specifiers as Node[]) {
-      const exported = specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(specifier.imported);
-      names.set(nameOf(specifier.local) ?? "", fromDesignSystem ? exported : undefined);
-    }
+    const declaration = isNode(statement.declaration) ? statement.declaration : statement;
+    const declared = (declaration.declarations as Node[] | undefined) ?? [declaration];
+    for (const name of declared.flatMap(({ id }) => declaredNames(id))) names.set(name, undefined);
   }
   return names;
+}
+
+/**
+ * The design-system component a JSX tag stands for, resolved from the innermost scope outwards. A name that is not
+ * bound in the file counts as the design-system component, so documentation snippets work.
+ */
+function componentOf(tag: string, ancestors: Node[]): string | undefined {
+  const [local, member] = tag.split(".");
+  for (const scope of [...ancestors].reverse()) {
+    const bindings = scopeBindings(scope);
+    if (!bindings.has(local)) continue;
+    const bound = bindings.get(local);
+    if (member) return bound === "*" ? member : undefined;
+    return bound;
+  }
+  return member ? undefined : local;
 }
 
 /** Checks the source text of one file. */
@@ -225,14 +257,6 @@ export function checkSource(file: string, text: string): Violation[] {
     ];
   }
 
-  const bound = boundComponents(ast);
-  // A name that is not bound in the file counts as the design-system component, so documentation snippets work.
-  const componentOf = (tag: string) => {
-    const [local, member] = tag.split(".");
-    if (member) return bound.get(local) === "*" ? member : undefined;
-    return bound.has(local) ? bound.get(local) : local;
-  };
-
   const violations: Violation[] = [];
   const report = (node: Node, found: Omit<Violation, "file" | "line" | "column">, offset = 0) => {
     const position = positionOf((node.start ?? 0) + offset);
@@ -245,7 +269,7 @@ export function checkSource(file: string, text: string): Violation[] {
     const attribute = parent?.type === "JSXExpressionContainer" ? ancestors[ancestors.length - 2] : parent;
     if (attribute?.type === "JSXAttribute" && NON_CLASS_ATTRIBUTES.has(nameOf(attribute.name) ?? "")) return;
     const owner = attributeOfValue(node, ancestors);
-    const component = owner && componentOf(nameOf(owner.element.name) ?? "");
+    const component = owner && componentOf(nameOf(owner.element.name) ?? "", ancestors);
     if (owner && component && COLOR_DATA_PROPS[component] === nameOf(owner.attribute.name)) return;
     if (RAW_COLOR_VALUE.test(value.trim())) {
       const themeColor = ancestors.some(
