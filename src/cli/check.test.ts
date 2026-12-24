@@ -101,6 +101,19 @@ describe("szum-ds check", () => {
     expect(rules('const a = <ColorSwatch color={pick(["#fff"])} />;')).toEqual(["no-raw-color:error"]);
   });
 
+  test("checks a ColorSwatch declared in the file like any other component", () => {
+    for (const declaration of [
+      "function ColorSwatch() {}",
+      "export function ColorSwatch() {}",
+      "export default function ColorSwatch() {}",
+      "const ColorSwatch = () => null;",
+      "export const ColorSwatch = () => null;",
+      "class ColorSwatch {}"
+    ]) {
+      expect(rules(`${declaration}\nconst a = <ColorSwatch color="#fff" />;`)).toEqual(["no-raw-color:error"]);
+    }
+  });
+
   test("recognises ColorSwatch by its import", () => {
     const withImport = (statement: string, tag: string) => rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
     expect(withImport('import { ColorSwatch as Swatch } from "@szum-tech/design-system";', "Swatch")).toEqual([]);

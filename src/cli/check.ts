@@ -176,13 +176,18 @@ function attributeOfValue(node: Node, ancestors: Node[]): { attribute: Node; ele
 }
 
 /**
- * Maps each imported name to the design-system export it stands for: `*` for a namespace import, `undefined` for an
- * import from another package.
+ * Maps each name bound at the top level to the design-system export it stands for: `*` for a namespace import,
+ * `undefined` for an import from another package or a component declared in the file.
  */
-function importedComponents(ast: Node): Map<string, string | undefined> {
+function boundComponents(ast: Node): Map<string, string | undefined> {
   const names = new Map<string, string | undefined>();
   for (const statement of (ast.program as { body: Node[] }).body) {
-    if (statement.type !== "ImportDeclaration") continue;
+    if (statement.type !== "ImportDeclaration") {
+      const declaration = isNode(statement.declaration) ? statement.declaration : statement;
+      const declared = (declaration.declarations as Node[] | undefined) ?? [declaration];
+      for (const { id } of declared) if (nameOf(id)) names.set(nameOf(id) ?? "", undefined);
+      continue;
+    }
     const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
     for (const specifier of statement.specifiers as Node[]) {
       const exported = specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(specifier.imported);
@@ -220,12 +225,12 @@ export function checkSource(file: string, text: string): Violation[] {
     ];
   }
 
-  const imports = importedComponents(ast);
-  // A name that is not imported counts as the design-system component, so documentation snippets work.
+  const bound = boundComponents(ast);
+  // A name that is not bound in the file counts as the design-system component, so documentation snippets work.
   const componentOf = (tag: string) => {
     const [local, member] = tag.split(".");
-    if (member) return imports.get(local) === "*" ? member : undefined;
-    return imports.has(local) ? imports.get(local) : local;
+    if (member) return bound.get(local) === "*" ? member : undefined;
+    return bound.has(local) ? bound.get(local) : local;
   };
 
   const violations: Violation[] = [];
