@@ -1,5 +1,6 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
+import { Input } from "./index";
 import * as InputStories from "./input.stories";
 
 <Meta of={InputStories} />
@@ -7,7 +8,9 @@ import * as InputStories from "./input.stories";
 <Title>Input</Title>
 <Subtitle>A styled native text input.</Subtitle>
 
-<Canvas of={InputStories.Example} />
+<Canvas of={InputStories.Playground} />
+
+<Controls of={InputStories.Playground} />
 
 ## When to use it
 
@@ -25,33 +28,164 @@ Use something else when:
 ## Usage
 
 ```tsx
-import { Input } from "@szum-tech/design-system";
+import { Field, FieldLabel, Input } from "@szum-tech/design-system";
 ```
 
 ```tsx
-<Input placeholder="Email" type="email" />
+<Field>
+  <FieldLabel htmlFor="email">Email</FieldLabel>
+  <Input id="email" placeholder="name@example.com" type="email" />
+</Field>
 ```
 
-Wrap it in a `Field` with a `FieldLabel` to give it a label, helper text and an error message.
+- Always give the input a label: match `htmlFor` with its `id`, or set `aria-label` when there is no visible text.
+- Set `type` to match the value, so the browser shows the right keyboard and checks the format.
 
 ## Examples
 
+### In a Field
+
+Use `Field`, `FieldLabel` and `FieldDescription` to add a label and helper text.
+
+<Canvas of={InputStories.InField} />
+
+### In a Field Group
+
+Use `FieldGroup` to stack several fields and build a form.
+
+<Canvas of={InputStories.InFieldGroup} />
+
+### Form
+
+Inputs with a `Select` and buttons. Enter in any input submits the form, and an empty `required` input blocks it.
+
+<Canvas of={InputStories.Form} />
+
 ### File
+
+Set `type="file"` to let the user pick a file.
 
 <Canvas of={InputStories.File} />
 
-### Disabled
+### Inline
 
-<Canvas of={InputStories.Disabled} />
+Put a `Button` next to the input in a `Field` with `orientation="horizontal"`.
+
+<Canvas of={InputStories.Inline} />
+
+### Grid
+
+Place short inputs side by side with grid classes on the `FieldGroup`.
+
+<Canvas of={InputStories.Grid} />
+
+### With Badge
+
+Put a `Badge` in the label to mark a field as new or recommended.
+
+<Canvas of={InputStories.WithBadge} />
+
+### In an Input Group
+
+Use `InputGroup` with an `InputGroupInput` to add icons, text or buttons inside the border.
+
+<Canvas of={InputStories.InInputGroup} />
+
+### In a Button Group
+
+Use `ButtonGroup` to join the input with a button.
+
+<Canvas of={InputStories.InButtonGroup} />
+
+### Required
+
+Set `required` on the input and mark the label.
+
+<Canvas of={InputStories.Required} />
 
 ### Invalid
 
-`invalid` sets `aria-invalid` and shows the error styles.
+`invalid` sets `aria-invalid` and shows the error styles. Set `data-invalid` on the `Field` too, and link the
+`FieldError` with `aria-describedby`.
 
 <Canvas of={InputStories.Invalid} />
+
+### Read-only
+
+Set `readOnly` when the value can be read and copied but not changed.
+
+<Canvas of={InputStories.ReadOnly} />
+
+### Disabled
+
+Set `disabled` on the input and `data-disabled` on the `Field` to dim the label too.
+
+<Canvas of={InputStories.Disabled} />
+
+### Right to Left
+
+Set `dir="rtl"` on the `Field`, or on any parent.
+
+<Canvas of={InputStories.RightToLeft} />
 
 ## API Reference
 
 `Input` also accepts the props of a native `input`.
 
-<ArgTypes of={InputStories} />
+<ArgTypes of={Input} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"input"</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Input` renders a native `input`, so its role follows its `type`. `invalid` sets `aria-invalid`. If you set
+`aria-invalid` yourself, your value is used instead; `undefined` leaves `invalid` in charge.
+
+- A placeholder does not replace a label: it disappears when the user types.
+- Link helper text or an error message with `aria-describedby`, so it is read with the field.
+- A disabled input takes no focus and is not submitted with its form. Use `readOnly` when the user still needs to read
+  or copy the value.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the input, then to the next control.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Submits the form the input belongs to.</td>
+    </tr>
+  </tbody>
+</table>
