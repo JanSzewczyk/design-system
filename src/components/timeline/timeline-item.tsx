@@ -1,44 +1,46 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { useTimelineStore, useTimelineStoreContext } from "~/components/timeline/timeline.store";
-import { getItemStatus } from "~/components/timeline/timeline.utils";
-import { TimelineItemContext, type TimelineItemContextValue } from "~/components/timeline/timeline-item.context";
 import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
 import { cn } from "~/utils";
 
 import { TIMELINE_ITEM_NAME } from "./timeline.constants";
 import { useTimelineContext } from "./timeline.context";
-import { timelineItemVariants } from "./timeline.styles";
-import { type TimelineStatus } from "./timeline.types";
+import { selectors, useStore, useStoreContext } from "./timeline.store";
+import { type TimelineItemElement, type TimelineStatus } from "./timeline.types";
+import { getItemStatus } from "./timeline.utils";
+import { TimelineItemContext, type TimelineItemContextValue } from "./timeline-item.context";
+import { timelineItemVariants } from "./timeline-item.styles";
 
-type ItemElement = HTMLDivElement;
-
-export type TimelineItemProps = React.ComponentProps<"div"> & { asChild?: boolean };
+export type TimelineItemProps = React.ComponentProps<"div"> & {
+  /**
+   * Renders the single child element with the part's props instead of a `div`.
+   * @default false
+   */
+  asChild?: boolean;
+};
 
 export function TimelineItem({ asChild = false, className, id, ref, ...props }: TimelineItemProps) {
   const { dir, orientation, variant, activeIndex } = useTimelineContext(TIMELINE_ITEM_NAME);
-  const store = useTimelineStoreContext(TIMELINE_ITEM_NAME);
+  const store = useStoreContext(TIMELINE_ITEM_NAME);
 
   const instanceId = React.useId();
   const itemId = id ?? instanceId;
-  const itemRef = React.useRef<ItemElement | null>(null);
+  const itemRef = React.useRef<TimelineItemElement | null>(null);
   const composedRef = useComposedRefs(ref, itemRef);
 
-  const itemIndex = useTimelineStore((state) => state.getItemIndex(itemId));
+  const itemIndex = useStore(store, selectors.itemIndex, itemId);
 
-  const status = React.useMemo<TimelineStatus>(
-    function () {
-      return itemIndex < 0 ? "pending" : getItemStatus(itemIndex, activeIndex);
-    },
-    [activeIndex, itemIndex]
-  );
+  const status = React.useMemo<TimelineStatus>(() => {
+    // The index is -1 until the item registers, which on the server is the whole render.
+    return itemIndex < 0 ? "pending" : getItemStatus(itemIndex, activeIndex);
+  }, [activeIndex, itemIndex]);
 
   useIsomorphicLayoutEffect(() => {
-    store.onItemRegister(itemId, itemRef);
+    store.registerItem(itemId, itemRef);
     return () => {
-      store.onItemUnregister(itemId);
+      store.unregisterItem(itemId);
     };
-  }, [id, store]);
+  }, [itemId, store]);
 
   const isAlternateRight = variant === "alternate" && itemIndex % 2 === 1;
 
