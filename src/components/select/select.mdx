@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as SelectStories from "./select.stories";
 
@@ -7,7 +7,9 @@ import * as SelectStories from "./select.stories";
 <Title>Select</Title>
 <Subtitle>A button that opens a list of options and shows the selected one.</Subtitle>
 
-<Canvas of={SelectStories.Example} />
+<Canvas of={SelectStories.Playground} />
+
+<Controls of={SelectStories.Playground} />
 
 ## When to use it
 
@@ -22,14 +24,15 @@ Use something else when:
 
 ## Usage
 
-`Select` renders its own trigger: pass `placeholder` and put the options in `SelectContent`.
+`Select` renders its own trigger: pass `placeholder` and put the options in `SelectContent`. Props such as `id`,
+`className` and `aria-label` go to the trigger.
 
 ```tsx
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel } from "@szum-tech/design-system";
 ```
 
 ```tsx
-<Select placeholder="Select a fruit">
+<Select aria-label="Fruit" placeholder="Select a fruit">
   <SelectContent>
     <SelectGroup>
       <SelectLabel>Fruits</SelectLabel>
@@ -40,33 +43,67 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel } from "@sz
 </Select>
 ```
 
+The trigger is as wide as its content. Set a width with `className`, for example `className="w-48"`.
+
 ## Anatomy
+
+Use the following composition to build a `Select`:
 
 ```text
 Select
 └── SelectContent
     ├── SelectGroup
     │   ├── SelectLabel
+    │   ├── SelectItem
     │   └── SelectItem
     ├── SelectSeparator
-    └── SelectItem
+    └── SelectGroup
+        ├── SelectLabel
+        ├── SelectItem
+        └── SelectItem
 ```
+
+`SelectGroup` is optional: a `SelectItem` can also sit directly in `SelectContent`.
 
 ## Examples
 
 ### Default Value
 
+`defaultValue` selects an item on the first render and leaves the state to the component.
+
 <Canvas of={SelectStories.DefaultValue} />
 
-### Disabled
+### Controlled
 
-<Canvas of={SelectStories.Disabled} />
+Hold the value in your own state with `value` and `onValueChange`. An empty string clears the selection and shows the
+placeholder.
 
-### Invalid
+<Canvas of={SelectStories.Controlled} />
 
-`invalid` sets `aria-invalid` on the trigger and shows the error styles.
+### Align Item With Trigger
 
-<Canvas of={SelectStories.Invalid} />
+`position` on `SelectContent` sets where the list opens. `popper`, the default, puts it next to the trigger;
+`item-aligned` puts the selected item over the trigger.
+
+<Canvas of={SelectStories.AlignItemWithTrigger} />
+
+### Groups
+
+Organize items with `SelectGroup`, `SelectLabel` and `SelectSeparator`.
+
+<Canvas of={SelectStories.Groups} />
+
+### Scrollable
+
+A list that does not fit on the screen scrolls and shows arrows at its edges.
+
+<Canvas of={SelectStories.Scrollable} />
+
+### With Icons
+
+Put an icon before the text of an item. The trigger shows it with the selected item; `placeholder` can hold one too.
+
+<Canvas of={SelectStories.WithIcons} />
 
 ### Sizes
 
@@ -74,12 +111,150 @@ Select
 
 <Canvas of={SelectStories.Sizes} />
 
+### In a Form
+
+`name` submits the value with the form and `required` blocks the submit until an item is selected. Link a `FieldLabel`
+through `htmlFor` and `id`.
+
+<Canvas of={SelectStories.InForm} />
+
+### Disabled
+
+`disabled` on `Select` stops all interaction. On a `SelectItem` it dims that item and the keyboard skips it.
+
+<Canvas of={SelectStories.Disabled} />
+
+### Invalid
+
+`invalid` sets `aria-invalid` on the trigger and shows the error styles. In a `Field`, also set `data-invalid` and
+describe the error with `FieldError`.
+
+<Canvas of={SelectStories.Invalid} />
+
+### Right to Left
+
+Set `dir="rtl"` on `Select`. It applies to the trigger and the list.
+
+<Canvas of={SelectStories.RightToLeft} />
+
 ## API Reference
+
+Pick a part's tab for its props. `Select` also accepts the props of a native `button` and passes them to the trigger.
 
 <ArgTypes of={SelectStories} />
 
+### SelectContent
+
+The list of options. Renders a `div` in a portal at the end of `body`.
+
+### SelectGroup
+
+Groups related items under a `SelectLabel`. Renders a `div`.
+
+### SelectLabel
+
+The heading of a `SelectGroup`. Renders a `div` and must sit inside a `SelectGroup`.
+
+### SelectItem
+
+A single option. Renders a `div`.
+
+### SelectSeparator
+
+A line between groups or items. Renders a `div` hidden from screen readers.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>select-trigger</code>, <code>select-value</code>, <code>select-content</code>,{" "}
+        <code>select-group</code>, <code>select-label</code>, <code>select-item</code>,{" "}
+        <code>select-separator</code>, <code>select-scroll-up-button</code>,{" "}
+        <code>select-scroll-down-button</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm"</code> on the trigger</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td>
+        <code>"open" | "closed"</code> on the trigger and <code>select-content</code>;{" "}
+        <code>"checked" | "unchecked"</code> on <code>select-item</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-placeholder</code></td>
+      <td>Present on the trigger while no value is selected</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Present on a disabled trigger or <code>select-item</code></td>
+    </tr>
+    <tr>
+      <td><code>data-highlighted</code></td>
+      <td>Present on the <code>select-item</code> under the keyboard or pointer</td>
+    </tr>
+    <tr>
+      <td><code>data-align-trigger</code></td>
+      <td><code>"true" | "false"</code> on <code>select-content</code>; true with <code>position="item-aligned"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-side</code> / <code>data-align</code></td>
+      <td>Placement of <code>select-content</code> with <code>position="popper"</code></td>
+    </tr>
+  </tbody>
+</table>
+
 ## Accessibility
 
-Built on the Radix UI Select primitive: the trigger is a `combobox`, the options a `listbox`. Arrow keys move
-between options, typing jumps to a matching option, <kbd>Enter</kbd> or <kbd>Space</kbd> selects and <kbd>Esc</kbd>
-closes the list. Give the select a label with a `FieldLabel` or `aria-label`.
+Built on the Radix UI Select primitive: the trigger is a `combobox` with `aria-expanded`, the list a `listbox` and each
+item an `option`. A `SelectLabel` names its group.
+
+- Give the select a name with a `FieldLabel` linked through `htmlFor` and `id`, or with `aria-label`. The placeholder and
+  the selected value are not a name.
+- Point `aria-describedby` at the error message of an invalid select.
+- When the list closes, focus returns to the trigger.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Space</kbd> / <kbd>Enter</kbd></td>
+      <td>On the trigger, opens the list and focuses the selected item, or the first one. On an item, selects it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Down</kbd> / <kbd>Arrow Up</kbd></td>
+      <td>On the trigger, opens the list. In the list, moves to the next or previous item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>In the list, moves to the first or last item.</td>
+    </tr>
+    <tr>
+      <td>Letters</td>
+      <td>In the list, moves to the item that starts with the typed text. On the closed trigger, selects it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the list without changing the value.</td>
+    </tr>
+  </tbody>
+</table>
