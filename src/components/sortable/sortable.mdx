@@ -1,0 +1,270 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as SortableStories from "./sortable.stories";
+
+<Meta of={SortableStories} />
+
+<Title>Sortable</Title>
+<Subtitle>A list or grid whose items the user reorders by dragging them.</Subtitle>
+
+<Canvas of={SortableStories.Playground} />
+
+<Controls of={SortableStories.Playground} />
+
+## When to use it
+
+- The user decides the order of items: priorities, layers, table rows, cards in a grid.
+- Put the items in a `SortableContent`: only then do the default handles work with the keyboard and moves are announced
+  by position to screen readers.
+
+Use something else when:
+
+- The order follows from the data, such as by date or name — sort the rows of a `Table` yourself.
+- The items are steps the user goes through in a fixed order — use a `Stepper`.
+- The user picks items instead of ordering them — use a `Checkbox` list or a `Combobox`.
+
+## Usage
+
+```tsx
+import {
+  Sortable,
+  SortableContent,
+  SortableItem,
+  SortableItemHandle,
+  SortableOverlay
+} from "@szum-tech/design-system";
+```
+
+```tsx
+const [tasks, setTasks] = React.useState([
+  { id: "1", name: "Write the draft" },
+  { id: "2", name: "Review it" }
+]);
+
+<Sortable
+  value={tasks}
+  onValueChange={setTasks}
+  getItemValue={(task) => task.id}
+  getItemLabel={(task) => task.name}
+>
+  <SortableContent>
+    {tasks.map((task) => (
+      <SortableItem key={task.id} value={task.id} asHandle>
+        {task.name}
+      </SortableItem>
+    ))}
+  </SortableContent>
+  <SortableOverlay>
+    <div className="bg-primary/10 size-full rounded" />
+  </SortableOverlay>
+</Sortable>;
+```
+
+`Sortable` does not keep the order itself: save the items `onValueChange` gives you and pass them back as `value`. The
+`value` of each `SortableItem` must be the id that `getItemValue` returns for it. An item starts a drag only with
+`asHandle` or from a `SortableItemHandle` inside it.
+
+## Anatomy
+
+Use the following composition to build `Sortable`:
+
+```text
+Sortable
+├── SortableContent
+│   ├── SortableItem
+│   │   └── SortableItemHandle
+│   └── SortableItem
+└── SortableOverlay
+```
+
+You can also place each `SortableItem` directly in `Sortable`, without a `SortableContent`. The dragged item's copy is
+then rendered for you, `strategy` sets the layout, and `orientation`, `flatCursor`, `getItemLabel` and `asHandle` have no
+effect. The handle is then a `div` the keyboard cannot reach.
+
+## Examples
+
+### With Handle
+
+`SortableItemHandle` limits the drag to one element. With `asChild` the parts become table elements and a `Button`.
+
+<Canvas of={SortableStories.WithHandle} />
+
+### Placeholder Overlay
+
+Give `SortableOverlay` a plain element to show a placeholder during a drag instead of a copy of the item.
+
+<Canvas of={SortableStories.PlaceholderOverlay} />
+
+### Primitive Values
+
+For an array of strings, `getItemValue` returns the item itself. A function in `SortableOverlay` gets the dragged item's
+`value`.
+
+<Canvas of={SortableStories.PrimitiveValues} />
+
+### Horizontal Orientation
+
+`orientation="horizontal"` keeps the items in a row. Use `"mixed"` for a grid.
+
+<Canvas of={SortableStories.HorizontalOrientation} />
+
+### Custom Move
+
+`onMove` replaces `onValueChange`, for when you change the order yourself or need the drag event.
+
+<Canvas of={SortableStories.CustomMove} />
+
+### Flat Cursor
+
+`flatCursor` keeps the default cursor instead of the grab and grabbing ones.
+
+<Canvas of={SortableStories.FlatCursor} />
+
+### Disabled Item
+
+`disabled` on an item dims it and stops it from being dragged. The other items still move around it.
+
+<Canvas of={SortableStories.DisabledItem} />
+
+### List
+
+Items placed directly in `Sortable`, without a `SortableContent`.
+
+<Canvas of={SortableStories.List} />
+
+### Grid
+
+`strategy="grid"` lays out items placed directly in `Sortable` in a grid.
+
+<Canvas of={SortableStories.Grid} />
+
+### Nested
+
+A `Sortable` inside an item of another one. Each reorders only its own items.
+
+<Canvas of={SortableStories.Nested} />
+
+## API Reference
+
+Pick a part's tab for its props. `Sortable`, `SortableContent`, `SortableItem` and `SortableItemHandle` also accept the
+props of the element they render.
+
+<ArgTypes of={SortableStories} />
+
+### SortableContent
+
+The container of the items. Renders a `div`, or nothing with `withoutSlot`.
+
+### SortableItem
+
+One item. Renders a `div`.
+
+### SortableItemHandle
+
+The part of an item that starts a drag. Renders a `button` in a `SortableContent`, otherwise a `div`.
+
+### SortableOverlay
+
+What follows the pointer during a drag. Renders in `document.body` unless you set `container`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>"sortable"</code>, <code>"sortable-content"</code>, <code>"sortable-item"</code>,{" "}
+        <code>"sortable-item-handle"</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-value</code>
+      </td>
+      <td>
+        The item's <code>value</code>, on <code>SortableItem</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-dragging</code>
+      </td>
+      <td>
+        On an item and its handle: present while the item is dragged. Without a <code>SortableContent</code>, and always
+        on <code>Sortable</code>: <code>"true" | "false"</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>data-disabled</code>
+      </td>
+      <td>
+        On an item and its handle: present when disabled. Without a <code>SortableContent</code>:{" "}
+        <code>"true" | "false"</code>, or not set when <code>disabled</code> is not set
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+In a `SortableContent` the element that starts a drag, the handle or the item with `asHandle`, has `role="button"`, is
+focusable and is described by instructions with the keys to use. A live region announces when an item is picked up, each
+new position, and where it is dropped or returned to.
+
+- Set `getItemLabel`, so that announcements name the item instead of its id.
+- Give an icon-only handle an `aria-label` that names its item, such as `Reorder Invoice 12`.
+- Replace the texts with `accessibility`, for example to translate them.
+- With reduced motion on, the drop is not animated and keyboard scrolling is instant.
+
+### Keyboard Interactions
+
+With the handle, or the item with `asHandle`, focused in a `SortableContent`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Space</kbd> / <kbd>Enter</kbd>
+      </td>
+      <td>Picks up the item, and drops it when pressed again.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Arrow Up</kbd> / <kbd>Arrow Down</kbd>
+      </td>
+      <td>
+        Moves the picked up item up or down. Not with <code>orientation="horizontal"</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Arrow Left</kbd> / <kbd>Arrow Right</kbd>
+      </td>
+      <td>
+        Moves the picked up item left or right, with <code>orientation="horizontal"</code> or <code>"mixed"</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Cancels the move and returns the item to its place.</td>
+    </tr>
+  </tbody>
+</table>
