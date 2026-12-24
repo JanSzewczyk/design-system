@@ -126,6 +126,22 @@ describe("szum-ds check", () => {
     expect(rules(`${imported} function A() { const ColorSwatch = Other; } const b = ${swatch};`)).toEqual([]);
   });
 
+  test.each([
+    ["for...of", "for (const ColorSwatch of all) { use(SWATCH); }"],
+    ["for...in", "for (const ColorSwatch in all) use(SWATCH);"],
+    ["for", "for (let ColorSwatch = first; ; ) { use(SWATCH); }"],
+    ["switch", "switch (kind) { case 1: const ColorSwatch = Other; use(SWATCH); }"],
+    ["catch", "try { run(); } catch (ColorSwatch) { use(SWATCH); }"],
+    ["named function expression", "const a = function ColorSwatch() { return SWATCH; };"],
+    ["named class expression", "const a = class ColorSwatch { render() { return SWATCH; } };"]
+  ])("checks a ColorSwatch bound by a %s", (_name, code) => {
+    expect(rules(code.replace("SWATCH", '<ColorSwatch color="#fff" />'))).toEqual(["no-raw-color:error"]);
+  });
+
+  test("keeps the exemption after the scope of another ColorSwatch ends", () => {
+    expect(rules('for (const ColorSwatch of all) {} const a = <ColorSwatch color="#fff" />;')).toEqual([]);
+  });
+
   test("recognises ColorSwatch by its import", () => {
     const withImport = (statement: string, tag: string) => rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
     expect(withImport('import { ColorSwatch as Swatch } from "@szum-tech/design-system";', "Swatch")).toEqual([]);
