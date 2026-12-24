@@ -77,6 +77,38 @@ describe("parseColorString", () => {
     expect(parseColorString("#3b82")).toBeNull();
     expect(parseColorString("tomato")).toBeNull();
   });
+
+  test.each([
+    ["rgb", "255", "0", "0"],
+    ["hsl", "0", "100%", "50%"],
+    ["hsb", "0", "100%", "100%"]
+  ])("%s accepts the same spacing and alpha variants", (format, first, second, third) => {
+    const red = { a: 1, b: 0, g: 0, r: 255 };
+    const channels = `${first},${second},${third}`;
+    const spaced = `  ${first}  ,  ${second}  ,\t${third}  `;
+
+    expect(parseColorString(`${format}(${channels})`)).toEqual(red);
+    expect(parseColorString(`${format}a(${channels})`)).toEqual(red);
+    expect(parseColorString(`${format}(${spaced})`)).toEqual(red);
+    expect(parseColorString(`${format}(${channels},0.5)`)).toEqual({ ...red, a: 0.5 });
+    expect(parseColorString(`${format}a(${spaced},  .5  )`)).toEqual({ ...red, a: 0.5 });
+
+    expect(parseColorString(`${format}(${first},${second})`)).toBeNull();
+    expect(parseColorString(`${format}(${channels},)`)).toBeNull();
+    expect(parseColorString(`${format}(${channels} 0.5)`)).toBeNull();
+    expect(parseColorString(`${format}(${channels},0.5,1)`)).toBeNull();
+    expect(parseColorString(`${format}(${channels}`)).toBeNull();
+    expect(parseColorString(`${format} (${channels})`)).toBeNull();
+  });
+
+  test.each(["rgb(9,9,9", "hsl(9,9%,9%", "hsb(9,9%,9%"])("rejects %s with a long run of spaces quickly", (start) => {
+    const spaces = " ".repeat(100_000);
+    const startedAt = performance.now();
+
+    expect(parseColorString(`${start}${spaces}x`)).toBeNull();
+    expect(parseColorString(`${start}${spaces})`)).not.toBeNull();
+    expect(performance.now() - startedAt).toBeLessThan(500);
+  });
 });
 
 describe("parseColorValue", () => {

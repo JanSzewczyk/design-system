@@ -249,7 +249,7 @@ export function parseColorString(value: string): ColorValue | null {
     }
   }
 
-  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)$/);
+  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (rgbMatch) {
     return {
       a: rgbMatch[4] ? Number.parseFloat(rgbMatch[4]) : 1,
@@ -259,7 +259,7 @@ export function parseColorString(value: string): ColorValue | null {
     };
   }
 
-  const hslMatch = trimmed.match(/^hsla?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+))?\s*\)$/);
+  const hslMatch = trimmed.match(/^hsla?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (hslMatch) {
     const h = Number.parseInt(hslMatch[1] ?? "0", 10);
     const s = Number.parseInt(hslMatch[2] ?? "0", 10) / 100;
@@ -308,7 +308,7 @@ export function parseColorString(value: string): ColorValue | null {
     };
   }
 
-  const hsbMatch = trimmed.match(/^hsba?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+))?\s*\)$/);
+  const hsbMatch = trimmed.match(/^hsba?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (hsbMatch) {
     const h = Number.parseInt(hsbMatch[1] ?? "0", 10);
     const s = Number.parseInt(hsbMatch[2] ?? "0", 10);
