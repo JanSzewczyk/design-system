@@ -1,0 +1,107 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { Header } from "./index";
+import * as HeaderStories from "./header.stories";
+
+<Meta of={HeaderStories} />
+
+<Title>Header</Title>
+<Subtitle>A sticky bar at the top of the page with a bottom border and a blurred background.</Subtitle>
+
+<Canvas of={HeaderStories.Playground} />
+
+<Controls of={HeaderStories.Playground} />
+
+## When to use it
+
+- A site or app needs its logo, main navigation and global actions, such as sign-in or the user menu, on every page.
+- There are only a few top-level destinations and they must stay reachable while the page scrolls.
+
+Use something else when:
+
+- The app has many destinations, or groups of them — use a `Sidebar`.
+- The items switch between views of the same page — use `Tabs`.
+- The links show where the page sits in the site hierarchy — use a `Breadcrumb`.
+- The title and actions belong to one block of content — use a `CardHeader` in a `Card`.
+
+## Usage
+
+```tsx
+import { Button, Header } from "@szum-tech/design-system";
+```
+
+```tsx
+<Header>
+  <a className="text-heading-h4" href="/">
+    Acme
+  </a>
+  <nav aria-label="Main" className="ms-auto flex items-center">
+    <Button asChild variant="ghost">
+      <a href="/docs">Docs</a>
+    </Button>
+  </nav>
+</Header>
+```
+
+The children sit in one flex row, 64px high. Push a group to the end of the row with `ms-auto`.
+
+`className` replaces the default classes of the bar instead of being merged with them, so passing it removes the sticky
+position, the border and the background. Style the children instead, or repeat the default classes you want to keep.
+
+## Examples
+
+### Container
+
+`variant="container"` lines the content up with a page that uses the `container` utility. It is the default.
+
+<Canvas of={HeaderStories.ContainerVariant} />
+
+### Full
+
+`variant="full"` lets the content reach both edges of the header, for an app that uses the whole screen. The two
+variants look the same until the header is wider than 80rem (1280px).
+
+<Canvas of={HeaderStories.FullVariant} />
+
+### Sticky on Scroll
+
+The header stays at the top of its nearest scrolling ancestor, and the content shows through it, blurred.
+
+<Canvas of={HeaderStories.StickyOnScroll} />
+
+## API Reference
+
+`Header` also accepts the props of a native `header`.
+
+<ArgTypes of={Header} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"header"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"container" | "full"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Header` renders a native `header`, which assistive technology announces as the page's banner landmark.
+
+- Place it directly in the page layout. Inside `main`, `article`, `aside`, `nav` or `section` it is no longer a banner.
+- Use one `Header` per page.
+- Put the main links in a `nav` and give it an `aria-label` when the page has more than one `nav`.
+- The header covers the top 64px of the scrolled page. Give the targets of in-page links `scroll-mt-16` or more, so they
+  do not end up under it.

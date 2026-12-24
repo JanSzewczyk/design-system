@@ -1,82 +1,148 @@
 import { expect } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Avatar, AvatarFallback, AvatarImage } from "../avatar";
-import { Header } from ".";
+import {
+  Avatar,
+  AvatarFallback,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from "~/components";
+
+import { Header } from "./index";
+
+const RELEASES = [
+  { description: "New date range filter on the invoice list.", version: "5.4.0" },
+  { description: "Faster search across projects and clients.", version: "5.3.0" },
+  { description: "Export reports to CSV and PDF.", version: "5.2.0" },
+  { description: "Invite teammates with a shared link.", version: "5.1.0" },
+  { description: "Redesigned dashboard and navigation.", version: "5.0.0" }
+];
 
 const meta = preview.meta({
-  args: {
-    children: (
-      <div className="flex w-full justify-between">
-        <h1 className="text-heading-4">LOGO</h1>
-        <div className="ml-16 flex flex-row items-center">
-          <div className="mr-8 flex flex-row items-center gap-4">
-            <div className="text-button">Docs</div>
-            <div className="text-button">Source</div>
-          </div>
-
-          <Avatar>
-            <AvatarImage
-              alt="User avatar"
-              src="https://bi.im-g.pl/im/d9/00/13/z19924697AMP,-Mona-Lisa---Leonardo-da-Vinci.jpg"
-            />
-            <AvatarFallback>ML</AvatarFallback>
-          </Avatar>
-        </div>
-      </div>
-    )
-  },
+  args: { variant: "container" },
   argTypes: {
-    variant: {
-      control: "select",
-      description:
-        "Controls the width constraint of the header's inner content area. `container` constrains content to the responsive container max-width; `full` stretches content to the full viewport width with horizontal padding.",
-      options: ["container", "full"],
-      table: {
-        defaultValue: { summary: "container" }
-      }
-    }
+    children: { control: false },
+    variant: { control: "inline-radio", options: ["container", "full"] }
   },
   component: Header,
-  tags: ["autodocs"],
+  parameters: { layout: "fullscreen" },
+  tags: ["new", "!autodocs"],
   title: "Components/Header"
 });
 
-export const Container = meta.story({});
-
-Container.test("Renders correctly", async ({ canvas, step }) => {
-  await step("Header element is visible with correct slot", async () => {
-    const header = canvas.getByRole("banner");
-    await expect(header).toBeVisible();
-    await expect(header).toHaveAttribute("data-slot", "header");
-  });
-  await step("Children are rendered", async () => {
-    await expect(canvas.getByText("LOGO")).toBeVisible();
-  });
-});
-
-Container.test("Applies container layout class", async ({ canvas }) => {
-  const inner = canvas.getByRole("banner").querySelector("div");
-  await expect(inner).toHaveClass("container");
-});
-
-export const Full = meta.story({
-  args: {
-    variant: "full"
+export const Playground = meta.story({
+  render(args) {
+    return (
+      <Header {...args}>
+        <a className="text-heading-h4" href="#home">
+          Acme
+        </a>
+        <div className="ms-auto flex items-center gap-4">
+          <nav aria-label="Main" className="flex items-center">
+            <Button asChild variant="ghost">
+              <a href="#docs">Docs</a>
+            </Button>
+            <Button asChild variant="ghost">
+              <a href="#pricing">Pricing</a>
+            </Button>
+          </nav>
+          <Avatar>
+            <AvatarFallback>ML</AvatarFallback>
+          </Avatar>
+        </div>
+      </Header>
+    );
   }
 });
 
-Full.test("Renders correctly", async ({ canvas, step }) => {
-  await step("Header element is visible with correct slot", async () => {
-    const header = canvas.getByRole("banner");
-    await expect(header).toBeVisible();
-    await expect(header).toHaveAttribute("data-slot", "header");
-  });
-  await step("Children are rendered", async () => {
-    await expect(canvas.getByText("LOGO")).toBeVisible();
-  });
+Playground.test("Is the page banner and holds the navigation", async ({ canvas }) => {
+  const banner = canvas.getByRole("banner");
+  await expect(banner).toBeVisible();
+  await expect(banner).toHaveAttribute("data-slot", "header");
+  await expect(banner).toContainElement(canvas.getByRole("navigation", { name: "Main" }));
 });
 
-Full.test("Applies full-width layout classes", async ({ canvas }) => {
-  const inner = canvas.getByRole("banner").querySelector("div");
-  await expect(inner).toHaveClass("w-full");
+export const ContainerVariant = meta.story({
+  args: { variant: "container" },
+  render(args) {
+    return (
+      <Header {...args}>
+        <a className="text-heading-h4" href="#home">
+          Acme
+        </a>
+        <Button className="ms-auto" size="sm">
+          Sign in
+        </Button>
+      </Header>
+    );
+  }
+});
+
+ContainerVariant.test("Exposes the variant as a data attribute", async ({ canvas }) => {
+  await expect(canvas.getByRole("banner")).toHaveAttribute("data-variant", "container");
+});
+
+export const FullVariant = meta.story({
+  args: { variant: "full" },
+  render(args) {
+    return (
+      <Header {...args}>
+        <a className="text-heading-h4" href="#home">
+          Acme
+        </a>
+        <Button className="ms-auto" size="sm">
+          Sign in
+        </Button>
+      </Header>
+    );
+  }
+});
+
+FullVariant.test("Exposes the variant as a data attribute", async ({ canvas }) => {
+  await expect(canvas.getByRole("banner")).toHaveAttribute("data-variant", "full");
+});
+
+export const StickyOnScroll = meta.story({
+  render(args) {
+    return (
+      <div className="h-80 overflow-y-auto" data-testid="page">
+        <Header {...args}>
+          <a className="text-heading-h4" href="#home">
+            Acme
+          </a>
+          <Button className="ms-auto" size="sm">
+            Sign in
+          </Button>
+        </Header>
+        <main className="container flex flex-col gap-4 py-6">
+          <h1 className="text-heading-h1">Changelog</h1>
+          {RELEASES.map(({ description, version }) => (
+            <Card key={version}>
+              <CardHeader>
+                <CardTitle>{version}</CardTitle>
+                <CardDescription>{description}</CardDescription>
+              </CardHeader>
+              <CardContent>Available to every workspace.</CardContent>
+            </Card>
+          ))}
+        </main>
+      </div>
+    );
+  }
+});
+
+StickyOnScroll.test("Stays at the top while the content scrolls", async ({ canvas }) => {
+  const page = canvas.getByTestId("page");
+  const banner = canvas.getByRole("banner");
+  const title = canvas.getByRole("heading", { name: "Changelog" });
+  const top = page.getBoundingClientRect().top;
+
+  page.scrollTo({ behavior: "instant", top: 200 });
+
+  await expect(page.scrollTop).toBe(200);
+  await expect(title.getBoundingClientRect().top).toBeLessThan(top);
+  await expect(Math.round(banner.getBoundingClientRect().top)).toBe(Math.round(top));
 });
