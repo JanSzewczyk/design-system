@@ -114,6 +114,18 @@ describe("szum-ds check", () => {
     }
   });
 
+  test("resolves ColorSwatch in the scope that uses it", () => {
+    const swatch = '<ColorSwatch color="#fff" />';
+    const flagged = ["no-raw-color:error"];
+    expect(rules(`function A() { const ColorSwatch = Other; return ${swatch}; }`)).toEqual(flagged);
+    expect(rules(`function A({ ColorSwatch }) { return ${swatch}; }`)).toEqual(flagged);
+    expect(rules(`const A = ({ as: ColorSwatch = Other }) => ${swatch};`)).toEqual(flagged);
+
+    const imported = 'import { ColorSwatch } from "@szum-tech/design-system";';
+    expect(rules(`${imported} function A() { const ColorSwatch = Other; return ${swatch}; }`)).toEqual(flagged);
+    expect(rules(`${imported} function A() { const ColorSwatch = Other; } const b = ${swatch};`)).toEqual([]);
+  });
+
   test("recognises ColorSwatch by its import", () => {
     const withImport = (statement: string, tag: string) => rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
     expect(withImport('import { ColorSwatch as Swatch } from "@szum-tech/design-system";', "Swatch")).toEqual([]);
