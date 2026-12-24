@@ -117,13 +117,9 @@ function rotateRight(tree: MasonryTree, x: MasonryTreeNode) {
 }
 
 function replaceNode(tree: MasonryTree, x: MasonryTreeNode, y: MasonryTreeNode) {
-  if (x.parent === SENTINEL_NODE) {
-    tree.root = y;
-  } else if (x === x.parent.left) {
-    x.parent.left = y;
-  } else {
-    x.parent.right = y;
-  }
+  if (x.parent === SENTINEL_NODE) tree.root = y;
+  else if (x === x.parent.left) x.parent.left = y;
+  else x.parent.right = y;
   y.parent = x.parent;
 }
 
@@ -387,15 +383,15 @@ export function onDeepMemo<T extends unknown[], U>(
     let cache: MasonryCache;
     if (typeof obj === "function") {
       try {
-        cache = new (obj as unknown as new () => MasonryCache)();
-      } catch (_err) {
+        cache = new obj();
+      } catch {
         cache = new Map<MasonryCacheKey, unknown>();
       }
     } else {
       cache = obj as unknown as MasonryCache;
     }
     return {
-      get(k: MasonryCacheKey): unknown | undefined {
+      get(k: MasonryCacheKey): unknown {
         return cache.get(k);
       },
       set(k: MasonryCacheKey, v: unknown): unknown {
@@ -490,7 +486,7 @@ export function onRafSchedule<T extends unknown[]>(callback: (...args: T) => voi
   function onCallback(...args: T) {
     lastArgs = args;
 
-    if (frameId)
+    if (frameId === null)
       frameId = requestAnimationFrame(() => {
         frameId = null;
         callback(...lastArgs);
@@ -498,7 +494,7 @@ export function onRafSchedule<T extends unknown[]>(callback: (...args: T) => voi
   }
 
   onCallback.cancel = () => {
-    if (!frameId) return;
+    if (frameId === null) return;
     cancelAnimationFrame(frameId);
     frameId = null;
   };
