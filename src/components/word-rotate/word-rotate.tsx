@@ -1,29 +1,55 @@
-import { type MotionProps, motion, type UseInViewOptions, useInView, type Variants } from "motion/react";
+import {
+  type MotionProps,
+  motion,
+  type UseInViewOptions,
+  useInView,
+  useReducedMotion,
+  type Variants
+} from "motion/react";
 import * as React from "react";
 import { cn } from "~/utils";
 
 import { type WordRotateAnimationStyle } from "./word-rotate.types";
 
 export type WordRotateProps = Omit<MotionProps, "children"> & {
-  /** Words to cycle through, in order */
+  /** Words to show, one at a time, in order. Pass at least two. */
   words: string[];
-  /** Duration in ms each word is visible */
+  /**
+   * Time in milliseconds each word stays visible.
+   * @default 1500
+   */
   duration?: number;
-  /** Animation style for word transitions */
+  /**
+   * How a word enters and leaves. When the user prefers reduced motion, every style becomes `fade`.
+   * @default "fade"
+   */
   animationStyle?: WordRotateAnimationStyle;
-  /** Whether to loop through words */
+  /**
+   * Starts again from the first word after the last one. With `false`, the rotation stops at the last word.
+   * @default true
+   */
   loop?: boolean;
-  /** Duration in ms between word transitions */
+  /**
+   * Time in milliseconds between hiding a word and showing the next one.
+   * @default 300
+   */
   pauseDuration?: number;
-  /** Custom className for the word */
+  /** Class name of the word. */
   className?: string;
-  /** Custom className for the container */
+  /** Class name of the container around the word. */
   containerClassName?: string;
-  /** Whether to start animation when component enters viewport */
+  /**
+   * Rotates only while the component is in the viewport.
+   * @default true
+   */
   startOnView?: boolean;
-  /** Whether to animate only once */
+  /**
+   * Changes the word a single time, when the component first enters the viewport, then stops. Has no effect with
+   * `startOnView={false}`.
+   * @default false
+   */
   once?: boolean;
-  /** Margin for in-view detection (rootMargin) */
+  /** Margin around the viewport used to decide when the component is in view, such as `"-100px"`. */
   inViewMargin?: UseInViewOptions["margin"];
 };
 
@@ -50,6 +76,14 @@ export function WordRotate({
   const [hasAnimated, setHasAnimated] = React.useState<boolean>(false);
   const [currentWord, setCurrentWord] = React.useState<number>(0);
   const [show, setShow] = React.useState<boolean>(true);
+  const prefersReducedMotion = useReducedMotion();
+  const [reduceMotion, setReduceMotion] = React.useState<boolean>(false);
+  const activeStyle = reduceMotion ? "fade" : animationStyle;
+
+  // Applied after mount, so the first render matches the server markup
+  React.useEffect(() => {
+    setReduceMotion(prefersReducedMotion === true);
+  }, [prefersReducedMotion]);
 
   // Animation variants
   const variants: Record<string, Variants> = {
@@ -187,12 +221,15 @@ export function WordRotate({
     return () => {
       clearInterval(intervalId);
       clearTimeout(timeoutId);
+      // The cleared timeout would have shown the word again
+      setShow(true);
     };
   }, [shouldStart, duration, pauseDuration, words.length, loop, once, hasAnimated]);
 
   return (
     <motion.span
-      className={cn("inline-block overflow-hidden align-bottom leading-none", containerClassName)}
+      className={cn("-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom", containerClassName)}
+      data-animation-style={animationStyle}
       data-slot="word-rotate"
       ref={ref}
       {...props}
@@ -202,12 +239,12 @@ export function WordRotate({
         className={cn("inline-block", className)}
         exit="exit"
         initial="initial"
-        key={currentWord}
+        key={`${activeStyle}-${currentWord}`}
         style={{
-          perspective: animationStyle === "flip" ? 1000 : undefined
+          perspective: activeStyle === "flip" ? 1000 : undefined
         }}
         transition={{ duration: 0.5 }}
-        variants={variants[animationStyle]}
+        variants={variants[activeStyle]}
       >
         {words[currentWord]}
       </motion.span>

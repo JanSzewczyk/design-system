@@ -1,0 +1,149 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { WordRotate } from "./index";
+import * as WordRotateStories from "./word-rotate.stories";
+
+<Meta of={WordRotateStories} />
+
+<Title>Word Rotate</Title>
+<Subtitle>A word that animates in place by cycling through a list of words.</Subtitle>
+
+<Canvas of={WordRotateStories.Playground} />
+
+<Controls of={WordRotateStories.Playground} />
+
+## When to use it
+
+- To rotate one keyword in the headline of a landing or marketing page, such as a list of features or audiences.
+- The sentence makes sense with every word, and the user loses nothing by seeing only one of them.
+
+Use something else when:
+
+- The text should appear letter by letter — use a `TypingText`.
+- The value is a number that changes — use a `CountingNumber`.
+- A row of items should move past continuously — use a `Marquee`.
+- The user has to read every item — show a plain list, or `Badge` components side by side.
+- The text reports the state of a task — use a `Status` or an `Alert`.
+
+## Usage
+
+```tsx
+import { WordRotate } from "@szum-tech/design-system";
+```
+
+```tsx
+<h1 className="text-4xl font-bold">
+  Build <WordRotate className="text-primary" words={["amazing", "beautiful", "powerful"]} /> apps
+</h1>
+```
+
+The component is inline, so it sits in a sentence. Its width follows the current word, and the text after it moves when
+the word changes. Put it at the end of a line, or use words of similar length, to keep the rest of the line still.
+
+## Examples
+
+### Slide Up
+
+The next word comes from below. `slide-down` does the opposite.
+
+<Canvas of={WordRotateStories.SlideUp} />
+
+### Flip
+
+The word turns around its horizontal axis.
+
+<Canvas of={WordRotateStories.Flip} />
+
+### Scale
+
+The word shrinks a little as it leaves, and the next one grows into place.
+
+<Canvas of={WordRotateStories.Scale} />
+
+### Animation Styles
+
+All values of `animationStyle` one under another.
+
+<Canvas of={WordRotateStories.AnimationStyles} />
+
+### In Heading
+
+The word takes the font size and weight of the heading. Colour it with `className`.
+
+<Canvas of={WordRotateStories.InHeading} />
+
+### With Screen Reader Text
+
+Hide the rotating word with `aria-hidden` and give screen readers a fixed text in an `sr-only` element.
+
+<Canvas of={WordRotateStories.WithScreenReaderText} />
+
+### Durations
+
+`duration` is the time a word stays visible, `pauseDuration` the time between two words.
+
+<Canvas of={WordRotateStories.Durations} />
+
+### Without Loop
+
+With `loop={false}` the rotation stops at the last word.
+
+<Canvas of={WordRotateStories.WithoutLoop} />
+
+### Starts In View
+
+The rotation runs only while the component is in the viewport. Set `startOnView={false}` to run it all the time.
+
+<Canvas of={WordRotateStories.StartsInView} />
+
+### Changes Once
+
+With `once` the word changes a single time and stays, whatever the length of the list.
+
+<Canvas of={WordRotateStories.ChangesOnce} />
+
+### Custom Class Names
+
+`containerClassName` styles the box, `className` styles the word.
+
+<Canvas of={WordRotateStories.CustomClassNames} />
+
+## API Reference
+
+`WordRotate` renders a `span` inside a `span`. Other props of a Motion component, such as `style`, go to the outer one.
+
+<ArgTypes of={WordRotate} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"word-rotate"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-animation-style</code></td>
+      <td>
+        <code>"fade" | "slide-up" | "slide-down" | "scale" | "flip"</code>, the value of <code>animationStyle</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The component renders plain text with no role, and it cannot be focused.
+
+- Screen readers do not announce a change of the word. They read the word that is visible at that moment, so a heading
+  can have a different name each time it is read.
+- In a heading, or wherever every word matters, set `aria-hidden="true"` on `WordRotate` and put a fixed text in an
+  `sr-only` element next to it.
+- When the user prefers reduced motion, every animation style becomes `fade`: the words still change, but nothing moves.
+- The user cannot pause the rotation. Prefer `loop={false}` or `once` when it sits next to text that takes time to read.
