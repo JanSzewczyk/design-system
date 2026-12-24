@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as BadgeStories from "./badge.stories";
 
@@ -7,7 +7,9 @@ import * as BadgeStories from "./badge.stories";
 <Title>Badge</Title>
 <Subtitle>A small inline label with a coloured background.</Subtitle>
 
-<Canvas of={BadgeStories.Example} />
+<Canvas of={BadgeStories.Playground} />
+
+<Controls of={BadgeStories.Playground} />
 
 ## When to use it
 
@@ -31,17 +33,45 @@ import { Badge } from "@szum-tech/design-system";
 <Badge variant="success">Paid</Badge>
 ```
 
+Give an icon `data-icon="inline-start"` or `data-icon="inline-end"` to tighten the padding on its side:
+
+```tsx
+<Badge variant="secondary">
+  <BadgeCheckIcon data-icon="inline-start" />
+  Verified
+</Badge>
+```
+
+## Anatomy
+
+Use the following composition to build `Badge`:
+
+```text
+Badge
+├── BadgeDot
+└── BadgeButton
+```
+
 ## Examples
 
 ### Variants
 
-`variant` sets the colour: `primary`, `secondary`, `outline`, `success`, `warning` or `error`.
+`variant` sets the colour: `primary`, `secondary`, `outline`, `success`, `warning` or `error`. `ghost` and `link` have
+no background.
 
 <Canvas of={BadgeStories.Variants} />
 
 ### With Icons
 
+Icons are always 12px. Mark each one with `data-icon`.
+
 <Canvas of={BadgeStories.WithIcons} />
+
+### With Spinner
+
+Put a `Spinner` in the badge for work in progress, with the same `data-icon`.
+
+<Canvas of={BadgeStories.WithSpinner} />
 
 ### With Dot
 
@@ -51,11 +81,15 @@ Put a `BadgeDot` before the label.
 
 ### Remove Button
 
-Put a `BadgeButton` after the label for a removable tag. Give it an `aria-label`.
+Put a `BadgeButton` after the label for a removable tag. Use `asChild` with a native `button`, so the keyboard can reach
+it, and give it an `aria-label`.
 
 <Canvas of={BadgeStories.RemoveButton} />
 
 ### Custom Styles
+
+Change the colours with `className` and semantic tokens. The badge is 20px high, so set a height such as `h-7` together
+with larger text or padding.
 
 <Canvas of={BadgeStories.CustomStyles} />
 
@@ -67,12 +101,63 @@ Position a round badge over the corner of a button to show a count.
 
 ### As a Link
 
-`asChild` styles your own link.
+`asChild` styles your own link. Only links change colour on hover, except `ghost` and `link`, which always do.
 
 <Canvas of={BadgeStories.AsLink} />
 
+### Right to Left
+
+Set `dir="rtl"` on a parent.
+
+<Canvas of={BadgeStories.RightToLeft} />
+
 ## API Reference
 
-`Badge` also accepts the props of a native `span`.
+Pick a part's tab for its props. `Badge` and `BadgeDot` also accept the props of a native `span`, `BadgeButton` those of
+a native `button`.
 
 <ArgTypes of={BadgeStories} />
+
+### BadgeButton
+
+A small icon button. Renders a `span` with `role="button"`, or your element with `asChild`.
+
+### BadgeDot
+
+A dot in the text colour of the badge. Renders a `span`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"badge" | "badge-button" | "badge-dot"</code>. With <code>asChild</code>, a <code>data-slot</code> on the child wins.</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"primary" | "secondary" | "outline" | "success" | "warning" | "error" | "ghost" | "link"</code> on <code>Badge</code></td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code>: you set it on an icon or a <code>Spinner</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Badge` renders a `span` with no role, so screen readers read only its text.
+
+- Colour alone does not carry meaning. Write the state in the label.
+- Name each `BadgeButton` after the tag it removes, such as `aria-label="Remove React"`.
+- Without `asChild`, a `BadgeButton` is not in the tab order. Always use `asChild` with a native `button` when it does
+  something.
+- Name the count in a notification badge for screen readers, for example in the `aria-label` of the button it sits on.
+- A `Spinner` in a badge has the label `Loading`.

@@ -1,4 +1,4 @@
-import { Slot as SlotPrimitive } from "radix-ui";
+import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { badgeVariants } from "~/components/badge/badge.styles";
@@ -9,7 +9,7 @@ import { type BadgeVariant } from "./badge.types";
 export type BadgeProps = React.ComponentProps<"span"> & {
   /**
    * Colour of the badge: `primary`, `secondary` and `outline` for neutral labels, `success`, `warning` and `error`
-   * for a state.
+   * for a state, `ghost` and `link` for a label without a background.
    * @default "primary"
    */
   variant?: BadgeVariant;
@@ -26,7 +26,9 @@ export type BadgeProps = React.ComponentProps<"span"> & {
  * @summary Labels an item with a short status, category or count.
  */
 export function Badge({ className, variant = "primary", asChild = false, ...props }: BadgeProps) {
-  const Comp = asChild ? SlotPrimitive.Slot : "span";
+  const Comp = asChild ? Slot.Root : "span";
 
-  return <Comp className={cn(badgeVariants({ variant }), className)} data-slot="badge" {...props} />;
+  return (
+    <Comp className={cn(badgeVariants({ variant }), className)} data-slot="badge" data-variant={variant} {...props} />
+  );
 }

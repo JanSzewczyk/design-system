@@ -1,7 +1,13 @@
 import { cva } from "class-variance-authority";
 
 export const badgeVariants = cva(
-  "border-border focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40 aria-invalid:border-error inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring [&>svg]:pointer-events-none [&>svg]:size-3",
+  [
+    "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all",
+    "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+    "has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+    "aria-invalid:border-error aria-invalid:ring-error/20 dark:aria-invalid:ring-error/40",
+    "[&>svg]:pointer-events-none [&>svg]:size-3!"
+  ],
   {
     defaultVariants: {
       variant: "primary"
@@ -9,14 +15,14 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         error:
-          "bg-error [a&]:hover:bg-error/90 focus-visible:ring-error/20 dark:focus-visible:ring-error/40 dark:bg-error/60 text-error-foreground border-transparent",
-        outline: "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        primary: "bg-primary text-primary-foreground [a&]:hover:bg-primary/90 border-transparent",
-        secondary: "bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90 border-transparent",
-        success:
-          "bg-success text-success-foreground [a&]:hover:bg-success/90 focus-visible:ring-success/20 border-transparent",
-        warning:
-          "bg-warning text-warning-foreground [a&]:hover:bg-warning/90 focus-visible:ring-warning/20 border-transparent"
+          "bg-error text-error-foreground focus-visible:ring-error/20 dark:focus-visible:ring-error/40 [a]:hover:bg-error/90",
+        ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+        link: "text-primary-text underline-offset-4 hover:underline",
+        outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+        primary: "bg-primary text-primary-foreground [a]:hover:bg-primary/90",
+        secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/90",
+        success: "bg-success text-success-foreground focus-visible:ring-success/20 [a]:hover:bg-success/90",
+        warning: "bg-warning text-warning-foreground focus-visible:ring-warning/20 [a]:hover:bg-warning/90"
       }
     }
   }
