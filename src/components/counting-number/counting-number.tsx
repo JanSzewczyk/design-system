@@ -38,7 +38,8 @@ export type CountingNumberProps = Omit<React.ComponentProps<"span">, "children" 
   startOnView?: boolean;
   /**
    * Whether to start only the first time the number enters the viewport. After that, a change of `to` is not shown.
-   * With `false`, `onComplete` is also called each time the number enters the viewport again
+   * With `false`, `onComplete` is also called each time the number enters the viewport again. Has no
+   * effect with `startOnView={false}`
    * @default false
    */
   once?: boolean;
