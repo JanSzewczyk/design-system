@@ -11,7 +11,7 @@ export type StatusProps = React.ComponentProps<"div"> & {
    */
   asChild?: boolean;
   /**
-   * Colour of the pill and its indicator: neutral `default`, or `primary`, `success`, `warning` and `error`.
+   * Colour of the pill and its indicator: neutral `default`, or `success`, `error`, `warning` and `primary`.
    * @default "default"
    */
   variant?: StatusVariant;
@@ -22,14 +22,14 @@ export type StatusProps = React.ComponentProps<"div"> & {
  *
  * @summary Shows the state of a system, a service or a process, such as online or failed.
  */
-export function Status({ className, variant = "default", asChild, ...rootProps }: StatusProps) {
+export function Status({ className, variant = "default", asChild, ...props }: StatusProps) {
   const RootPrimitive = asChild ? Slot.Root : "div";
 
   return (
     <RootPrimitive
       data-slot="status"
       data-variant={variant}
-      {...rootProps}
+      {...props}
       className={cn(statusVariants({ variant }), className)}
     />
   );

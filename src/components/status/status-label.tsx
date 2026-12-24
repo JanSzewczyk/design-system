@@ -4,6 +4,6 @@ import { cn } from "~/utils";
 
 export type StatusLabelProps = React.ComponentProps<"div">;
 
-export function StatusLabel({ className, ...labelProps }: StatusLabelProps) {
-  return <div data-slot="status-label" {...labelProps} className={cn("leading-none", className)} />;
+export function StatusLabel({ className, ...props }: StatusLabelProps) {
+  return <div data-slot="status-label" {...props} className={cn("leading-none", className)} />;
 }

@@ -1,0 +1,171 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as StatusStories from "./status.stories";
+
+<Meta of={StatusStories} />
+
+<Title>Status</Title>
+<Subtitle>A pill with a coloured indicator dot and a label.</Subtitle>
+
+<Canvas of={StatusStories.Playground} />
+
+<Controls of={StatusStories.Playground} />
+
+## When to use it
+
+- To show the live state of a system, a service or a user: online, away, down.
+- To show the stage of a process: pending, in progress, failed.
+
+Use something else when:
+
+- The label is a category, a tag or a count — use a `Badge`.
+- The message needs a sentence or more — use an `Alert`.
+- The progress of a task is a known amount — use a `Progress`.
+
+## Usage
+
+```tsx
+import { Status, StatusIndicator, StatusLabel } from "@szum-tech/design-system";
+```
+
+```tsx
+<Status variant="success">
+  <StatusIndicator />
+  <StatusLabel>Online</StatusLabel>
+</Status>
+```
+
+The indicator takes its colour from the `variant` of the `Status` around it.
+
+## Anatomy
+
+Use the following composition to build `Status`:
+
+```text
+Status
+├── StatusIndicator
+└── StatusLabel
+```
+
+## Examples
+
+### Variants
+
+`variant` sets the colour: `default`, `success`, `error`, `warning` or `primary`.
+
+<Canvas of={StatusStories.Variants} />
+
+### Default
+
+An unknown or inactive state.
+
+<Canvas of={StatusStories.DefaultVariant} />
+
+### Success
+
+A working or finished state.
+
+<Canvas of={StatusStories.SuccessVariant} />
+
+### Error
+
+A failed or unavailable state.
+
+<Canvas of={StatusStories.ErrorVariant} />
+
+### Warning
+
+A state that may need attention.
+
+<Canvas of={StatusStories.WarningVariant} />
+
+### Primary
+
+A state in progress, or an item to highlight.
+
+<Canvas of={StatusStories.PrimaryVariant} />
+
+### Text Only
+
+Leave out `StatusIndicator` when the state is final and nothing is live.
+
+<Canvas of={StatusStories.TextOnly} />
+
+### Service List
+
+One `Status` per row of a system health list.
+
+<Canvas of={StatusStories.ServiceList} />
+
+### Indicator Only
+
+In a tight space, keep the label for screen readers with `className="sr-only"`.
+
+<Canvas of={StatusStories.IndicatorOnly} />
+
+### User Status
+
+The presence of a person, next to an `Avatar`.
+
+<Canvas of={StatusStories.UserStatus} />
+
+### Order Status
+
+The indicator marks the orders still in progress.
+
+<Canvas of={StatusStories.OrderStatus} />
+
+### As a Link
+
+`asChild` styles your own link, for example to a status page.
+
+<Canvas of={StatusStories.AsLink} />
+
+### Custom Styling
+
+Change the padding, the radius or the border with `className`.
+
+<Canvas of={StatusStories.CustomStyling} />
+
+## API Reference
+
+Every part also accepts the props of a native `div`. Pick a part's tab for its props.
+
+<ArgTypes of={StatusStories} />
+
+### StatusIndicator
+
+A dot with a continuous pulse. Renders a `div`.
+
+### StatusLabel
+
+The text of the status. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"status" | "status-indicator" | "status-label"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "success" | "error" | "warning" | "primary"</code> on <code>Status</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Status` renders plain `div` elements with no role, so a screen reader reads only the label.
+
+- Always include a `StatusLabel`: colour alone does not convey the state.
+- To announce a change of state, put the `Status` in an element with `role="status"` that is already on the page.
+- `Status` cannot be focused. With `asChild` on a link or a button, it keeps that element's role and keyboard behaviour.
