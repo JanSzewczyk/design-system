@@ -85,6 +85,11 @@ ContainerVariant.test("Exposes the variant as a data attribute", async ({ canvas
   await expect(canvas.getByRole("banner")).toHaveAttribute("data-variant", "container");
 });
 
+ContainerVariant.test("Limits the width of the content to the page container", async ({ canvas }) => {
+  const content = canvas.getByRole("banner").firstElementChild;
+  await expect(content).toHaveStyle({ maxWidth: "1280px" });
+});
+
 export const FullVariant = meta.story({
   args: { variant: "full" },
   render(args) {
@@ -103,6 +108,11 @@ export const FullVariant = meta.story({
 
 FullVariant.test("Exposes the variant as a data attribute", async ({ canvas }) => {
   await expect(canvas.getByRole("banner")).toHaveAttribute("data-variant", "full");
+});
+
+FullVariant.test("Does not limit the width of the content", async ({ canvas }) => {
+  const content = canvas.getByRole("banner").firstElementChild;
+  await expect(content).toHaveStyle({ maxWidth: "none" });
 });
 
 export const StickyOnScroll = meta.story({
