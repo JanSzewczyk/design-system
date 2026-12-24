@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type FieldContentProps = React.ComponentProps<"div">;
 
+/** Groups the label, description and error next to a control. */
 export function FieldContent({ className, ...props }: FieldContentProps) {
   return (
     <div

@@ -4,6 +4,7 @@ import { cn } from "~/utils";
 
 export type FieldGroupProps = React.ComponentProps<"div">;
 
+/** Stacks fields and is the container that `orientation="responsive"` measures. */
 export function FieldGroup({ className, ...props }: FieldGroupProps) {
   return (
     <div

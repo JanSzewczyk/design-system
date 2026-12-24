@@ -1,4 +1,5 @@
 export * from "./field";
+export * from "./field.types";
 export * from "./field-content";
 export * from "./field-description";
 export * from "./field-error";

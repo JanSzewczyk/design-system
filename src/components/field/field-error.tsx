@@ -3,9 +3,16 @@ import * as React from "react";
 import { cn } from "~/utils";
 
 export type FieldErrorProps = React.ComponentProps<"div"> & {
+  /** The message. Takes precedence over `errors`. */
+  children?: React.ReactNode;
+  /**
+   * Errors of a form library or a schema validator. One distinct message is shown as text, several as a list; repeated
+   * messages are shown once.
+   */
   errors?: Array<{ message?: string } | undefined>;
 };
 
+/** The validation message of a field. Renders nothing when there is no message. */
 export function FieldError({ className, children, errors, ...props }: FieldErrorProps) {
   const content = React.useMemo(() => {
     if (children) {
@@ -23,7 +30,7 @@ export function FieldError({ className, children, errors, ...props }: FieldError
     }
 
     return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
+      <ul className="ms-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map((error) => error?.message && <li key={error.message}>{error.message}</li>)}
       </ul>
     );
