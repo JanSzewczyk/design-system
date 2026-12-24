@@ -1,9 +1,11 @@
 import * as React from "react";
 
-import { expect, screen, waitFor, within } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Input, Label } from "~/components";
 import { Button } from "../button";
+import { Field, FieldGroup } from "../field";
+import { Input } from "../input";
+import { Label } from "../label";
 import {
   Dialog,
   DialogClose,
@@ -11,619 +13,499 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogOverlay,
+  DialogPortal,
   DialogTitle,
   DialogTrigger
 } from ".";
 
 const meta = preview.meta({
   argTypes: {
-    defaultOpen: {
-      control: "boolean",
-      description: "The open state of dialog when it is initially rendered. Use when not controlling state.",
-      table: {
-        defaultValue: { summary: "false" },
-        type: { summary: "boolean" }
-      }
-    },
-    modal: {
-      control: "boolean",
-      description:
-        "When true, interaction with outside elements will be disabled and only dialog content will be visible to screen readers.",
-      table: {
-        defaultValue: { summary: "true" },
-        type: { summary: "boolean" }
-      }
-    },
-    onOpenChange: {
-      description: "Event handler called when open state changes.",
-      table: {
-        type: { summary: "(open: boolean) => void" }
-      }
-    },
-    open: {
-      control: "boolean",
-      description: "The controlled open state of dialog. Must be used with `onOpenChange`.",
-      table: {
-        defaultValue: { summary: "undefined" },
-        type: { summary: "boolean" }
-      }
-    }
+    defaultOpen: { control: false },
+    modal: { control: "boolean" },
+    open: { control: false }
   },
   component: Dialog,
-  parameters: {
-    docs: {
-      subtitle:
-        "Dialog component built on Radix UI primitives. Provides a modal dialog overlay that can contain any content. Supports multiple width variants, controlled/uncontrolled modes, nested dialogs, and proper focus management."
-    }
+  subcomponents: {
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogOverlay,
+    DialogPortal,
+    DialogTitle,
+    DialogTrigger
   },
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Dialog"
 });
 
-const BasicDialogContent = () => (
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Dialog Title</DialogTitle>
-      <DialogDescription>This is a description of what this dialog is for.</DialogDescription>
-    </DialogHeader>
-    <div className="py-4">
-      <p>This is the main content of the dialog.</p>
-    </div>
-    <DialogFooter>
-      <DialogClose asChild>
-        <Button color="neutral">Cancel</Button>
-      </DialogClose>
-      <Button>Confirm</Button>
-    </DialogFooter>
-  </DialogContent>
-);
+const PARAGRAPHS = Array.from({ length: 10 }, (_, index) => `paragraph-${index + 1}`);
 
-export const Default = meta.story({
-  play: async ({ step, userEvent, canvas }) => {
-    await step("Trigger button is rendered with data-slot", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await expect(triggerButton).toBeInTheDocument();
-      await expect(triggerButton).toBeVisible();
-      await expect(triggerButton).toHaveAttribute("data-slot", "dialog-trigger");
-    });
-
-    await step("Dialog is initially closed", async () => {
-      await expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    });
-
-    await step("Open and verify dialog structure", async () => {
-      const triggerButton = screen.getByRole("button", { name: "Open Dialog" });
-      await userEvent.click(triggerButton);
-
-      await waitFor(async () => {
-        const dialog = screen.getByRole("dialog");
-        await expect(dialog).toBeVisible();
-      });
-
-      // Verify all data-slot attributes are present
-      await expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeInTheDocument();
-      await expect(document.querySelector('[data-slot="dialog-content"]')).toBeInTheDocument();
-      await expect(document.querySelector('[data-slot="dialog-header"]')).toBeInTheDocument();
-      await expect(document.querySelector('[data-slot="dialog-title"]')).toBeInTheDocument();
-      await expect(document.querySelector('[data-slot="dialog-description"]')).toBeInTheDocument();
-      await expect(document.querySelector('[data-slot="dialog-footer"]')).toBeInTheDocument();
-    });
-
-    await step("Close dialog with Cancel button", async () => {
-      const cancelButton = screen.getByRole("button", { name: "Cancel" });
-      await userEvent.click(cancelButton);
-
-      await waitFor(async () => {
-        await expect(screen.queryByRole("dialog")).not.toBeVisible();
-      });
-    });
+export const Playground = meta.story({
+  args: {
+    modal: true,
+    onOpenChange: fn()
   },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <BasicDialogContent />
-    </Dialog>
-  )
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Open Dialog</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton width="sm">
+          <form className="grid gap-4" onSubmit={(event) => event.preventDefault()}>
+            <DialogHeader>
+              <DialogTitle>Edit profile</DialogTitle>
+              <DialogDescription>
+                Make changes to your profile here. Click save when you&apos;re done.
+              </DialogDescription>
+            </DialogHeader>
+            <FieldGroup>
+              <Field>
+                <Label htmlFor="name-1">Name</Label>
+                <Input defaultValue="Pedro Duarte" id="name-1" name="name" />
+              </Field>
+              <Field>
+                <Label htmlFor="username-1">Username</Label>
+                <Input defaultValue="@peduarte" id="username-1" name="username" />
+              </Field>
+            </FieldGroup>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save changes</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 });
 
-export const WithoutCloseButton = meta.story({
-  play: async ({ canvas, step, userEvent }) => {
-    await step("Open dialog", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog without X Button" });
-      await userEvent.click(triggerButton);
+Playground.test("Title and description name and describe the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit profile" });
+  await waitFor(() => expect(dialog).toBeVisible());
+  await expect(dialog).toHaveAccessibleDescription(/make changes to your profile here/i);
+});
 
-      await waitFor(async () => {
-        await expect(screen.getByRole("dialog")).toBeVisible();
-      });
-    });
+Playground.test("Every part has its data-slot", async ({ canvas, userEvent }) => {
+  await expect(canvas.getByRole("button", { name: "Open Dialog" })).toHaveAttribute("data-slot", "dialog-trigger");
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  const dialog = await screen.findByRole("dialog");
+  await expect(dialog).toHaveAttribute("data-slot", "dialog-content");
+  await expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeInTheDocument();
+  for (const slot of ["dialog-header", "dialog-title", "dialog-description", "dialog-footer"]) {
+    await expect(dialog.querySelector(`[data-slot="${slot}"]`)).toBeInTheDocument();
+  }
+  await expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute("data-slot", "dialog-close");
+  await expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("data-slot", "dialog-close");
+});
 
-    await step("Verify X close button is NOT present", async () => {
-      // Check that there is no button with sr-only text "Close"
-      const buttons = document.querySelectorAll("button");
-      let xButton: HTMLElement | null = null;
+Playground.test("The overlay dims the page", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  await screen.findByRole("dialog");
+  const overlay = document.querySelector('[data-slot="dialog-overlay"]');
+  await expect(getComputedStyle(overlay as Element).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+});
 
-      buttons.forEach((button) => {
-        const srOnly = button.querySelector(".sr-only");
-        if (srOnly?.textContent === "Close") {
-          xButton = button;
-        }
-      });
+Playground.test("Focus starts on the first field and stays inside the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  const name = await screen.findByLabelText("Name");
+  await waitFor(() => expect(name).toHaveFocus());
+  await userEvent.tab({ shift: true });
+  await expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  await userEvent.tab();
+  await expect(name).toHaveFocus();
+  await userEvent.tab();
+  await expect(screen.getByLabelText("Username")).toHaveFocus();
+});
 
-      await expect(xButton).toBeNull();
-    });
+Playground.test("Enter on the trigger opens the dialog", async ({ canvas, userEvent }) => {
+  canvas.getByRole("button", { name: "Open Dialog" }).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect(await screen.findByRole("dialog")).toBeInTheDocument();
+});
 
-    await step("Verify other close options work", async () => {
-      // Verify Cancel button is present
-      const cancelButton = screen.getByRole("button", { name: "Cancel" });
-      await expect(cancelButton).toBeVisible();
+Playground.test("Escape closes the dialog and returns focus to the trigger", async ({ args, canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: "Open Dialog" });
+  await userEvent.click(trigger);
+  await screen.findByRole("dialog");
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+});
 
-      // Close with Cancel button
-      await userEvent.click(cancelButton);
+Playground.test("Clicking the overlay closes the dialog", async ({ args, canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  await screen.findByRole("dialog");
+  await userEvent.click(document.querySelector('[data-slot="dialog-overlay"]') as Element);
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+});
 
-      await waitFor(async () => {
-        await expect(screen.queryByRole("dialog")).not.toBeVisible();
-      });
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog without X Button</Button>
-      </DialogTrigger>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>No X Button Dialog</DialogTitle>
-          <DialogDescription>This dialog does not have a close button in the top-right corner.</DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <p>You can close this dialog using:</p>
-          <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1 text-sm">
-            <li>The Cancel button below</li>
-            <li>The Escape key</li>
-            <li>Clicking outside the dialog</li>
-          </ul>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button color="neutral">Cancel</Button>
-          </DialogClose>
-          <Button>Confirm</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
+Playground.test("Cancel closes the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Open Dialog" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
 export const WithCloseButton = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Release Notes</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton>
+          <DialogHeader>
+            <DialogTitle>What&apos;s new in 5.0</DialogTitle>
+            <DialogDescription>Faster search, shared folders and a new export format.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
 
-    await step("Open dialog", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog with Close Button" });
-      await userEvent.click(triggerButton);
+WithCloseButton.test("The X button closes the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Release Notes" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
 
-      await waitFor(async () => {
-        await expect(canvas.getByRole("dialog")).toBeVisible();
-      });
-    });
+export const CustomCloseButton = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Share</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Share link</DialogTitle>
+            <DialogDescription>Anyone who has this link will be able to view this.</DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-2">
+            <div className="grid flex-1 gap-2">
+              <Label className="sr-only" htmlFor="link">
+                Link
+              </Label>
+              <Input defaultValue="https://example.com/projects/atlas" id="link" readOnly />
+            </div>
+          </div>
+          <DialogFooter className="sm:justify-start">
+            <DialogClose asChild>
+              <Button>Close</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
 
-    await step("Verify close button is visible", async () => {
-      // The close button contains an X icon and sr-only text
-      const closeButtons = canvas.getAllByRole("button");
-      const closeButton = closeButtons.find((btn) => btn.querySelector('[class*="sr-only"]')?.textContent === "Close");
-      await expect(closeButton).toBeVisible();
-    });
+export const WithoutCloseButton = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">No Close Button</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>No Close Button</DialogTitle>
+            <DialogDescription>This dialog doesn&apos;t have a close button in the top-right corner.</DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
 
-    await step("Close with X button", async () => {
-      // Find the X close button by looking for a button with sr-only text "Close"
-      const buttons = document.querySelectorAll("button");
-      let xButton: HTMLElement | null = null;
+WithoutCloseButton.test("Renders no close button", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "No Close Button" }));
+  await screen.findByRole("dialog");
+  await expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+});
 
-      buttons.forEach((button) => {
-        const srOnly = button.querySelector(".sr-only");
-        if (srOnly?.textContent === "Close") {
-          xButton = button;
-        }
-      });
+export const FooterCloseButton = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">View Plan</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Team plan</DialogTitle>
+            <DialogDescription>10 seats, renewed every month on the 1st.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter showCloseButton>
+            <Button>Change plan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
 
-      await expect(xButton).not.toBeNull();
-      if (xButton) {
-        await userEvent.click(xButton);
+FooterCloseButton.test("The footer's Close button closes the dialog", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "View Plan" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
 
-        await waitFor(async () => {
-          await expect(canvas.queryByRole("dialog")).not.toBeVisible();
-        });
-      }
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog with Close Button</Button>
-      </DialogTrigger>
-      <DialogContent showCloseButton>
-        <DialogHeader>
-          <DialogTitle>Dialog with Close Button</DialogTitle>
-          <DialogDescription>
-            This dialog displays a close button (X) in the top-right corner for additional closing control.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <p>You can close this dialog using:</p>
-          <ul className="text-muted-foreground mt-2 list-inside list-disc space-y-1 text-sm">
-            <li>The X button in the top-right corner</li>
-            <li>The Cancel button below</li>
-            <li>The Escape key</li>
-            <li>Clicking outside the dialog</li>
-          </ul>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button color="neutral">Cancel</Button>
-          </DialogClose>
-          <Button>Confirm</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
+export const StickyFooter = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Sticky Footer</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Sticky Footer</DialogTitle>
+            <DialogDescription>
+              This dialog has a sticky footer that stays visible while the content scrolls.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
+            {PARAGRAPHS.map((id) => (
+              <p className="mb-4 leading-normal" key={id}>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+                ex ea commodo consequat.
+              </p>
+            ))}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Close</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+});
+
+StickyFooter.test("The footer stays on screen with long content", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Sticky Footer" }));
+  const dialog = await screen.findByRole("dialog");
+  const footer = dialog.querySelector('[data-slot="dialog-footer"]') as Element;
+  await waitFor(() => expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight));
+});
+
+export const ScrollableContent = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Scrollable Content</Button>
+        </DialogTrigger>
+        <DialogContent showCloseButton>
+          <DialogHeader>
+            <DialogTitle>Scrollable Content</DialogTitle>
+            <DialogDescription>This is a dialog with scrollable content.</DialogDescription>
+          </DialogHeader>
+          <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
+            {PARAGRAPHS.map((id) => (
+              <p className="mb-4 leading-normal" key={id}>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+                ex ea commodo consequat.
+              </p>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 });
 
 const DIALOG_WIDTHS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "full"] as const;
 
 export const Width = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
+  render(args) {
+    return (
+      <div className="grid grid-cols-4 gap-2">
+        {DIALOG_WIDTHS.map((width) => (
+          <Dialog {...args} key={width}>
+            <DialogTrigger asChild>
+              <Button variant="outline">{width}</Button>
+            </DialogTrigger>
+            <DialogContent width={width}>
+              <DialogHeader>
+                <DialogTitle>Invoice details</DialogTitle>
+                <DialogDescription>Issued on 12 May, due in 30 days.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter showCloseButton />
+            </DialogContent>
+          </Dialog>
+        ))}
+      </div>
+    );
+  }
+});
 
-    for (const width of DIALOG_WIDTHS) {
-      await step(`Test ${width} width variant`, async () => {
-        const triggerButton = canvas.getByRole("button", { name: width });
-        await userEvent.click(triggerButton);
+Width.test("xs is 20rem wide", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "xs" }));
+  const dialog = await screen.findByRole("dialog");
+  await expect(dialog).toHaveAttribute("data-width", "xs");
+  await expect(dialog.offsetWidth).toBe(Math.min(320, window.innerWidth - 32));
+});
 
-        await waitFor(async () => {
-          const dialog = canvas.getByRole("dialog");
-          await expect(dialog).toBeVisible();
-        });
+Width.test("full takes the screen width minus the side gaps", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "full" }));
+  const dialog = await screen.findByRole("dialog");
+  await expect(dialog).toHaveAttribute("data-width", "full");
+  await expect(dialog.offsetWidth).toBe(document.documentElement.clientWidth - 32);
+});
 
-        // Verify the width class is applied
-        const content = document.querySelector('[data-slot="dialog-content"]');
-        await expect(content).toBeInTheDocument();
-        await expect(content?.className).toContain(`w-${width}`);
+export const Controlled = meta.story({
+  render({ onOpenChange }) {
+    const [open, setOpen] = React.useState(false);
+    const [isSaving, setIsSaving] = React.useState(false);
 
-        // Close the dialog
-        const cancelButton = canvas.getByRole("button", { name: "Cancel" });
-        await userEvent.click(cancelButton);
-
-        await waitFor(async () => {
-          await expect(canvas.queryByRole("dialog")).not.toBeVisible();
-        });
-      });
+    function handleOpenChange(nextOpen: boolean) {
+      setOpen(nextOpen);
+      onOpenChange?.(nextOpen);
     }
-  },
-  render: () => (
-    <div className="grid grid-cols-4 gap-2">
-      {DIALOG_WIDTHS.map((width) => (
-        <Dialog key={width}>
-          <DialogTrigger asChild>
-            <Button color="neutral">{width}</Button>
-          </DialogTrigger>
-          <DialogContent width={width}>
+
+    async function handleSubmit(event: React.FormEvent) {
+      event.preventDefault();
+      setIsSaving(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setIsSaving(false);
+      handleOpenChange(false);
+    }
+
+    return (
+      <Dialog onOpenChange={handleOpenChange} open={open}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Invite Member</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <form className="grid gap-4" onSubmit={handleSubmit}>
             <DialogHeader>
-              <DialogTitle>Dialog Title</DialogTitle>
-              <DialogDescription>This is a description of what this dialog is for.</DialogDescription>
+              <DialogTitle>Invite a member</DialogTitle>
+              <DialogDescription>They get an email with a link to join the team.</DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-              <p>This is the main content of the dialog.</p>
-            </div>
+            <Field>
+              <Label htmlFor="invite-email">Email</Label>
+              <Input id="invite-email" name="email" placeholder="name@example.com" required type="email" />
+            </Field>
             <DialogFooter>
               <DialogClose asChild>
-                <Button color="neutral">Cancel</Button>
+                <Button disabled={isSaving} variant="outline">
+                  Cancel
+                </Button>
               </DialogClose>
-              <Button>Confirm</Button>
+              <Button loading={isSaving} type="submit">
+                Send invite
+              </Button>
             </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      ))}
-    </div>
-  )
+          </form>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 });
 
-export const OpenDialog = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      const dialog = canvas.getByRole("dialog");
-      await expect(dialog).toBeInTheDocument();
-      await expect(dialog).toBeVisible();
-    });
-
-    // Test the dialog content
-    const dialogTitle = canvas.getByRole("heading", { name: "Dialog Title" });
-    await expect(dialogTitle).toBeVisible();
-
-    const dialogDescription = canvas.getByText("This is a description of what this dialog is for.");
-    await expect(dialogDescription).toBeVisible();
-
-    const mainContent = canvas.getByText("This is the main content of the dialog.");
-    await expect(mainContent).toBeVisible();
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <BasicDialogContent />
-    </Dialog>
-  )
+Controlled.test("Stays open until the form is submitted", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Invite Member" }));
+  await userEvent.type(await screen.findByLabelText("Email"), "ada@example.com");
+  await userEvent.click(screen.getByRole("button", { name: "Send invite" }));
+  await expect(screen.getByRole("button", { name: /send invite/i })).toBeDisabled();
+  await expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "open");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(), { timeout: 5000 });
 });
 
-export const DialogWithFooterButtons = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      const dialog = canvas.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-    });
-
-    // Test the footer buttons
-    await expect(canvas.getByRole("button", { name: "Cancel" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Confirm" })).toBeVisible();
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <BasicDialogContent />
-    </Dialog>
-  )
-});
-
-export const CloseDialogWithCancelButton = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      const dialog = canvas.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-    });
-
-    // Close dialog with cancel button
-    const cancelButton = canvas.getByRole("button", { name: "Cancel" });
-    await userEvent.click(cancelButton);
-
-    // Wait for the dialog to disappear
-    await waitFor(async () => {
-      const dialog = canvas.queryByRole("dialog");
-      await expect(dialog).not.toBeVisible();
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <BasicDialogContent />
-    </Dialog>
-  )
-});
-
-export const CloseDialogWithOverlayClick = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    await step("Open dialog", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await userEvent.click(triggerButton);
-
-      await waitFor(async () => {
-        const dialog = canvas.getByRole("dialog");
-        await expect(dialog).toBeVisible();
-      });
-    });
-
-    await step("Verify overlay is present", async () => {
-      const overlay = document.querySelector('[data-slot="dialog-overlay"]');
-      await expect(overlay).toBeInTheDocument();
-      await expect(overlay).toBeVisible();
-    });
-
-    await step("Close dialog by clicking overlay", async () => {
-      const overlay = document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement;
-      if (overlay) {
-        await userEvent.click(overlay);
-
-        await waitFor(async () => {
-          const dialog = canvas.queryByRole("dialog");
-          await expect(dialog).not.toBeVisible();
-        });
-      }
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Click Outside Test</DialogTitle>
-          <DialogDescription>Click outside the dialog to close it</DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <p>This dialog can be closed by clicking the overlay.</p>
-        </div>
-        <DialogFooter>
-          <Button>OK</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-});
-
-export const CloseDialogWithEscapeKey = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    await step("Open dialog", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await userEvent.click(triggerButton);
-
-      await waitFor(async () => {
-        const dialog = canvas.getByRole("dialog");
-        await expect(dialog).toBeVisible();
-      });
-    });
-
-    await step("Verify dialog content is visible", async () => {
-      await expect(canvas.getByRole("heading", { name: "Dialog Title" })).toBeVisible();
-      await expect(canvas.getByText("This is a description of what this dialog is for.")).toBeVisible();
-    });
-
-    await step("Close dialog with escape key", async () => {
-      await userEvent.keyboard("{Escape}");
-
-      await waitFor(async () => {
-        const dialog = canvas.queryByRole("dialog");
-        await expect(dialog).not.toBeVisible();
-      });
-    });
-
-    await step("Verify trigger button is still accessible", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await expect(triggerButton).toBeVisible();
-      await expect(triggerButton).toBeEnabled();
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <BasicDialogContent />
-    </Dialog>
-  )
-});
-
-export const DialogFocusManagement = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Focus should initially be manageable outside dialog
-    const inputBefore = canvas.getByPlaceholderText("Input before dialog");
-    await userEvent.click(inputBefore);
-    await expect(inputBefore).toHaveFocus();
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      await expect(canvas.getByRole("dialog")).toBeVisible();
-    });
-
-    // Focus should be trapped within dialog
-    // Tab through dialog elements
-    await expect(canvas.getByPlaceholderText("First input in dialog")).toHaveFocus();
-
-    await userEvent.tab();
-    await expect(canvas.getByPlaceholderText("Second input in dialog")).toHaveFocus();
-
-    await userEvent.tab();
-    await expect(canvas.getByRole("button", { name: "Close" })).toHaveFocus();
-  },
-  render: () => (
-    <div className="space-y-4">
-      <Input placeholder="Input before dialog" />
-      <Dialog>
+export const NestedDialogs = meta.story({
+  render(args) {
+    return (
+      <Dialog {...args}>
         <DialogTrigger asChild>
-          <Button>Open Dialog</Button>
+          <Button variant="outline">Edit Project</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Focus Test Dialog</DialogTitle>
+            <DialogTitle>Edit project</DialogTitle>
+            <DialogDescription>Change the settings or add a label.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <Input placeholder="First input in dialog" />
-            <Input placeholder="Second input in dialog" />
-          </div>
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button color="neutral" type="button">
-                Close
-              </Button>
-            </DialogClose>
+          <DialogFooter showCloseButton>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button>Add label</Button>
+              </DialogTrigger>
+              <DialogContent width="xs">
+                <DialogHeader>
+                  <DialogTitle>New label</DialogTitle>
+                  <DialogDescription>Labels are shared with the whole team.</DialogDescription>
+                </DialogHeader>
+                <Field>
+                  <Label htmlFor="label-name">Name</Label>
+                  <Input id="label-name" placeholder="Design" />
+                </Field>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button>Create</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Input placeholder="Input after dialog" />
-    </div>
-  )
+    );
+  }
 });
 
-export const ControlledDialog = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
+NestedDialogs.test("Closing the inner dialog leaves the outer one open", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Edit Project" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add label" }));
+  await screen.findByRole("dialog", { name: "New label" });
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "New label" })).not.toBeInTheDocument());
+  await expect(await screen.findByRole("dialog", { name: "Edit project" })).toHaveAttribute("data-state", "open");
+});
 
-    // Test controlled opening
-    const openButton = canvas.getByRole("button", { name: "Open Controlled Dialog" });
-    await userEvent.click(openButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      const dialog = canvas.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-    });
-
-    // Test programmatic closing
-    const closeButton = canvas.getByRole("button", { name: "Close Programmatically" });
-    await userEvent.click(closeButton);
-
-    // Wait for the dialog to disappear
-    await waitFor(async () => {
-      const dialog = canvas.queryByRole("dialog");
-      await expect(dialog).not.toBeVisible();
-    });
-  },
-  render: () => {
-    const [open, setOpen] = React.useState(false);
-
+export const RightToLeft = meta.story({
+  render(args) {
     return (
-      <div>
-        <Button onClick={() => setOpen(true)}>Open Controlled Dialog</Button>
-        <Dialog onOpenChange={setOpen} open={open}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Controlled Dialog</DialogTitle>
-              <DialogDescription>This dialog is controlled by external state.</DialogDescription>
-            </DialogHeader>
-            <div className="py-4">
-              <p>Dialog is {open ? "open" : "closed"}</p>
-            </div>
-            <DialogFooter>
-              <Button color="neutral" onClick={() => setOpen(false)}>
-                Close Programmatically
-              </Button>
-            </DialogFooter>
+      <div dir="rtl">
+        <Dialog {...args}>
+          <DialogTrigger asChild>
+            <Button variant="outline">فتح الحوار</Button>
+          </DialogTrigger>
+          <DialogContent dir="rtl" lang="ar" showCloseButton width="sm">
+            <form className="grid gap-4" onSubmit={(event) => event.preventDefault()}>
+              <DialogHeader>
+                <DialogTitle>تعديل الملف الشخصي</DialogTitle>
+                <DialogDescription>قم بإجراء تغييرات على ملفك الشخصي هنا. انقر فوق حفظ عند الانتهاء.</DialogDescription>
+              </DialogHeader>
+              <FieldGroup>
+                <Field>
+                  <Label htmlFor="name-rtl">الاسم</Label>
+                  <Input defaultValue="Pedro Duarte" id="name-rtl" name="name" />
+                </Field>
+                <Field>
+                  <Label htmlFor="username-rtl">اسم المستخدم</Label>
+                  <Input defaultValue="@peduarte" id="username-rtl" name="username" />
+                </Field>
+              </FieldGroup>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">إلغاء</Button>
+                </DialogClose>
+                <Button type="submit">حفظ التغييرات</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
@@ -631,249 +513,10 @@ export const ControlledDialog = meta.story({
   }
 });
 
-export const DialogWithForm = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Form Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      await expect(canvas.getByRole("dialog")).toBeVisible();
-    });
-
-    // Test form interaction
-    const nameInput = canvas.getByLabelText("Name");
-    const emailInput = canvas.getByLabelText("Email");
-
-    await userEvent.type(nameInput, "John Doe");
-    await expect(nameInput).toHaveValue("John Doe");
-
-    await userEvent.type(emailInput, "john@example.com");
-    await expect(emailInput).toHaveValue("john@example.com");
-
-    // Test form buttons
-    const cancelButton = canvas.getByRole("button", { name: "Cancel" });
-    const submitButton = canvas.getByRole("button", { name: "Submit" });
-
-    await expect(cancelButton).toBeVisible();
-    await expect(submitButton).toBeVisible();
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Form Dialog</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>User Information</DialogTitle>
-          <DialogDescription>Please fill out the form below.</DialogDescription>
-        </DialogHeader>
-        <form className="space-y-4 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Name</Label>
-            <Input id="name" placeholder="Enter your name" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" placeholder="Enter your email" type="email" />
-          </div>
-        </form>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button color="neutral" type="button">
-              Cancel
-            </Button>
-          </DialogClose>
-          <Button type="submit">Submit</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-});
-
-export const DataSlotAttributes = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    await step("Verify trigger has data-slot", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await expect(triggerButton).toHaveAttribute("data-slot", "dialog-trigger");
-    });
-
-    await step("Open dialog and verify data-slot attributes", async () => {
-      const triggerButton = canvas.getByRole("button", { name: "Open Dialog" });
-      await userEvent.click(triggerButton);
-
-      await waitFor(async () => {
-        await expect(canvas.getByRole("dialog")).toBeVisible();
-      });
-    });
-
-    // Check overlay data-slot
-    const overlay = document.querySelector('[data-slot="dialog-overlay"]');
-    await expect(overlay).toBeInTheDocument();
-
-    // Check content data-slot
-    const content = document.querySelector('[data-slot="dialog-content"]');
-    await expect(content).toBeInTheDocument();
-
-    // Check header data-slot
-    const header = document.querySelector('[data-slot="dialog-header"]');
-    await expect(header).toBeInTheDocument();
-
-    // Check title data-slot
-    const title = document.querySelector('[data-slot="dialog-title"]');
-    await expect(title).toBeInTheDocument();
-
-    // Check description data-slot
-    const description = document.querySelector('[data-slot="dialog-description"]');
-    await expect(description).toBeInTheDocument();
-
-    // Check footer data-slot
-    const footer = document.querySelector('[data-slot="dialog-footer"]');
-    await expect(footer).toBeInTheDocument();
-
-    // Check close button data-slot (both X and Close button)
-    const closeButtons = document.querySelectorAll('[data-slot="dialog-close"]');
-    await expect(closeButtons.length).toBeGreaterThanOrEqual(2); // X button and Close button
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Dialog</Button>
-      </DialogTrigger>
-      <DialogContent showCloseButton>
-        <DialogHeader>
-          <DialogTitle>Data Slot Test</DialogTitle>
-          <DialogDescription>Testing data-slot attributes</DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <p>All dialog components should have appropriate data-slot attributes.</p>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button>Close</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-});
-
-export const AccessibilityTest = meta.story({
-  play: async ({ canvasElement, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    // Open the dialog
-    const triggerButton = canvas.getByRole("button", { name: "Open Accessible Dialog" });
-    await userEvent.click(triggerButton);
-
-    // Wait for the dialog to appear
-    await waitFor(async () => {
-      const dialog = canvas.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-    });
-
-    // Test that title is properly associated
-    const title = canvas.getByRole("heading", { name: "Accessibility Test" });
-    await expect(title).toBeVisible();
-
-    // Test that description is accessible
-    const description = canvas.getByText("Testing dialog accessibility features.");
-    await expect(description).toBeVisible();
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Accessible Dialog</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Accessibility Test</DialogTitle>
-          <DialogDescription>Testing dialog accessibility features.</DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <p>This dialog should be properly accessible.</p>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button">Close</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-});
-
-export const NestedDialogs = meta.story({
-  play: async ({ canvasElement, step, userEvent }) => {
-    const canvas = within(canvasElement?.parentElement as HTMLElement);
-
-    await step("Open parent dialog", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: "Open Parent Dialog" }));
-
-      await waitFor(async () => {
-        await expect(canvas.getByRole("dialog")).toBeVisible();
-      });
-    });
-
-    await step("Open child dialog", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: "Open Child Dialog" }));
-
-      // Wait for child dialog to appear
-      await waitFor(async () => {
-        await expect(canvas.getByRole("heading", { name: "Child Dialog" })).toBeVisible();
-      });
-    });
-
-    await step("Parent dialog should still be open after close child dialog", async () => {
-      await userEvent.click(canvas.getByRole("button", { name: "Close Child" }));
-
-      await waitFor(async () => {
-        await expect(canvas.getByRole("heading", { name: "Parent Dialog" })).toBeVisible();
-      });
-    });
-  },
-  render: () => (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button>Open Parent Dialog</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Parent Dialog</DialogTitle>
-          <DialogDescription>This is the parent dialog.</DialogDescription>
-        </DialogHeader>
-        <div className="py-4">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button>Open Child Dialog</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Child Dialog</DialogTitle>
-                <DialogDescription>This is a nested dialog.</DialogDescription>
-              </DialogHeader>
-              <div className="py-4">
-                <p>Nested dialog content.</p>
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button type="button">Close Child</Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button">Close Parent</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
+RightToLeft.test("Puts the X button in the left corner", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "فتح الحوار" }));
+  const dialog = await screen.findByRole("dialog", { name: "تعديل الملف الشخصي" });
+  const close = screen.getByRole("button", { name: "Close" });
+  await waitFor(() => expect(dialog.getAnimations()).toHaveLength(0));
+  await expect(close.getBoundingClientRect().left - dialog.getBoundingClientRect().left).toBeLessThan(16);
 });

@@ -8,7 +8,7 @@ export type DialogTitleProps = React.ComponentProps<typeof DialogPrimitive.Title
 export function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn("text-base leading-none font-medium", className)}
       data-slot="dialog-title"
       {...props}
     />

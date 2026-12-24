@@ -8,7 +8,10 @@ export type DialogDescriptionProps = React.ComponentProps<typeof DialogPrimitive
 export function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn(
+        "text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3",
+        className
+      )}
       data-slot="dialog-description"
       {...props}
     />

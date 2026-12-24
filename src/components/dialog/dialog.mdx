@@ -7,7 +7,7 @@ import * as DialogStories from "./dialog.stories";
 <Title>Dialog</Title>
 <Subtitle>A window overlaid on the page that makes the content underneath inert.</Subtitle>
 
-<Canvas of={DialogStories.Default} />
+<Canvas of={DialogStories.Playground} />
 
 ## When to use it
 
@@ -40,7 +40,7 @@ import {
 ```tsx
 <Dialog>
   <DialogTrigger asChild>
-    <Button>Edit profile</Button>
+    <Button variant="outline">Edit profile</Button>
   </DialogTrigger>
   <DialogContent>
     <DialogHeader>
@@ -51,13 +51,15 @@ import {
       <DialogClose asChild>
         <Button variant="outline">Cancel</Button>
       </DialogClose>
-      <Button type="submit">Save</Button>
+      <Button>Save</Button>
     </DialogFooter>
   </DialogContent>
 </Dialog>
 ```
 
 ## Anatomy
+
+Use the following composition to build `Dialog`:
 
 ```text
 Dialog
@@ -70,52 +72,184 @@ Dialog
         └── DialogClose
 ```
 
+`DialogContent` renders `DialogPortal` and `DialogOverlay` for you.
+
+A submit button works only inside its form. Put the `form` inside `DialogContent`, around the header, fields and
+footer, with `className="grid gap-4"` to keep the spacing. A `form` around `Dialog` does not contain the buttons, because
+the content is rendered in a portal.
+
 ## Examples
 
 ### Close Button
 
-`showCloseButton` on `DialogContent` adds an X button in the top-right corner. It is off by default.
+`showCloseButton` on `DialogContent` adds an X button in the top corner. It is off by default.
 
 <Canvas of={DialogStories.WithCloseButton} />
 
+### Custom Close Button
+
+Wrap your own button in `DialogClose` to close the dialog with it.
+
+<Canvas of={DialogStories.CustomCloseButton} />
+
+### No Close Button
+
+Without `showCloseButton` the dialog closes with <kbd>Esc</kbd>, a click on the overlay or your own `DialogClose`.
+
+<Canvas of={DialogStories.WithoutCloseButton} />
+
+### Footer Close Button
+
+`showCloseButton` on `DialogFooter` adds an outline "Close" button after the other actions.
+
+<Canvas of={DialogStories.FooterCloseButton} />
+
+### Sticky Footer
+
+Limit the height of the content and let it scroll to keep the footer in view.
+
+<Canvas of={DialogStories.StickyFooter} />
+
+### Scrollable Content
+
+Long content can scroll while the header stays in view.
+
+<Canvas of={DialogStories.ScrollableContent} />
+
 ### Width
 
-`width` on `DialogContent` sets the maximum width, from `xs` to `6xl`, or `full`.
+`width` on `DialogContent` sets the width, from `xs` to `6xl`, or `full`. On a narrow screen every width shrinks to fit.
 
 <Canvas of={DialogStories.Width} />
 
-### Footer Buttons
-
-Put the actions in `DialogFooter`; wrap the cancel button in `DialogClose`.
-
-<Canvas of={DialogStories.DialogWithFooterButtons} />
-
-### Form
-
-Put a form inside `DialogContent` and close the dialog when it is submitted.
-
-<Canvas of={DialogStories.DialogWithForm} />
-
 ### Controlled
 
-Control the open state with `open` and `onOpenChange`.
+Control the open state with `open` and `onOpenChange`, for example to keep the dialog open until a form is saved.
 
-<Canvas of={DialogStories.ControlledDialog} />
+<Canvas of={DialogStories.Controlled} />
 
 ### Nested Dialogs
 
-A dialog can open another dialog from its content.
+A dialog can open another dialog from its content. Closing the inner one returns to the outer one.
 
 <Canvas of={DialogStories.NestedDialogs} />
 
+### Right to Left
+
+The content is rendered in a portal, so set `dir="rtl"` on `DialogContent` too.
+
+<Canvas of={DialogStories.RightToLeft} />
+
 ## API Reference
+
+Pick a part's tab for its props.
 
 <ArgTypes of={DialogStories} />
 
+### Dialog
+
+Holds the open state. Renders no element.
+
+### DialogTrigger
+
+Opens the dialog. Renders a `button`, or your element with `asChild`.
+
+### DialogContent
+
+The dialog window, with its portal and overlay. Renders a `div`.
+
+### DialogHeader
+
+Holds the title and description. Renders a `div`.
+
+### DialogTitle
+
+Names the dialog. Renders an `h2`.
+
+### DialogDescription
+
+Describes the dialog. Renders a `p`.
+
+### DialogFooter
+
+Holds the buttons. Renders a `div` with a top border and a muted background that reaches the edges of the dialog. When
+you change the padding of `DialogContent`, change the footer's `-mx-4 -mb-4` to match.
+
+### DialogClose
+
+Closes the dialog. Renders a `button`, or your element with `asChild`.
+
+### DialogOverlay
+
+The layer that dims the page. `DialogContent` already renders it. Renders a `div`.
+
+### DialogPortal
+
+Moves the overlay and content to the end of `body`. `DialogContent` already renders it.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"dialog-trigger"</code>, <code>"dialog-overlay"</code>, <code>"dialog-content"</code>,{" "}
+        <code>"dialog-header"</code>, <code>"dialog-title"</code>, <code>"dialog-description"</code>,{" "}
+        <code>"dialog-footer"</code>, <code>"dialog-close"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td>
+        <code>"open" | "closed"</code> on <code>DialogTrigger</code>, <code>DialogOverlay</code> and{" "}
+        <code>DialogContent</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-width</code></td>
+      <td>
+        The <code>width</code> value, on <code>DialogContent</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
 ## Accessibility
 
-Built on the Radix UI Dialog primitive.
+The content has `role="dialog"`, named by `DialogTitle` and described by `DialogDescription`.
 
 - Focus moves into the dialog when it opens, stays inside it and returns to the trigger when it closes.
 - Always render a `DialogTitle`; it names the dialog. Add a `DialogDescription` or set `aria-describedby={undefined}` on `DialogContent`.
 - <kbd>Esc</kbd> and a click on the overlay close the dialog.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Opens the dialog from the trigger, or activates the focused button.</td>
+    </tr>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next or previous element inside the dialog.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the dialog and returns focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
