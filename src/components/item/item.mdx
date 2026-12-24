@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as ItemStories from "./item.stories";
 
@@ -7,7 +7,9 @@ import * as ItemStories from "./item.stories";
 <Title>Item</Title>
 <Subtitle>A flexible row with media, a title, a description and actions.</Subtitle>
 
-<Canvas of={ItemStories.Example} />
+<Canvas of={ItemStories.Playground} />
+
+<Controls of={ItemStories.Playground} />
 
 ## When to use it
 
@@ -16,6 +18,7 @@ import * as ItemStories from "./item.stories";
 
 Use something else when:
 
+- The row holds a form control such as a checkbox, an input or a select — use a `Field`.
 - Each entry is a larger, self-contained unit with a header, content and footer — use a `Card`.
 - Rows of the same fields are compared column by column — use a `Table`.
 - The list is a menu of actions — use a `DropdownMenu` or a `Command`.
@@ -40,7 +43,13 @@ import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } fr
 </Item>
 ```
 
+- `Item` takes the full width of its container. Limit it with a class such as `max-w-md`.
+- A long title wraps. Add `className="line-clamp-1"` to `ItemTitle` to cut it to one line. A description is cut after
+  two lines.
+
 ## Anatomy
+
+Use the following composition to build an `Item`:
 
 ```text
 ItemGroup
@@ -59,50 +68,170 @@ ItemGroup
 
 ### Variants
 
-`variant` sets the style: transparent `default`, `outline` or `muted`.
+`variant` sets the style: transparent `default`, `outline` with a border or `muted` with a filled background.
 
 <Canvas of={ItemStories.Variants} />
 
-### Size
+### Sizes
 
-`size="sm"` makes the item more compact.
+`size` sets the density. `sm` has the padding of `default` and differs in a smaller image and a smaller gap in an
+`ItemGroup`. `xs` is the compact size, with less padding and a smaller description.
 
-<Canvas of={ItemStories.Size} />
+<Canvas of={ItemStories.Sizes} />
 
 ### Icon
 
-`variant="icon"` on `ItemMedia` frames an icon.
+`variant="icon"` on `ItemMedia` sets an icon to 16px, unless the icon has its own `size-*` class.
 
-<Canvas of={ItemStories.Icon} />
+<Canvas of={ItemStories.WithIcon} />
 
 ### Avatar
 
-<Canvas of={ItemStories.AvatarStory} />
+Put an `Avatar`, or several overlapping ones, in `ItemMedia`.
+
+<Canvas of={ItemStories.WithAvatar} />
 
 ### Image
 
-`variant="image"` on `ItemMedia` crops an image to a square.
+`variant="image"` on `ItemMedia` crops an image to a square: 40px, 32px in an `sm` item and 24px in an `xs` item.
 
-<Canvas of={ItemStories.Image} />
+<Canvas of={ItemStories.WithImage} />
 
 ### Group
 
-`ItemGroup` stacks items; `ItemSeparator` divides them.
+`ItemGroup` stacks items with a gap between them.
 
 <Canvas of={ItemStories.Group} />
+
+### Separated Group
+
+`ItemSeparator` divides items that have no border of their own.
+
+<Canvas of={ItemStories.SeparatedGroup} />
 
 ### Header
 
 `ItemHeader` puts media above the content, for items in a grid.
 
-<Canvas of={ItemStories.Header} />
+<Canvas of={ItemStories.WithHeader} />
+
+### Footer
+
+`ItemFooter` adds a full-width row below the content, for details such as a date or a status.
+
+<Canvas of={ItemStories.WithFooter} />
 
 ### Link
 
-`asChild` renders the item as your own link.
+`asChild` renders the item as your own link. The link gets the hover and focus styles.
 
-<Canvas of={ItemStories.Link} />
+<Canvas of={ItemStories.AsLink} />
+
+### Dropdown
+
+Use `size="xs"` inside a `DropdownMenuItem`. The item drops its own padding there.
+
+<Canvas of={ItemStories.InDropdownMenu} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent and flip directional icons with `rtl:rotate-180`.
+
+<Canvas of={ItemStories.RightToLeft} />
 
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={ItemStories} />
+
+### ItemGroup
+
+A list of items. Renders a `div` with `role="list"` and accepts all its props. The gap is 16px, 10px when the group
+contains an element with `data-size="sm"` and 8px with `data-size="xs"`. A `Button` sets `data-size` too, so a small
+button in an item also reduces the gap.
+
+### Item
+
+The row. Renders a `div`, or your element with `asChild`, and accepts all its props.
+
+### ItemHeader
+
+A full-width row above the content. Renders a `div` and accepts all its props.
+
+### ItemMedia
+
+A slot for an icon, an avatar or an image. Renders a `div` and accepts all its props.
+
+### ItemContent
+
+The column with the title and the description. It fills the free width; a second `ItemContent` next to it takes only
+the width it needs. Renders a `div` and accepts all its props.
+
+### ItemTitle
+
+The title of the item. Renders a `div` and accepts all its props.
+
+### ItemDescription
+
+The muted text under the title, cut after two lines. Renders a `p` and accepts all its props.
+
+### ItemActions
+
+A slot for buttons or an icon at the end of the row. Renders a `div` and accepts all its props.
+
+### ItemFooter
+
+A full-width row below the content. Renders a `div` and accepts all its props.
+
+### ItemSeparator
+
+A horizontal line between two items. Accepts the props of `Separator`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"item"</code>, <code>"item-group"</code>, <code>"item-header"</code>, <code>"item-media"</code>,{" "}
+        <code>"item-content"</code>, <code>"item-title"</code>, <code>"item-description"</code>,{" "}
+        <code>"item-actions"</code>, <code>"item-footer"</code> or <code>"item-separator"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td>
+        <code>"default" | "outline" | "muted"</code> on <code>Item</code>;{" "}
+        <code>"default" | "icon" | "image"</code> on <code>ItemMedia</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-size</code></td>
+      <td><code>"default" | "sm" | "xs"</code> on <code>Item</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`ItemGroup` has `role="list"`. `Item` has no role of its own.
+
+- In an `ItemGroup`, set `role="listitem"` on each `Item`.
+- Do not set `role="listitem"` on an item rendered as a link: it replaces the link's role. Wrap the item in a
+  `<div role="listitem">` instead.
+- Set `decorative` on an `ItemSeparator` inside an `ItemGroup`, so that the list contains only list items.
+- `ItemTitle` is not a heading. Put an `h2`–`h6` inside it when the item belongs in the page outline.
+- Do not put a button in an item rendered as a link.
+- Give an icon-only action an `aria-label` that names the item, such as "Add shadcn".
+- Leave `alt` empty on an image or avatar that only repeats the title.
+
+An item has no keyboard interactions of its own. A linked item takes focus with <kbd>Tab</kbd> and opens with
+<kbd>Enter</kbd>.

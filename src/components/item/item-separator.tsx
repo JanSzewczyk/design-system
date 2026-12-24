@@ -7,5 +7,5 @@ import { Separator } from "../separator";
 export type ItemSeparatorProps = React.ComponentProps<typeof Separator>;
 
 export function ItemSeparator({ className, ...props }: ItemSeparatorProps) {
-  return <Separator className={cn("my-0", className)} data-slot="item-separator" orientation="horizontal" {...props} />;
+  return <Separator className={cn("my-2", className)} data-slot="item-separator" orientation="horizontal" {...props} />;
 }

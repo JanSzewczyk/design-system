@@ -1,148 +1,205 @@
-import { BadgeCheckIcon, ChevronRightIcon, ExternalLinkIcon, Plus, PlusIcon, ShieldAlertIcon } from "lucide-react";
+import {
+  BadgeCheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  InboxIcon,
+  Plus,
+  PlusIcon,
+  ShieldAlertIcon
+} from "lucide-react";
 import * as React from "react";
 
-import { expect } from "storybook/test";
+import { expect, screen } from "storybook/test";
 import preview from "~/.storybook/preview";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  Badge,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from "~/components";
+
+import {
+  Item,
   ItemActions,
   ItemContent,
   ItemDescription,
+  ItemFooter,
   ItemGroup,
   ItemHeader,
-  ItemSeparator
-} from "~/components";
-import { Button } from "~/components/button";
-import { Item } from "./item";
-import { ItemMedia } from "./item-media";
-import { ItemTitle } from "./item-title";
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle
+} from "./index";
 
 const meta = preview.meta({
+  argTypes: {
+    asChild: { control: false },
+    size: {
+      control: "select",
+      options: ["default", "sm", "xs"]
+    },
+    variant: {
+      control: "select",
+      options: ["default", "outline", "muted"]
+    }
+  },
   component: Item,
-  tags: ["autodocs"],
+  subcomponents: {
+    ItemActions,
+    ItemContent,
+    ItemDescription,
+    ItemFooter,
+    ItemGroup,
+    ItemHeader,
+    ItemMedia,
+    ItemSeparator,
+    ItemTitle
+  },
+  tags: ["new", "!autodocs"],
   title: "Components/Item"
 });
 
-export const Example = meta.story({
-  play: async ({ canvas }) => {
-    // Test that title renders as h4 element
-    const title = canvas.getByText("Basic Item");
-    await expect(title).toBeVisible();
-    await expect(title.tagName).toBe("DIV");
-
-    // Test that description renders as p element
-    const description = canvas.getByText("A simple item with title and description.");
-    await expect(description).toBeVisible();
-    await expect(description.tagName).toBe("P");
-
-    // Test that item container is a div
-    const item = canvas.getByText("Basic Item").closest("div");
-    await expect(item).toBeVisible();
+export const Playground = meta.story({
+  args: {
+    size: "default",
+    variant: "outline"
   },
-  render: () => (
-    <div className="flex w-full max-w-md flex-col gap-6">
-      <Item variant="outline">
-        <ItemContent>
-          <ItemTitle>Basic Item</ItemTitle>
-          <ItemDescription>A simple item with title and description.</ItemDescription>
-        </ItemContent>
-        <ItemActions>
-          <Button size="sm" variant="outline">
-            Action
-          </Button>
-        </ItemActions>
-      </Item>
-      <Item asChild size="sm" variant="outline">
-        <a href="#">
-          <ItemMedia>
-            <BadgeCheckIcon className="size-5" />
-          </ItemMedia>
+  render(args) {
+    return (
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <Item {...args}>
           <ItemContent>
-            <ItemTitle>Your profile has been verified.</ItemTitle>
+            <ItemTitle>Basic Item</ItemTitle>
+            <ItemDescription>A simple item with title and description.</ItemDescription>
           </ItemContent>
           <ItemActions>
-            <ChevronRightIcon className="size-4" />
+            <Button size="sm" variant="outline">
+              Action
+            </Button>
           </ItemActions>
-        </a>
-      </Item>
-    </div>
-  )
+        </Item>
+        <Item asChild size="sm" variant="outline">
+          <a href="#">
+            <ItemMedia>
+              <BadgeCheckIcon className="size-5" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Your profile has been verified.</ItemTitle>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRightIcon className="size-4" />
+            </ItemActions>
+          </a>
+        </Item>
+      </div>
+    );
+  }
+});
+
+Playground.test("Exposes the slot, variant and size of every part as data attributes", async ({ canvas }) => {
+  const title = canvas.getByText("Basic Item");
+  const item = title.closest('[data-slot="item"]');
+
+  await expect(title).toHaveAttribute("data-slot", "item-title");
+  await expect(item).toHaveAttribute("data-variant", "outline");
+  await expect(item).toHaveAttribute("data-size", "default");
+  await expect(canvas.getByText(/A simple item/)).toHaveAttribute("data-slot", "item-description");
+  await expect(canvas.getByRole("button", { name: "Action" }).parentElement).toHaveAttribute(
+    "data-slot",
+    "item-actions"
+  );
+});
+
+Playground.test("asChild renders the item as the link itself", async ({ canvas }) => {
+  const link = canvas.getByRole("link", { name: "Your profile has been verified." });
+
+  await expect(link).toHaveAttribute("data-slot", "item");
+  await expect(link).toHaveAttribute("data-size", "sm");
+});
+
+Playground.test("Tab moves focus through the action and the linked item", async ({ canvas, userEvent }) => {
+  await userEvent.tab();
+  await expect(canvas.getByRole("button", { name: "Action" })).toHaveFocus();
+  await userEvent.tab();
+  await expect(canvas.getByRole("link")).toHaveFocus();
 });
 
 export const Variants = meta.story({
   render: () => (
-    <div className="flex flex-col gap-6">
+    <div className="flex w-full max-w-md flex-col gap-6">
       <Item>
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
         <ItemContent>
           <ItemTitle>Default Variant</ItemTitle>
-          <ItemDescription>Standard styling with subtle background and borders.</ItemDescription>
+          <ItemDescription>Transparent background with no border.</ItemDescription>
         </ItemContent>
-        <ItemActions>
-          <Button size="sm" variant="outline">
-            Open
-          </Button>
-        </ItemActions>
       </Item>
       <Item variant="outline">
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
         <ItemContent>
           <ItemTitle>Outline Variant</ItemTitle>
-          <ItemDescription>Outlined style with clear borders and transparent background.</ItemDescription>
+          <ItemDescription>Outlined style with a visible border.</ItemDescription>
         </ItemContent>
-        <ItemActions>
-          <Button size="sm" variant="outline">
-            Open
-          </Button>
-        </ItemActions>
       </Item>
       <Item variant="muted">
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
         <ItemContent>
           <ItemTitle>Muted Variant</ItemTitle>
-          <ItemDescription>Subdued appearance with muted colors for secondary content.</ItemDescription>
+          <ItemDescription>Muted background for secondary content.</ItemDescription>
         </ItemContent>
-        <ItemActions>
-          <Button size="sm" variant="outline">
-            Open
-          </Button>
-        </ItemActions>
       </Item>
     </div>
   )
 });
 
-export const Size = meta.story({
+export const Sizes = meta.story({
   render: () => (
     <div className="flex w-full max-w-md flex-col gap-6">
       <Item variant="outline">
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
         <ItemContent>
-          <ItemTitle>Basic Item</ItemTitle>
-          <ItemDescription>A simple item with title and description.</ItemDescription>
+          <ItemTitle>Default Size</ItemTitle>
+          <ItemDescription>The standard size for most use cases.</ItemDescription>
         </ItemContent>
-        <ItemActions>
-          <Button size="sm" variant="outline">
-            Action
-          </Button>
-        </ItemActions>
       </Item>
-      <Item asChild size="sm" variant="outline">
-        <a href="#">
-          <ItemMedia>
-            <BadgeCheckIcon className="size-5" />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>Your profile has been verified.</ItemTitle>
-          </ItemContent>
-          <ItemActions>
-            <ChevronRightIcon className="size-4" />
-          </ItemActions>
-        </a>
+      <Item size="sm" variant="outline">
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Small Size</ItemTitle>
+          <ItemDescription>A compact size for dense layouts.</ItemDescription>
+        </ItemContent>
+      </Item>
+      <Item size="xs" variant="outline">
+        <ItemMedia variant="icon">
+          <InboxIcon />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle>Extra Small Size</ItemTitle>
+          <ItemDescription>The most compact size available.</ItemDescription>
+        </ItemContent>
       </Item>
     </div>
   )
 });
 
-export const Icon = meta.story({
+export const WithIcon = meta.story({
   render: () => (
     <div className="flex w-full max-w-lg flex-col gap-6">
       <Item variant="outline">
@@ -163,14 +220,13 @@ export const Icon = meta.story({
   )
 });
 
-export const AvatarStory = meta.story({
-  name: "Avatar",
+export const WithAvatar = meta.story({
   render: () => (
     <div className="flex w-full max-w-lg flex-col gap-6">
       <Item variant="outline">
         <ItemMedia>
           <Avatar className="size-10">
-            <AvatarImage src="https://github.com/evilrabbit.png" />
+            <AvatarImage alt="@evilrabbit" src="https://github.com/evilrabbit.png" />
             <AvatarFallback>ER</AvatarFallback>
           </Avatar>
         </ItemMedia>
@@ -236,37 +292,46 @@ const music = [
   }
 ];
 
-export const Image = meta.story({
+export const WithImage = meta.story({
   render: () => (
     <div className="flex w-full max-w-md flex-col gap-6">
       <ItemGroup className="gap-4">
         {music.map((song) => (
-          <Item asChild key={song.title} role="listitem" variant="outline">
-            <a href="#">
-              <ItemMedia variant="image">
-                <img
-                  alt={song.title}
-                  className="object-cover grayscale"
-                  height={32}
-                  src={`https://avatar.vercel.sh/${song.title}`}
-                  width={32}
-                />
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle className="line-clamp-1">
-                  {song.title} - <span className="text-muted-foreground">{song.album}</span>
-                </ItemTitle>
-                <ItemDescription>{song.artist}</ItemDescription>
-              </ItemContent>
-              <ItemContent className="flex-none text-center">
-                <ItemDescription>{song.duration}</ItemDescription>
-              </ItemContent>
-            </a>
-          </Item>
+          <div key={song.title} role="listitem">
+            <Item asChild variant="outline">
+              <a href="#">
+                <ItemMedia variant="image">
+                  <img
+                    alt=""
+                    className="object-cover grayscale"
+                    height={32}
+                    src={`https://avatar.vercel.sh/${song.title}`}
+                    width={32}
+                  />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle className="line-clamp-1">
+                    {song.title} - <span className="text-muted-foreground">{song.album}</span>
+                  </ItemTitle>
+                  <ItemDescription>{song.artist}</ItemDescription>
+                </ItemContent>
+                <ItemContent className="flex-none text-center">
+                  <ItemDescription>{song.duration}</ItemDescription>
+                </ItemContent>
+              </a>
+            </Item>
+          </div>
         ))}
       </ItemGroup>
     </div>
   )
+});
+
+WithImage.test("Every linked row is a list item that keeps its link", async ({ canvas }) => {
+  await expect(canvas.getAllByRole("listitem")).toHaveLength(music.length);
+  for (const song of music) {
+    await expect(canvas.getByRole("link", { name: new RegExp(song.title) })).toBeVisible();
+  }
 });
 
 const people = [
@@ -289,66 +354,92 @@ const people = [
 
 export const Group = meta.story({
   render: () => (
-    <div className="flex w-full max-w-md flex-col gap-6">
-      <ItemGroup>
-        {people.map((person, index) => (
-          <React.Fragment key={person.username}>
-            <Item>
-              <ItemMedia>
-                <Avatar>
-                  <AvatarImage className="grayscale" src={person.avatar} />
-                  <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
-                </Avatar>
-              </ItemMedia>
-              <ItemContent className="gap-1">
-                <ItemTitle>{person.username}</ItemTitle>
-                <ItemDescription>{person.email}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Button className="rounded-full" size="icon" variant="ghost">
-                  <PlusIcon />
-                </Button>
-              </ItemActions>
-            </Item>
-            {index !== people.length - 1 && <ItemSeparator />}
-          </React.Fragment>
-        ))}
-      </ItemGroup>
-    </div>
+    <ItemGroup className="max-w-sm">
+      {people.map((person) => (
+        <Item key={person.username} role="listitem" variant="outline">
+          <ItemMedia>
+            <Avatar>
+              <AvatarImage alt="" className="grayscale" src={person.avatar} />
+              <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
+            </Avatar>
+          </ItemMedia>
+          <ItemContent className="gap-1">
+            <ItemTitle>{person.username}</ItemTitle>
+            <ItemDescription>{person.email}</ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button aria-label={`Add ${person.username}`} className="rounded-full" size="icon" variant="ghost">
+              <PlusIcon />
+            </Button>
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  )
+});
+
+Group.test("Is a list with one list item per person", async ({ canvas }) => {
+  await expect(canvas.getByRole("list")).toHaveAttribute("data-slot", "item-group");
+  await expect(canvas.getAllByRole("listitem")).toHaveLength(people.length);
+});
+
+export const SeparatedGroup = meta.story({
+  render: () => (
+    <ItemGroup className="max-w-sm">
+      {people.map((person, index) => (
+        <React.Fragment key={person.username}>
+          <Item role="listitem">
+            <ItemMedia>
+              <Avatar>
+                <AvatarImage alt="" className="grayscale" src={person.avatar} />
+                <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
+              </Avatar>
+            </ItemMedia>
+            <ItemContent className="gap-1">
+              <ItemTitle>{person.username}</ItemTitle>
+              <ItemDescription>{person.email}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Button aria-label={`Add ${person.username}`} className="rounded-full" size="icon" variant="ghost">
+                <PlusIcon />
+              </Button>
+            </ItemActions>
+          </Item>
+          {index !== people.length - 1 && <ItemSeparator decorative />}
+        </React.Fragment>
+      ))}
+    </ItemGroup>
   )
 });
 
 const models = [
   {
-    credit: "Valeria Reverdo on Unsplash",
     description: "Everyday tasks and UI generation.",
     image: "https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=640&auto=format&fit=crop",
     name: "v0-1.5-sm"
   },
   {
-    credit: "Michael Oeser on Unsplash",
     description: "Advanced thinking or reasoning.",
     image: "https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=640&auto=format&fit=crop",
     name: "v0-1.5-lg"
   },
   {
-    credit: "Cherry Laithang on Unsplash",
     description: "Open Source model for everyone.",
     image: "https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=640&auto=format&fit=crop",
     name: "v0-2.0-mini"
   }
 ];
 
-export const Header = meta.story({
+export const WithHeader = meta.story({
   render: () => (
     <div className="flex w-full max-w-xl flex-col gap-6">
       <ItemGroup className="grid grid-cols-3 gap-4">
         {models.map((model) => (
-          <Item key={model.name} variant="outline">
+          <Item key={model.name} role="listitem" variant="outline">
             <ItemHeader>
               <img
-                alt={model.name}
-                className="aspect-square w-full rounded-sm object-cover"
+                alt=""
+                className="aspect-square w-full rounded object-cover"
                 height={128}
                 src={model.image}
                 width={128}
@@ -365,7 +456,27 @@ export const Header = meta.story({
   )
 });
 
-export const Link = meta.story({
+export const WithFooter = meta.story({
+  render: () => (
+    <Item className="max-w-md" variant="outline">
+      <ItemContent>
+        <ItemTitle>Quarterly report</ItemTitle>
+        <ItemDescription>Revenue, costs and forecast for the third quarter.</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button size="sm" variant="outline">
+          Open
+        </Button>
+      </ItemActions>
+      <ItemFooter>
+        <span className="text-muted-foreground text-xs">Edited 2 days ago</span>
+        <Badge variant="secondary">Draft</Badge>
+      </ItemFooter>
+    </Item>
+  )
+});
+
+export const AsLink = meta.story({
   render: () => (
     <div className="flex w-full max-w-md flex-col gap-4">
       <Item asChild>
@@ -387,6 +498,76 @@ export const Link = meta.story({
           </ItemContent>
           <ItemActions>
             <ExternalLinkIcon className="size-4" />
+          </ItemActions>
+        </a>
+      </Item>
+    </div>
+  )
+});
+
+export const InDropdownMenu = meta.story({
+  render: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          Select <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuGroup>
+          {people.map((person) => (
+            <DropdownMenuItem key={person.username}>
+              <Item className="w-full p-2" size="xs">
+                <ItemMedia>
+                  <Avatar className="size-[--spacing(6.5)]">
+                    <AvatarImage alt="" className="grayscale" src={person.avatar} />
+                    <AvatarFallback>{person.username.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                </ItemMedia>
+                <ItemContent className="gap-0">
+                  <ItemTitle>{person.username}</ItemTitle>
+                  <ItemDescription className="leading-none">{person.email}</ItemDescription>
+                </ItemContent>
+              </Item>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+});
+
+InDropdownMenu.test("An extra small item adds no padding to a menu item", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Select" }));
+  const menuItem = await screen.findByRole("menuitem", { name: /maxleiter/ });
+
+  await expect(menuItem.querySelector('[data-slot="item"]')).toHaveStyle({ padding: "0px" });
+});
+
+export const RightToLeft = meta.story({
+  render: () => (
+    <div className="flex w-full max-w-md flex-col gap-6" dir="rtl">
+      <Item dir="rtl" variant="outline">
+        <ItemContent>
+          <ItemTitle>عنصر أساسي</ItemTitle>
+          <ItemDescription>عنصر بسيط يحتوي على عنوان ووصف.</ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Button size="sm" variant="outline">
+            إجراء
+          </Button>
+        </ItemActions>
+      </Item>
+      <Item asChild dir="rtl" size="sm" variant="outline">
+        <a href="#">
+          <ItemMedia>
+            <BadgeCheckIcon className="size-5" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>تم التحقق من ملفك الشخصي.</ItemTitle>
+          </ItemContent>
+          <ItemActions>
+            <ChevronRightIcon className="size-4 rtl:rotate-180" />
           </ItemActions>
         </a>
       </Item>

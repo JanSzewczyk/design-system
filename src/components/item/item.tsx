@@ -12,12 +12,13 @@ export type ItemProps = React.ComponentProps<"div"> & {
    */
   asChild?: boolean;
   /**
-   * Visual style of the item: transparent, `outline` with a border, or `muted` with a filled background.
+   * Visual style of the item: `default` is transparent, `outline` has a border, `muted` has a filled background.
    * @default "default"
    */
   variant?: ItemVariantType;
   /**
-   * Padding and gap of the item.
+   * Density of the item. `sm` keeps the padding of `default` and makes an image smaller; `xs` also reduces the
+   * padding, the gap and the text of the description.
    * @default "default"
    */
   size?: ItemSizeType;

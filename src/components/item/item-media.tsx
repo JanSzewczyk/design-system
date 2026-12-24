@@ -5,6 +5,11 @@ import { type ItemMediaVariantType } from "~/components/item/item-media.types";
 import { cn } from "~/utils";
 
 export type ItemMediaProps = React.ComponentProps<"div"> & {
+  /**
+   * Kind of media: `icon` sets the size of an icon, `image` crops an image to a square, `default` leaves the content
+   * as it is.
+   * @default "default"
+   */
   variant?: ItemMediaVariantType;
 };
 
