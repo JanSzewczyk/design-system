@@ -1,22 +1,168 @@
+import { arrayMove } from "@dnd-kit/sortable";
 import { FileTextIcon, GripVerticalIcon, ImageIcon, MusicIcon, VideoIcon } from "lucide-react";
 import * as React from "react";
 
-import { expect } from "storybook/test";
+import { expect, fireEvent, fn, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Badge, type BadgeVariant, Card, CardContent } from "~/components";
+import {
+  Badge,
+  type BadgeVariant,
+  Button,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "~/components";
 import { cn } from "~/utils";
 import { toast } from "../toaster";
-import { Sortable, SortableItem, SortableItemHandle } from ".";
+import { Sortable, SortableContent, SortableItem, SortableItemHandle, SortableOverlay } from ".";
 
 const meta = preview.meta({
-  component: Sortable,
-  parameters: {
-    docs: {
-      subtitle: "A composable drag-and-drop sortable component built on @dnd-kit."
-    }
+  argTypes: {
+    orientation: { control: "select", options: ["vertical", "horizontal", "mixed"] },
+    strategy: { control: "select", options: ["vertical", "horizontal", "grid"] }
   },
-  tags: ["autodocs"],
+  component: Sortable,
+  subcomponents: { SortableContent, SortableItem, SortableItemHandle, SortableOverlay },
+  tags: ["new", "!autodocs"],
   title: "Components/Sortable"
+});
+
+function getCenter(element: Element) {
+  const rect = element.getBoundingClientRect();
+  return { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+}
+
+function nextFrame() {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
+/** Drags the item of `source` onto the item of `target` with the mouse, and drops it once the target makes room. */
+async function dragWithMouse(source: Element, target: Element) {
+  const from = getCenter(source);
+  const to = getCenter(target);
+  const targetItem = target.closest<HTMLElement>('[data-slot="sortable-item"]');
+
+  fireEvent.mouseDown(source, { button: 0, ...from });
+  await waitFor(async () => {
+    fireEvent.mouseMove(document, to);
+    await nextFrame();
+    const { m41, m42 } = new DOMMatrixReadOnly(targetItem?.style.transform);
+    await expect(Math.abs(m41) + Math.abs(m42)).toBeGreaterThan(0);
+  });
+  fireEvent.mouseUp(document, to);
+}
+
+function getSlots(root: Element, slot: string) {
+  return Array.from(root.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`));
+}
+
+function getOrder(root: Element) {
+  return getSlots(root, "sortable-item").map((item) => item.dataset.value);
+}
+
+interface Trick {
+  id: string;
+  title: string;
+  description: string;
+}
+const defaultTricks: Trick[] = [
+  { description: "The 900 is a trick where you spin 900 degrees in the air.", id: "1", title: "The 900" },
+  { description: "The Indy Backflip is a trick where you backflip in the air.", id: "2", title: "Indy Backflip" },
+  { description: "The Pizza Guy is a trick where you flip the pizza guy.", id: "3", title: "Pizza Guy" },
+  { description: "The Rocket Air is a trick where you rocket air.", id: "4", title: "Rocket Air" },
+  {
+    description: "The Kickflip Backflip is a trick where you kickflip backflip.",
+    id: "5",
+    title: "Kickflip Backflip"
+  },
+  { description: "The FS 540 is a trick where you fs 540.", id: "6", title: "FS 540" }
+];
+
+type TrickCardProps = Omit<React.ComponentProps<typeof SortableItem>, "value"> & {
+  trick: Trick;
+};
+
+function TrickCard({ trick, ...props }: TrickCardProps) {
+  return (
+    <SortableItem asChild value={trick.id} {...props}>
+      <div className="bg-muted text-foreground flex size-full flex-col gap-1 rounded border p-4 shadow-sm">
+        <div className="text-sm leading-tight font-medium sm:text-base">{trick.title}</div>
+        <span className="text-muted-foreground line-clamp-2 hidden text-sm sm:inline-block">{trick.description}</span>
+      </div>
+    </SortableItem>
+  );
+}
+
+export const Playground = meta.story({
+  args: {
+    children: null,
+    flatCursor: false,
+    getItemValue: (item) => (item as Trick).id,
+    onValueChange: fn(),
+    orientation: "mixed",
+    value: defaultTricks
+  },
+  render(args) {
+    const [tricks, setTricks] = React.useState(defaultTricks);
+
+    return (
+      <Sortable
+        {...args}
+        getItemLabel={(item) => item.title}
+        getItemValue={(item) => item.id}
+        onValueChange={(value) => {
+          setTricks(value);
+          args.onValueChange(value);
+        }}
+        value={tricks}
+      >
+        <SortableContent className="grid auto-rows-fr grid-cols-3 gap-2.5">
+          {tricks.map((trick) => (
+            <TrickCard asHandle key={trick.id} trick={trick} />
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          {(activeItem) => {
+            const trick = tricks.find((trick) => trick.id === activeItem.value);
+
+            if (!trick) return null;
+
+            return <TrickCard trick={trick} />;
+          }}
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+Playground.test("dragging a card reorders the grid", async ({ args, canvasElement }) => {
+  const items = getSlots(canvasElement, "sortable-item");
+  await dragWithMouse(items[0] as HTMLElement, items[2] as HTMLElement);
+  await waitFor(() => expect(getOrder(canvasElement)).toEqual(["2", "3", "1", "4", "5", "6"]));
+  await expect(args.onValueChange).toHaveBeenCalledOnce();
+});
+
+Playground.test("a mouse move of 5 px starts a drag and shows one overlay copy", async ({ canvasElement }) => {
+  const [item] = getSlots(canvasElement, "sortable-item");
+  const { clientX, clientY } = getCenter(item as HTMLElement);
+
+  fireEvent.mouseDown(item as HTMLElement, { button: 0, clientX, clientY });
+  fireEvent.mouseMove(document, { clientX: clientX + 5, clientY });
+  await waitFor(() => expect(screen.getAllByText("The 900")).toHaveLength(2));
+  await expect(item).toHaveAttribute("data-dragging", "");
+  fireEvent.mouseUp(document, { clientX, clientY });
+  await waitFor(() => expect(screen.getAllByText("The 900")).toHaveLength(1));
+});
+
+Playground.test("a card with asHandle is a focusable button described by the instructions", async ({ canvas }) => {
+  const card = canvas.getByRole("button", { name: /the 900/i });
+  await expect(card).toHaveAttribute("tabindex", "0");
+  await expect(card).toHaveAccessibleDescription(/use the arrow keys to move it/i);
 });
 
 interface SortableItem {
@@ -174,6 +320,49 @@ List.test("renders item descriptions and file sizes", async ({ canvas }) => {
   await expect(canvas.getByText("15.7 MB")).toBeVisible();
 });
 
+List.test("items are focusable buttons and handles are plain elements", async ({ canvasElement }) => {
+  const [item] = getSlots(canvasElement, "sortable-item");
+  await expect(item).toHaveAttribute("role", "button");
+  await expect(item).toHaveAttribute("tabindex", "0");
+  await expect(item).toHaveAttribute("data-dragging", "false");
+
+  const [handle] = getSlots(canvasElement, "sortable-item-handle");
+  await expect(handle?.tagName).toBe("DIV");
+  await expect(handle).not.toHaveAttribute("tabindex");
+  await expect(handle).toHaveAttribute("data-dragging", "false");
+});
+
+List.test("dragging a handle reorders the list", async ({ canvasElement }) => {
+  const handles = getSlots(canvasElement, "sortable-item-handle");
+  await dragWithMouse(handles[0] as HTMLElement, handles[2] as HTMLElement);
+  await waitFor(() => expect(getOrder(canvasElement)).toEqual(["2", "3", "1", "4", "5"]));
+});
+
+List.test("a mouse move under 10 px does not start a drag", async ({ canvasElement }) => {
+  const [root] = getSlots(canvasElement, "sortable");
+  const [handle] = getSlots(canvasElement, "sortable-item-handle");
+  const { clientX, clientY } = getCenter(handle as HTMLElement);
+
+  fireEvent.mouseDown(handle as HTMLElement, { button: 0, clientX, clientY });
+  fireEvent.mouseMove(document, { clientX, clientY: clientY + 8 });
+  await nextFrame();
+  await expect(root).toHaveAttribute("data-dragging", "false");
+
+  fireEvent.mouseMove(document, { clientX, clientY: clientY + 12 });
+  await waitFor(() => expect(root).toHaveAttribute("data-dragging", "true"));
+  fireEvent.mouseUp(document, { clientX, clientY });
+});
+
+List.test("a copy of the dragged item follows the pointer", async ({ canvasElement }) => {
+  const [handle] = getSlots(canvasElement, "sortable-item-handle");
+  const { clientX, clientY } = getCenter(handle as HTMLElement);
+
+  fireEvent.mouseDown(handle as HTMLElement, { button: 0, clientX, clientY });
+  fireEvent.mouseMove(document, { clientX, clientY: clientY + 20 });
+  await waitFor(() => expect(document.querySelectorAll('[data-slot="sortable-item"][data-value="1"]')).toHaveLength(2));
+  fireEvent.mouseUp(document, { clientX, clientY });
+});
+
 interface GridItem {
   id: string;
   title: string;
@@ -293,7 +482,7 @@ export const Grid = meta.story({
             <SortableItem key={item.id} value={item.id}>
               <div
                 className={cn(
-                  "group bg-background hover:bg-accent/50 relative cursor-pointer rounded-md border p-3 transition-colors",
+                  "group bg-background hover:bg-accent/50 relative cursor-pointer rounded border p-3 transition-colors",
                   getItemSize(item.type),
                   "flex min-h-25 flex-col"
                 )}
@@ -441,7 +630,7 @@ export const Nested = meta.story({
                   >
                     {group.values.map((value) => (
                       <SortableItem key={value.id} value={value.id}>
-                        <div className="border-border flex items-center gap-2 rounded-md border p-1.5">
+                        <div className="border-border flex items-center gap-2 rounded border p-1.5">
                           <SortableItemHandle className="text-muted-foreground hover:text-foreground cursor-grab">
                             <GripVerticalIcon className="h-4 w-4" />
                           </SortableItemHandle>
@@ -493,4 +682,419 @@ Nested.test("renders correct number of child items per group", async ({ canvasEl
   const items = canvasElement.querySelectorAll('[data-slot="sortable-item"]');
   // 3 group items + 4 + 3 + 3 = 13 total items
   await expect(items.length).toBe(13);
+});
+
+Nested.test("dragging a value reorders only its own group", async ({ canvasElement }) => {
+  const colors = getSlots(canvasElement, "sortable")[1] as HTMLElement;
+  const handles = getSlots(colors, "sortable-item-handle");
+  await dragWithMouse(handles[0] as HTMLElement, handles[1] as HTMLElement);
+  await waitFor(() => expect(getOrder(colors)).toEqual(["1-2", "1-1", "1-3", "1-4"]));
+  await expect(getOrder(getSlots(canvasElement, "sortable")[2] as HTMLElement)).toEqual(["2-1", "2-2", "2-3"]);
+});
+
+export const CustomMove = meta.story({
+  render() {
+    const [items, setItems] = React.useState<SortableItem[]>(defaultItems);
+    const [lastMove, setLastMove] = React.useState("Nothing moved yet.");
+
+    return (
+      <div className="mx-auto w-full max-w-xl space-y-4 p-6">
+        <Sortable
+          className="space-y-2"
+          getItemValue={(item) => item.id}
+          onMove={({ activeIndex, event, overIndex }) => {
+            setItems(arrayMove(items, activeIndex, overIndex));
+            setLastMove(`Item ${event.active.id} moved from ${activeIndex + 1} to ${overIndex + 1}.`);
+          }}
+          onValueChange={setItems}
+          value={items}
+        >
+          {items.map((item) => (
+            <SortableItem key={item.id} value={item.id}>
+              <SortableItemHandle className="bg-background rounded border p-3 text-sm font-medium">
+                {item.title}
+              </SortableItemHandle>
+            </SortableItem>
+          ))}
+        </Sortable>
+        <p className="text-muted-foreground text-sm">{lastMove}</p>
+      </div>
+    );
+  }
+});
+
+CustomMove.test("onMove receives the event and both indexes", async ({ canvas, canvasElement }) => {
+  const handles = getSlots(canvasElement, "sortable-item-handle");
+  await dragWithMouse(handles[0] as HTMLElement, handles[1] as HTMLElement);
+  await waitFor(() => expect(canvas.getByText("Item 1 moved from 1 to 2.")).toBeVisible());
+  await expect(getOrder(canvasElement)).toEqual(["2", "1", "3", "4", "5"]);
+});
+
+CustomMove.test(
+  "a dropped item that is missing from value moves nothing",
+  {
+    render() {
+      const [moves, setMoves] = React.useState(0);
+
+      return (
+        <>
+          <Sortable
+            getItemValue={(id: string) => id}
+            onMove={() => setMoves(moves + 1)}
+            onValueChange={() => setMoves(moves + 1)}
+            value={["a", "b"]}
+          >
+            {["a", "b", "unknown"].map((id) => (
+              <SortableItem key={id} value={id}>
+                <SortableItemHandle className="p-3">{id}</SortableItemHandle>
+              </SortableItem>
+            ))}
+          </Sortable>
+          <p>Moves: {moves}</p>
+        </>
+      );
+    }
+  },
+  async ({ canvas, canvasElement }) => {
+    const [root] = getSlots(canvasElement, "sortable");
+    const to = getCenter(canvas.getByText("a"));
+
+    fireEvent.mouseDown(canvas.getByText("unknown"), { button: 0, ...getCenter(canvas.getByText("unknown")) });
+    fireEvent.mouseMove(document, to);
+    await waitFor(() => expect(root).toHaveAttribute("data-dragging", "true"));
+    // The first move only starts the drag.
+    fireEvent.mouseMove(document, to);
+    await nextFrame();
+    fireEvent.mouseUp(document, to);
+    await waitFor(() => expect(root).toHaveAttribute("data-dragging", "false"));
+    await expect(canvas.getByText("Moves: 0")).toBeVisible();
+  }
+);
+
+CustomMove.test(
+  "an item keeps moving when it gets its own ref and style",
+  {
+    render() {
+      const [items, setItems] = React.useState(["a", "b", "c"]);
+      const [tagName, setTagName] = React.useState("");
+
+      return (
+        <>
+          <Sortable getItemValue={(id) => id} onValueChange={setItems} value={items}>
+            {items.map((id) => (
+              <SortableItem
+                key={id}
+                ref={(node) => {
+                  if (node) setTagName(node.tagName);
+                }}
+                style={{ paddingTop: 4 }}
+                value={id}
+              >
+                <SortableItemHandle className="p-3">{id}</SortableItemHandle>
+              </SortableItem>
+            ))}
+          </Sortable>
+          <p>Ref: {tagName}</p>
+        </>
+      );
+    }
+  },
+  async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("Ref: DIV")).toBeVisible();
+    await expect(getSlots(canvasElement, "sortable-item")[0]).toHaveStyle({ paddingTop: "4px" });
+
+    await dragWithMouse(canvas.getByText("a"), canvas.getByText("b"));
+    await waitFor(() => expect(getOrder(canvasElement)).toEqual(["b", "a", "c"]));
+  }
+);
+
+const scoredTricks = [
+  { difficulty: "Expert", id: "1", points: 9000, title: "The 900" },
+  { difficulty: "Advanced", id: "2", points: 4000, title: "Indy Backflip" },
+  { difficulty: "Intermediate", id: "3", points: 1500, title: "Pizza Guy" },
+  { difficulty: "Expert", id: "4", points: 5000, title: "360 Varial McTwist" }
+];
+
+export const WithHandle = meta.story({
+  render() {
+    const [tricks, setTricks] = React.useState(scoredTricks);
+
+    return (
+      <Sortable
+        getItemLabel={(item) => item.title}
+        getItemValue={(item) => item.id}
+        onValueChange={setTricks}
+        value={tricks}
+      >
+        <Table className="rounded-none border">
+          <TableHeader>
+            <TableRow className="bg-accent/50">
+              <TableHead className="w-12.5 bg-transparent" />
+              <TableHead className="bg-transparent">Trick</TableHead>
+              <TableHead className="bg-transparent">Difficulty</TableHead>
+              <TableHead className="bg-transparent text-right">Points</TableHead>
+            </TableRow>
+          </TableHeader>
+          <SortableContent asChild>
+            <TableBody>
+              {tricks.map((trick) => (
+                <SortableItem asChild key={trick.id} value={trick.id}>
+                  <TableRow>
+                    <TableCell className="w-12.5">
+                      <SortableItemHandle aria-label={`Reorder ${trick.title}`} asChild>
+                        <Button className="size-8" size="icon" variant="ghost">
+                          <GripVerticalIcon className="h-4 w-4" />
+                        </Button>
+                      </SortableItemHandle>
+                    </TableCell>
+                    <TableCell className="font-medium">{trick.title}</TableCell>
+                    <TableCell className="text-muted-foreground">{trick.difficulty}</TableCell>
+                    <TableCell className="text-muted-foreground text-right">{trick.points}</TableCell>
+                  </TableRow>
+                </SortableItem>
+              ))}
+            </TableBody>
+          </SortableContent>
+        </Table>
+        <SortableOverlay>
+          <div className="bg-primary/10 size-full rounded-none" />
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+WithHandle.test("Tab reaches each handle and rows keep their role", async ({ canvas, canvasElement, userEvent }) => {
+  await userEvent.tab();
+  await expect(canvas.getByRole("button", { name: "Reorder The 900" })).toHaveFocus();
+  await userEvent.tab();
+  await expect(canvas.getByRole("button", { name: "Reorder Indy Backflip" })).toHaveFocus();
+
+  const [row] = getSlots(canvasElement, "sortable-item");
+  await expect(row?.tagName).toBe("TR");
+  await expect(row).not.toHaveAttribute("role");
+  await expect(row).not.toHaveAttribute("tabindex");
+});
+
+WithHandle.test(
+  "Space and the arrow keys move a row, and each step is announced",
+  async ({ canvas, canvasElement, userEvent }) => {
+    canvas.getByRole("button", { name: "Reorder The 900" }).focus();
+
+    await userEvent.keyboard("[Space]");
+    await canvas.findByText(
+      "Grabbed The 900, position 1 of 4. Use the up and down arrow keys to move it, Space or Enter to drop it, or Escape to cancel."
+    );
+    await nextFrame();
+
+    await userEvent.keyboard("[ArrowDown]");
+    await canvas.findByText("The 900, position 2 of 4.");
+
+    await userEvent.keyboard("[Space]");
+    await canvas.findByText("Dropped The 900 at position 2 of 4.");
+    await waitFor(() => expect(getOrder(canvasElement)).toEqual(["2", "1", "3", "4"]));
+  }
+);
+
+WithHandle.test("Escape cancels the move", async ({ canvas, canvasElement, userEvent }) => {
+  canvas.getByRole("button", { name: "Reorder The 900" }).focus();
+
+  await userEvent.keyboard("[Enter]");
+  await canvas.findByText(/^Grabbed The 900/);
+  await nextFrame();
+  await userEvent.keyboard("[ArrowDown]");
+  await canvas.findByText("The 900, position 2 of 4.");
+
+  await userEvent.keyboard("[Escape]");
+  await canvas.findByText("Cancelled. The 900 is back at position 1 of 4.");
+  await expect(getOrder(canvasElement)).toEqual(["1", "2", "3", "4"]);
+});
+
+WithHandle.test("dragging a handle reorders the rows", async ({ canvas, canvasElement }) => {
+  await dragWithMouse(
+    canvas.getByRole("button", { name: "Reorder The 900" }),
+    canvas.getByRole("button", { name: "Reorder Pizza Guy" })
+  );
+  await waitFor(() => expect(getOrder(canvasElement)).toEqual(["2", "3", "1", "4"]));
+});
+
+export const PlaceholderOverlay = meta.story({
+  render() {
+    const [tricks, setTricks] = React.useState(defaultTricks);
+
+    return (
+      <Sortable getItemValue={(item) => item.id} onValueChange={setTricks} orientation="mixed" value={tricks}>
+        <SortableContent className="grid auto-rows-fr grid-cols-3 gap-2.5">
+          {tricks.map((trick) => (
+            <SortableItem asChild asHandle key={trick.id} value={trick.id}>
+              <div className="bg-muted text-foreground flex size-full flex-col gap-1 rounded border p-4 shadow-sm">
+                <div className="text-sm leading-tight font-medium sm:text-base">{trick.title}</div>
+                <span className="text-muted-foreground line-clamp-2 hidden text-sm sm:inline-block">
+                  {trick.description}
+                </span>
+              </div>
+            </SortableItem>
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          <div className="bg-primary/10 size-full rounded" />
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+PlaceholderOverlay.test("the overlay has the size of the dragged card and no copy of it", async ({ canvasElement }) => {
+  const [item] = getSlots(canvasElement, "sortable-item");
+  const { clientX, clientY } = getCenter(item as HTMLElement);
+
+  fireEvent.mouseDown(item as HTMLElement, { button: 0, clientX, clientY });
+  fireEvent.mouseMove(document, { clientX: clientX + 10, clientY });
+  await waitFor(() => expect(document.querySelector(".bg-primary\\/10")).toBeVisible());
+  await expect(document.querySelector<HTMLElement>(".bg-primary\\/10")?.offsetWidth).toBe(item?.offsetWidth);
+  await expect(screen.getAllByText("The 900")).toHaveLength(1);
+  fireEvent.mouseUp(document, { clientX, clientY });
+});
+
+export const PrimitiveValues = meta.story({
+  render() {
+    const [tricks, setTricks] = React.useState(defaultTricks.map((trick) => trick.title));
+
+    return (
+      <Sortable getItemValue={(trick) => trick} onValueChange={setTricks} orientation="mixed" value={tricks}>
+        <SortableContent className="grid grid-cols-3 gap-2.5">
+          {tricks.map((trick) => (
+            <SortableItem asChild asHandle key={trick} value={trick}>
+              <div className="bg-muted flex size-full flex-col items-center justify-center rounded border p-8 text-center shadow-xs">
+                <div className="text-sm leading-tight font-medium sm:text-base">{trick}</div>
+              </div>
+            </SortableItem>
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          {(activeItem) => (
+            <SortableItem asChild value={String(activeItem.value)}>
+              <div className="bg-muted flex size-full flex-col items-center justify-center rounded border p-8 text-center shadow-xs">
+                <div className="text-sm leading-tight font-medium sm:text-base">{activeItem.value}</div>
+              </div>
+            </SortableItem>
+          )}
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+export const HorizontalOrientation = meta.story({
+  render() {
+    const [columns, setColumns] = React.useState(["Name", "Status", "Owner", "Due date"]);
+
+    return (
+      <Sortable getItemValue={(column) => column} onValueChange={setColumns} orientation="horizontal" value={columns}>
+        <SortableContent className="flex gap-2">
+          {columns.map((column) => (
+            <SortableItem
+              asHandle
+              className="bg-background rounded border px-3 py-2 text-sm font-medium"
+              key={column}
+              value={column}
+            >
+              {column}
+            </SortableItem>
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          <div className="bg-primary/10 size-full rounded" />
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+HorizontalOrientation.test("Arrow Right moves an item one place", async ({ canvas, canvasElement, userEvent }) => {
+  canvas.getByRole("button", { name: "Name" }).focus();
+
+  await userEvent.keyboard("[Space]");
+  await canvas.findByText(/^Grabbed Name, position 1 of 4\. Use the left and right arrow keys/);
+  await nextFrame();
+  await userEvent.keyboard("[ArrowRight]");
+  await canvas.findByText("Name, position 2 of 4.");
+  await userEvent.keyboard("[Enter]");
+  await waitFor(() => expect(getOrder(canvasElement)).toEqual(["Status", "Name", "Owner", "Due date"]));
+});
+
+export const DisabledItem = meta.story({
+  render() {
+    const [steps, setSteps] = React.useState(["Build", "Test", "Deploy"]);
+
+    return (
+      <Sortable getItemValue={(step) => step} onValueChange={setSteps} value={steps}>
+        <SortableContent className="mx-auto w-full max-w-sm space-y-2">
+          {steps.map((step) => (
+            <SortableItem
+              className="bg-background flex items-center gap-2 rounded border p-2 text-sm font-medium"
+              disabled={step === "Deploy"}
+              key={step}
+              value={step}
+            >
+              <SortableItemHandle aria-label={`Reorder ${step}`} asChild>
+                <Button size="icon-sm" variant="ghost">
+                  <GripVerticalIcon />
+                </Button>
+              </SortableItemHandle>
+              {step}
+            </SortableItem>
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          <div className="bg-primary/10 size-full rounded" />
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+DisabledItem.test("the handle of a disabled item is disabled", async ({ canvas, canvasElement }) => {
+  await expect(canvas.getByRole("button", { name: "Reorder Deploy" })).toBeDisabled();
+  await expect(canvas.getByRole("button", { name: "Reorder Build" })).toBeEnabled();
+  await expect(getSlots(canvasElement, "sortable-item")[2]).toHaveAttribute("data-disabled", "");
+});
+
+export const FlatCursor = meta.story({
+  render() {
+    const [layers, setLayers] = React.useState(["Header", "Content", "Footer"]);
+
+    return (
+      <Sortable flatCursor getItemValue={(layer) => layer} onValueChange={setLayers} value={layers}>
+        <SortableContent className="mx-auto w-full max-w-sm space-y-2">
+          {layers.map((layer) => (
+            <SortableItem
+              asHandle
+              className="bg-background rounded border px-3 py-2 text-sm font-medium"
+              key={layer}
+              value={layer}
+            >
+              {layer}
+            </SortableItem>
+          ))}
+        </SortableContent>
+        <SortableOverlay>
+          <div className="bg-primary/10 size-full rounded" />
+        </SortableOverlay>
+      </Sortable>
+    );
+  }
+});
+
+FlatCursor.test("the cursor stays the default one, also during a drag", async ({ canvas, canvasElement }) => {
+  const [root] = getSlots(canvasElement, "sortable");
+  const item = canvas.getByRole("button", { name: "Header" });
+  await expect(item).toHaveStyle({ cursor: "default" });
+
+  const { clientX, clientY } = getCenter(item);
+  fireEvent.mouseDown(item, { button: 0, clientX, clientY });
+  fireEvent.mouseMove(document, { clientX, clientY: clientY + 10 });
+  await waitFor(() => expect(root).toHaveAttribute("data-dragging", "true"));
+  await expect(root).not.toHaveStyle({ cursor: "grabbing" });
+  fireEvent.mouseUp(document, { clientX, clientY });
 });
