@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as AlertStories from "./alert.stories";
 
@@ -7,7 +7,9 @@ import * as AlertStories from "./alert.stories";
 <Title>Alert</Title>
 <Subtitle>A callout box with an optional icon, a title and a description.</Subtitle>
 
-<Canvas of={AlertStories.Example} />
+<Canvas of={AlertStories.Playground} />
+
+<Controls of={AlertStories.Playground} />
 
 ## When to use it
 
@@ -25,7 +27,7 @@ Use something else when:
 ## Usage
 
 ```tsx
-import { Alert, AlertDescription, AlertTitle } from "@szum-tech/design-system";
+import { Alert, AlertAction, AlertDescription, AlertTitle, Button } from "@szum-tech/design-system";
 import { CircleAlertIcon } from "lucide-react";
 ```
 
@@ -34,54 +36,158 @@ import { CircleAlertIcon } from "lucide-react";
   <CircleAlertIcon />
   <AlertTitle>Payment failed</AlertTitle>
   <AlertDescription>Check your card details and try again.</AlertDescription>
+  <AlertAction>
+    <Button size="xs" variant="outline">
+      Retry
+    </Button>
+  </AlertAction>
 </Alert>
 ```
 
+- Place the icon directly inside `Alert`. It is 16px unless you give it a `size-*` class.
+- Keep the action short: `Alert` reserves 72px for it, and a wider one covers the text. For more room, set a larger
+  padding on the `Alert`, such as `className="has-data-[slot=alert-action]:pe-28"`.
+
 ## Anatomy
+
+Use the following composition to build an `Alert`:
 
 ```text
 Alert
 ├── (icon)
 ├── AlertTitle
-└── AlertDescription
+├── AlertDescription
+└── AlertAction
 ```
 
 ## Examples
 
+### Stacked Alerts
+
+Several alerts, each with an icon, a title and a description.
+
+<Canvas of={AlertStories.Demo} />
+
 ### Default
 
-<Canvas of={AlertStories.Default} />
+Use the default variant for information that is not an error.
+
+<Canvas of={AlertStories.DefaultVariant} />
 
 ### Destructive
 
-<Canvas of={AlertStories.Destructive} />
+Use `variant="destructive"` for an error or a failed action.
+
+<Canvas of={AlertStories.DestructiveVariant} />
+
+### Action
+
+Use `AlertAction` to put a small button, or a `Badge`, in the top corner.
+
+<Canvas of={AlertStories.WithAction} />
+
+### Icon
+
+Pick an icon that matches the message.
+
+<Canvas of={AlertStories.WithIcon} />
 
 ### Without Icon
 
+Leave the icon out and the text takes the full width.
+
 <Canvas of={AlertStories.WithoutIcon} />
 
-### Icons
-
-<Canvas of={AlertStories.WithDifferentIcons} />
-
 ### Title Only
+
+A title is enough for a message of one sentence.
 
 <Canvas of={AlertStories.TitleOnly} />
 
 ### Description Only
 
+Use a description alone for a message that needs no heading.
+
 <Canvas of={AlertStories.DescriptionOnly} />
+
+### Links and Lists
+
+Links in the title and the description are underlined. The description also takes paragraphs and lists.
+
+<Canvas of={AlertStories.WithLinks} />
 
 ### Long Content
 
+A long title wraps onto more lines. Paragraphs in the description are spaced apart.
+
 <Canvas of={AlertStories.LongContent} />
+
+### Custom Colors
+
+Set other colours with semantic tokens in `className`, here the `warning` ones.
+
+<Canvas of={AlertStories.CustomColors} />
+
+### Inside a Card
+
+Place the alert above the content it concerns.
+
+<Canvas of={AlertStories.InsideCard} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent. The icon moves to the right and the action to the left.
+
+<Canvas of={AlertStories.RightToLeft} />
 
 ## API Reference
 
-`Alert` also accepts the props of a native `div`.
+Pick a part's tab for its props.
 
 <ArgTypes of={AlertStories} />
+
+### Alert
+
+The box. Renders a `div` with `role="alert"` and accepts all its props.
+
+### AlertTitle
+
+The heading of the message. Renders a `div` and accepts all its props.
+
+### AlertDescription
+
+The body of the message, in a muted colour. Renders a `div` and accepts all its props.
+
+### AlertAction
+
+A slot for a button in the top corner. Renders a `div` and accepts all its props.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"alert"</code>, <code>"alert-title"</code>, <code>"alert-description"</code> or <code>"alert-action"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "destructive"</code> on <code>Alert</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
 `Alert` has `role="alert"`, so a screen reader announces it when it appears.
+
+- An alert that is already there when the page loads may not be announced.
+- Say in the text what the colour and the icon mean, such as "Payment failed". The colour alone is not announced.
+- `AlertTitle` is not a heading. Put an `h2`–`h6` inside it when the alert belongs in the page outline.
+- `Alert` does not move focus and has no keyboard interactions of its own.

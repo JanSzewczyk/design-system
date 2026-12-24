@@ -19,5 +19,13 @@ export type AlertProps = React.ComponentProps<"div"> & {
  * @summary Shows a message the user should notice next to the content it concerns, such as an error or a warning.
  */
 export function Alert({ className, variant = "default", ...props }: AlertProps) {
-  return <div className={cn(alertVariants({ variant }), className)} data-slot="alert" role="alert" {...props} />;
+  return (
+    <div
+      className={cn(alertVariants({ variant }), className)}
+      data-slot="alert"
+      data-variant={variant}
+      role="alert"
+      {...props}
+    />
+  );
 }
