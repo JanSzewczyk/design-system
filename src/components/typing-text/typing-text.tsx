@@ -1,4 +1,11 @@
-import { type MotionProps, motion, type UseInViewOptions, useInView, type Variants } from "motion/react";
+import {
+  type MotionProps,
+  motion,
+  type UseInViewOptions,
+  useInView,
+  useReducedMotion,
+  type Variants
+} from "motion/react";
 import * as React from "react";
 import { cn } from "~/utils";
 
@@ -71,35 +78,65 @@ const animationVariants: Record<TypingTextAnimationVariant, Variants> = {
 };
 
 export type TypingTextProps = Omit<MotionProps, "children"> & {
-  /** Text to animate */
+  /** Text to type. Ignored when `texts` has items. */
   text?: string;
-  /** Array of texts to cycle through */
+  /** Texts to type one after another. Set `loop` as well: without it, only the first text is typed. */
   texts?: string[];
-  /** Typing speed in milliseconds */
+  /**
+   * Time between two characters, in milliseconds.
+   * @default 100
+   */
   speed?: number;
-  /** Delay before starting animation */
+  /**
+   * Time before typing starts, in milliseconds.
+   * @default 0
+   */
   delay?: number;
-  /** Whether to show cursor */
+  /**
+   * Shows a blinking cursor after the text.
+   * @default true
+   */
   showCursor?: boolean;
-  /** Cursor character */
+  /**
+   * Character used as the cursor.
+   * @default "|"
+   */
   cursor?: string;
-  /** Cursor className */
+  /**
+   * Classes for the cursor.
+   * @default ""
+   */
   cursorClassName?: string;
-  /** Whether to loop through texts */
+  /**
+   * Cycles through `texts` without end. Has no effect with a single text.
+   * @default false
+   */
   loop?: boolean;
-  /** Pause duration between loops */
+  /**
+   * Time each text stays before the next one starts in a loop, in milliseconds.
+   * @default 2000
+   */
   pauseDuration?: number;
-  /** Custom className */
+  /** Classes for the root element. */
   className?: string;
-  /** Callback when typing completes */
+  /** Called each time a text is fully typed. Pass a stable function: a new one after typing is called again. */
   onComplete?: () => void;
-  /** Whether to start animation when component enters viewport */
+  /**
+   * Waits until the text is in the viewport. Set `false` to start on mount.
+   * @default true
+   */
   startOnView?: boolean;
-  /** Whether to animate only once */
+  /**
+   * Plays the entrance only the first time the text enters the viewport. Typing never restarts.
+   * @default false
+   */
   once?: boolean;
-  /** The animation preset to use */
+  /**
+   * Entrance of the whole text. Slide and scale presets need `className="inline-block"` or a flex or grid parent.
+   * @default "fadeIn"
+   */
   animation?: TypingTextAnimationVariant;
-  /** Margin for in-view detection (rootMargin) */
+  /** Margin around the viewport used to decide when typing starts, such as `"-100px"`. */
   inViewMargin?: UseInViewOptions["margin"];
 };
 
@@ -128,6 +165,7 @@ export function TypingText({
 }: TypingTextProps) {
   const ref = React.useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { margin: inViewMargin as UseInViewOptions["margin"], once });
+  const shouldReduceMotion = useReducedMotion();
   const [hasAnimated, setHasAnimated] = React.useState(false);
   const [displayText, setDisplayText] = React.useState("");
   const [currentIndex, setCurrentIndex] = React.useState(0);
@@ -139,6 +177,7 @@ export function TypingText({
 
   const textArray = texts && texts.length > 0 ? texts : [text];
   const currentText = textArray[currentTextIndex] ?? "";
+  const isTyped = displayText === currentText;
 
   React.useEffect(() => {
     if (!shouldStart) return;
@@ -154,10 +193,15 @@ export function TypingText({
     if (!isTyping) return;
 
     if (currentIndex < currentText.length) {
-      const timeout = setTimeout(() => {
-        setDisplayText(currentText.slice(0, currentIndex + 1));
-        setCurrentIndex(currentIndex + 1);
-      }, speed);
+      // Reduced motion: the whole text appears in one step
+      const nextIndex = shouldReduceMotion ? currentText.length : currentIndex + 1;
+      const timeout = setTimeout(
+        () => {
+          setDisplayText(currentText.slice(0, nextIndex));
+          setCurrentIndex(nextIndex);
+        },
+        shouldReduceMotion ? 0 : speed
+      );
 
       return () => clearTimeout(timeout);
     } else {
@@ -174,7 +218,7 @@ export function TypingText({
         return () => clearTimeout(timeout);
       }
     }
-  }, [currentIndex, currentText, isTyping, speed, loop, texts, pauseDuration, onComplete]);
+  }, [currentIndex, currentText, isTyping, speed, loop, texts, pauseDuration, onComplete, shouldReduceMotion]);
 
   // Use the selected animation variant
   const selectedVariants = animationVariants[animation];
@@ -184,6 +228,7 @@ export function TypingText({
     <MotionComponent
       animate={startOnView ? undefined : "show"}
       className={cn("whitespace-pre-wrap", className)}
+      data-animation={animation}
       data-slot="typing-text"
       exit="exit"
       initial="hidden"
@@ -192,13 +237,18 @@ export function TypingText({
       viewport={{ once }}
       whileInView={startOnView ? "show" : undefined}
       {...props}
+      {...(shouldReduceMotion && { transition: { duration: 0 } })}
     >
-      <span style={{ alignItems: "center", display: "inline-flex" }}>
+      {/* Screen readers get the whole text while it is being typed */}
+      {!isTyped && <span className="sr-only">{currentText}</span>}
+      <span aria-hidden={!isTyped || undefined} style={{ alignItems: "center", display: "inline-flex" }}>
         {displayText}
         {showCursor && (
           <motion.span
-            animate="blinking"
+            animate={shouldReduceMotion ? undefined : "blinking"}
+            aria-hidden="true"
             className={cn("text-foreground ms-1 inline-block w-px font-normal select-none", cursorClassName)}
+            data-slot="typing-text-cursor"
             variants={cursorVariants}
           >
             {cursor}
