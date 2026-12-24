@@ -1,0 +1,151 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { TypingText } from "./index";
+import * as TypingTextStories from "./typing-text.stories";
+
+<Meta of={TypingTextStories} />
+
+<Title>Typing Text</Title>
+<Subtitle>Text that appears as if typed, character by character, with an optional cursor.</Subtitle>
+
+<Canvas of={TypingTextStories.Playground} />
+
+<Controls of={TypingTextStories.Playground} />
+
+## When to use it
+
+- To draw attention to one short headline on a landing or marketing page.
+- To cycle through a few short endings of the same sentence, such as the audiences of a product.
+
+Use something else when:
+
+- One word in a sentence changes and typing would be too slow — use a `WordRotate`.
+- The value is a number that counts up — use a `CountingNumber`.
+- Content is loading — use a `Skeleton` or a `Spinner`.
+- The user has to read or act on the message right away — use an `Alert`.
+- The text is a paragraph — render it as plain text.
+
+## Usage
+
+```tsx
+import { TypingText } from "@szum-tech/design-system";
+```
+
+```tsx
+<TypingText text="Your report is ready" />
+```
+
+Pass one text in `text`, or several in `texts` together with `loop`. Without `loop`, only the first of the `texts` is
+typed.
+
+`TypingText` renders a `span`, so put it inside the element that gives the text its meaning:
+
+```tsx
+<h1>
+  <TypingText text="Build something amazing" />
+</h1>
+```
+
+Keep `texts` and `onComplete` stable when the parent re-renders: define them outside the component, or use `useMemo` and
+`useCallback`. A new `texts` array restarts the pause between texts, and a new `onComplete` is called again after typing
+has ended.
+
+To type a different text, change the `key`. Changing `text` alone does not restart the typing:
+
+```tsx
+<TypingText key={message} text={message} />
+```
+
+## Examples
+
+### Fast
+
+Lower `speed` to type faster. It is the time between two characters, in milliseconds.
+
+<Canvas of={TypingTextStories.Fast} />
+
+### Slow
+
+Raise `speed` to type slower. `cursor` sets the cursor character and `cursorClassName` its classes.
+
+<Canvas of={TypingTextStories.Slow} />
+
+### Looping Texts
+
+Pass `texts` and `loop` to type one text after another. `pauseDuration` sets how long each one stays.
+
+<Canvas of={TypingTextStories.LoopingTexts} />
+
+### In a Heading
+
+Type only the part of a sentence that changes.
+
+<Canvas of={TypingTextStories.InHeading} />
+
+### Without Cursor
+
+Set `showCursor={false}` to type without a cursor.
+
+<Canvas of={TypingTextStories.WithoutCursor} />
+
+### Animation Presets
+
+`animation` sets how the whole text enters while its first characters are typed. The root is an inline element, which
+the browser does not move or scale, so give it `className="inline-block"` for the slide and scale presets. Without it,
+they only fade in.
+
+<Canvas of={TypingTextStories.AnimationPresets} />
+
+### Delayed
+
+Set `delay` to wait before typing starts.
+
+<Canvas of={TypingTextStories.Delayed} />
+
+### Starts In View
+
+Typing starts when the text enters the viewport. Set `startOnView={false}` to start on mount.
+
+<Canvas of={TypingTextStories.StartsInView} />
+
+### Completion Callback
+
+`onComplete` is called when the last character is typed; in a loop, after each text.
+
+<Canvas of={TypingTextStories.CompletionCallback} />
+
+## API Reference
+
+`TypingText` also accepts the motion props of a `motion.span`.
+
+<ArgTypes of={TypingText} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"typing-text"</code> on the root, <code>"typing-text-cursor"</code> on the cursor</td>
+    </tr>
+    <tr>
+      <td><code>data-animation</code></td>
+      <td>The value of <code>animation</code>, on the root</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+- Screen readers get the whole current text from the start, not the part typed so far. The cursor is hidden from them.
+- Changes in a loop are not announced. A screen reader reads the text that is current when the user reaches it, so do not
+  put information in `texts` that appears nowhere else.
+- When the user prefers reduced motion, the whole text appears at once after `delay`, without the entrance animation, and
+  the cursor does not blink. A loop still replaces the texts.
+- A loop has no pause control. Avoid it next to content that the user has to read.
