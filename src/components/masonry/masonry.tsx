@@ -37,11 +37,13 @@ export type MasonryProps = React.ComponentProps<"div"> & {
    */
   itemHeight?: number;
   /**
-   * The width in pixels assumed on the server, where it cannot be measured.
+   * The window width in pixels to start from on the server. It has no effect on the output at present: items are rendered
+   * only after mount, when the real width is known.
    */
   defaultWidth?: number;
   /**
-   * The height in pixels assumed on the server, where it cannot be measured.
+   * The window height in pixels to start from on the server. It has no effect on the output at present: items are rendered
+   * only after mount, when the real height is known.
    */
   defaultHeight?: number;
   /**
@@ -66,6 +68,7 @@ export type MasonryProps = React.ComponentProps<"div"> & {
   linear?: boolean;
   /**
    * Leaves out the outer `div` and puts the props of the masonry on the element that holds the items.
+   * That element then takes its height from its parent, so give the parent a height.
    * @default false
    */
   asChild?: boolean;
