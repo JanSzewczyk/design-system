@@ -1,281 +1,267 @@
 import { expect, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { WordRotate } from "~/components";
+
+import { WordRotate, type WordRotateAnimationStyle } from "./index";
+
+const animationStyles: WordRotateAnimationStyle[] = ["fade", "slide-up", "slide-down", "scale", "flip"];
+
+const words = ["Beautiful", "Performant", "Animated", "Customizable", "Accessible"];
 
 const meta = preview.meta({
   argTypes: {
-    animationStyle: {
-      control: "select",
-      description: "Animation style for word transitions",
-      options: ["fade", "slide-up", "slide-down", "scale", "flip"],
-      table: {
-        defaultValue: { summary: "fade" }
-      }
-    },
-    className: {
-      control: "text",
-      description: "Custom className for word"
-    },
-    containerClassName: {
-      control: "text",
-      description: "Custom className for container"
-    },
-    duration: {
-      control: { max: 5000, min: 500, type: "number" },
-      description: "Duration in ms each word is visible",
-      table: {
-        defaultValue: { summary: "1500" }
-      }
-    },
-    loop: {
-      control: "boolean",
-      description: "Whether to loop through words",
-      table: {
-        defaultValue: { summary: "true" }
-      }
-    },
-    once: {
-      control: "boolean",
-      description: "Whether to animate only once",
-      table: {
-        defaultValue: { summary: "false" }
-      }
-    },
-    pauseDuration: {
-      control: { max: 2000, min: 0, type: "number" },
-      description: "Duration in ms between word transitions",
-      table: {
-        defaultValue: { summary: "300" }
-      }
-    },
-    startOnView: {
-      control: "boolean",
-      description: "Whether to start animation when component enters viewport",
-      table: {
-        defaultValue: { summary: "true" }
-      }
-    },
-    words: {
-      control: "object",
-      description: "Array of words to rotate through"
-    }
+    animationStyle: { control: "select", options: animationStyles },
+    className: { control: "text" },
+    containerClassName: { control: "text" },
+    duration: { control: { max: 5000, min: 500, step: 100, type: "number" } },
+    inViewMargin: { control: "text" },
+    loop: { control: "boolean" },
+    once: { control: "boolean" },
+    pauseDuration: { control: { max: 2000, min: 0, step: 50, type: "number" } },
+    startOnView: { control: "boolean" },
+    words: { control: "object" }
   },
   component: WordRotate,
-  tags: ["autodocs"],
-  title: "Components/WordRotate"
+  tags: ["new", "!autodocs"],
+  title: "Components/Word Rotate"
 });
 
-export const Default = meta.story({
+/** Waits a fixed time. Only for checks that something does not happen, which no condition can signal. */
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export const Playground = meta.story({
   args: {
-    startOnView: false,
-    words: ["Hello", "World", "React", "TypeScript"]
+    animationStyle: "fade",
+    className: "text-3xl font-bold text-primary",
+    duration: 1200,
+    loop: true,
+    pauseDuration: 500,
+    words
   },
-  play: async ({ canvas }) => {
-    const wordRotate = canvas.getByText("Hello", { selector: '[data-slot="word-rotate"] span' });
-    await expect(wordRotate).toBeInTheDocument();
+  render(args) {
+    return <WordRotate {...args} />;
+  }
+});
+
+Playground.test("Shows the words one after another", async ({ canvas }) => {
+  await expect(canvas.getByText(words[0])).toBeInTheDocument();
+  await expect(await canvas.findByText(words[1], undefined, { timeout: 4000 })).toBeInTheDocument();
+  await expect(canvas.queryByText(words[0])).not.toBeInTheDocument();
+});
+
+Playground.test("Sets the data attributes on the container", async ({ canvas }) => {
+  const container = canvas.getByText(words[0]).parentElement;
+  await expect(container).toHaveAttribute("data-slot", "word-rotate");
+  await expect(container).toHaveAttribute("data-animation-style", "fade");
+});
+
+export const SlideUp = meta.story({
+  args: {
+    animationStyle: "slide-up",
+    className: "text-3xl font-bold text-primary",
+    duration: 1200,
+    loop: true,
+    pauseDuration: 500,
+    words
+  },
+  render(args) {
+    return <WordRotate {...args} />;
+  }
+});
+
+export const Flip = meta.story({
+  args: {
+    animationStyle: "flip",
+    className: "text-3xl font-bold text-primary",
+    duration: 1100,
+    loop: true,
+    pauseDuration: 250,
+    words
+  },
+  render(args) {
+    return <WordRotate {...args} />;
+  }
+});
+
+export const Scale = meta.story({
+  args: {
+    animationStyle: "scale",
+    className: "text-3xl font-bold text-primary",
+    duration: 1200,
+    loop: true,
+    pauseDuration: 500,
+    words
+  },
+  render(args) {
+    return <WordRotate {...args} />;
   }
 });
 
 export const AnimationStyles = meta.story({
-  render: () => (
-    <div className="space-y-6">
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Fade (default)</p>
-        <WordRotate animationStyle="fade" startOnView={false} words={["Fade", "Animation", "Style"]} />
+  render() {
+    return (
+      <div className="flex flex-col gap-6">
+        {animationStyles.map((animationStyle) => (
+          <div className="flex flex-col gap-1" key={animationStyle}>
+            <p className="text-muted-foreground text-sm">{animationStyle}</p>
+            <WordRotate animationStyle={animationStyle} className="text-2xl font-bold" words={words} />
+          </div>
+        ))}
       </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Slide Up</p>
-        <WordRotate animationStyle="slide-up" startOnView={false} words={["Slide", "Up", "Animation"]} />
-      </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Slide Down</p>
-        <WordRotate animationStyle="slide-down" startOnView={false} words={["Slide", "Down", "Animation"]} />
-      </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Scale</p>
-        <WordRotate animationStyle="scale" startOnView={false} words={["Scale", "Animation", "Effect"]} />
-      </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Flip</p>
-        <WordRotate animationStyle="flip" startOnView={false} words={["Flip", "Animation", "3D"]} />
-      </div>
-    </div>
-  )
-});
-
-export const CustomDuration = meta.story({
-  render: () => (
-    <div className="space-y-6">
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Fast (500ms)</p>
-        <WordRotate duration={500} pauseDuration={100} startOnView={false} words={["Fast", "Quick", "Rapid"]} />
-      </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Normal (1500ms)</p>
-        <WordRotate duration={1500} startOnView={false} words={["Normal", "Standard", "Default"]} />
-      </div>
-      <div>
-        <p className="text-muted-foreground mb-2 text-sm">Slow (3000ms)</p>
-        <WordRotate duration={3000} startOnView={false} words={["Slow", "Relaxed", "Calm"]} />
-      </div>
-    </div>
-  )
-});
-
-export const NoLoop = meta.story({
-  args: {
-    duration: 1000,
-    loop: false,
-    startOnView: false,
-    words: ["First", "Second", "Third", "Final"]
+    );
   }
 });
 
-export const HeroSection = meta.story({
-  render: () => (
-    <div className="bg-app-background flex min-h-64 flex-col items-center justify-center rounded-lg p-8">
-      <h1 className="text-4xl font-bold">
-        <span>Build </span>
+export const InHeading = meta.story({
+  render() {
+    return (
+      <h2 className="text-center text-4xl font-bold">
+        Build{" "}
         <WordRotate
           animationStyle="slide-up"
           className="text-primary"
-          startOnView={false}
           words={["amazing", "beautiful", "powerful", "modern"]}
-        />
-        <span> apps</span>
-      </h1>
-    </div>
-  )
-});
-
-export const RoleRotator = meta.story({
-  play: async ({ canvas }) => {
-    await waitFor(
-      async () => {
-        await expect(canvas.getByText(/Developer|Designer|Creator|Problem/)).toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
-  },
-  render: () => (
-    <div className="text-2xl font-bold">
-      <span>I am a </span>
-      <WordRotate
-        animationStyle="flip"
-        className="text-primary"
-        duration={2000}
-        startOnView={false}
-        words={["Developer", "Designer", "Creator", "Problem Solver"]}
-      />
-    </div>
-  )
-});
-
-export const TechStack = meta.story({
-  render: () => (
-    <div className="flex flex-col items-center gap-4">
-      <p className="text-muted-foreground text-sm">Built with</p>
-      <div className="text-3xl font-bold">
-        <WordRotate
-          animationStyle="scale"
-          duration={1500}
-          startOnView={false}
-          words={["React", "TypeScript", "Tailwind", "Radix UI"]}
-        />
-      </div>
-    </div>
-  )
-});
-
-export const GradientText = meta.story({
-  render: () => (
-    <div className="text-4xl font-bold">
-      <WordRotate
-        animationStyle="fade"
-        className="bg-linear-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent"
-        startOnView={false}
-        words={["Innovative", "Creative", "Dynamic", "Inspiring"]}
-      />
-    </div>
-  )
-});
-
-export const CallToAction = meta.story({
-  render: () => (
-    <div className="bg-app-background rounded-lg p-8 text-center">
-      <h2 className="mb-4 text-3xl font-bold">
-        <WordRotate animationStyle="slide-up" startOnView={false} words={["Start", "Create", "Build", "Launch"]} />
-        <span> your project today</span>
+        />{" "}
+        apps
       </h2>
-      <p className="text-muted-foreground">Join thousands of developers building with our design system</p>
-    </div>
-  )
-});
-
-export const Features = meta.story({
-  render: () => (
-    <div className="space-y-2 text-lg">
-      <div className="flex items-center gap-2">
-        <span className="text-primary">*</span>
-        <WordRotate animationStyle="fade" startOnView={false} words={["Fast", "Performant", "Optimized"]} />
-        <span>performance</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-primary">*</span>
-        <WordRotate animationStyle="fade" startOnView={false} words={["Beautiful", "Modern", "Clean"]} />
-        <span>design</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-primary">*</span>
-        <WordRotate animationStyle="fade" startOnView={false} words={["Accessible", "Inclusive", "Universal"]} />
-        <span>components</span>
-      </div>
-    </div>
-  )
-});
-
-export const SlideUpAnimation = meta.story({
-  args: {
-    animationStyle: "slide-up",
-    startOnView: false,
-    words: ["Slide", "Up", "Animation", "Demo"]
+    );
   }
 });
 
-export const FlipAnimation = meta.story({
-  args: {
-    animationStyle: "flip",
-    startOnView: false,
-    words: ["Flip", "3D", "Effect", "Cool"]
+export const WithScreenReaderText = meta.story({
+  render() {
+    return (
+      <h2 className="text-center text-4xl font-bold">
+        Build <span className="sr-only">fast, accessible and modern</span>
+        <WordRotate
+          animationStyle="slide-up"
+          aria-hidden="true"
+          className="text-primary"
+          words={["fast", "accessible", "modern"]}
+        />{" "}
+        apps
+      </h2>
+    );
   }
 });
 
-export const DataSlotAttribute = meta.story({
+WithScreenReaderText.test("The heading keeps the same name when the word changes", async ({ canvas }) => {
+  const name = "Build fast, accessible and modern apps";
+  await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
+  await canvas.findByText("accessible", undefined, { timeout: 4000 });
+  await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
+});
+
+export const Durations = meta.story({
+  render() {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <p className="text-muted-foreground text-sm">500 ms, 100 ms between words</p>
+          <WordRotate className="text-2xl font-bold" duration={500} pauseDuration={100} words={words} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="text-muted-foreground text-sm">1500 ms, 300 ms between words</p>
+          <WordRotate className="text-2xl font-bold" words={words} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="text-muted-foreground text-sm">3000 ms, 300 ms between words</p>
+          <WordRotate className="text-2xl font-bold" duration={3000} words={words} />
+        </div>
+      </div>
+    );
+  }
+});
+
+export const WithoutLoop = meta.story({
   args: {
-    startOnView: false,
-    words: ["Testing", "Data", "Slot"]
+    className: "text-3xl font-bold",
+    duration: 800,
+    loop: false,
+    pauseDuration: 200,
+    words: ["Plan", "Build", "Ship"]
   },
-  play: async ({ canvas }) => {
-    const wordRotate = canvas.getByText("Testing").closest('[data-slot="word-rotate"]');
-    await expect(wordRotate).toHaveAttribute("data-slot", "word-rotate");
+  render(args) {
+    return <WordRotate {...args} />;
   }
 });
 
-export const CustomStyling = meta.story({
+WithoutLoop.test("Stops at the last word", async ({ args, canvas }) => {
+  const lastWord = args.words[args.words.length - 1];
+  await canvas.findByText(lastWord, undefined, { timeout: 5000 });
+  await wait(2500);
+  await waitFor(() => expect(canvas.getByText(lastWord)).toHaveStyle({ opacity: "1" }));
+});
+
+export const StartsInView = meta.story({
+  args: {
+    className: "font-bold text-primary",
+    duration: 800,
+    pauseDuration: 600,
+    startOnView: true,
+    words: ["faster", "simpler", "clearer"]
+  },
+  render(args) {
+    return (
+      <section aria-label="Release notes" className="h-48 w-80 overflow-y-auto rounded border p-4" tabIndex={0}>
+        <p className="text-muted-foreground h-72 text-sm">Scroll down to start the rotation.</p>
+        <p className="text-2xl">
+          Now even <WordRotate {...args} />
+        </p>
+      </section>
+    );
+  }
+});
+
+StartsInView.test("Waits until it is in the viewport", async ({ args, canvas }) => {
+  await wait(2000);
+  await expect(canvas.getByText(args.words[0])).toBeInTheDocument();
+
+  const region = canvas.getByRole("region", { name: "Release notes" });
+  region.scrollTop = region.scrollHeight;
+  await expect(await canvas.findByText(args.words[1], undefined, { timeout: 5000 })).toBeInTheDocument();
+});
+
+StartsInView.test("Shows the word again after leaving the viewport during a transition", async ({ args, canvas }) => {
+  const region = canvas.getByRole("region", { name: "Release notes" });
+  const word = canvas.getByText(args.words[0]);
+  await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
+
+  region.scrollTop = region.scrollHeight;
+  await waitFor(() => expect(word).toHaveStyle({ opacity: "0" }), { interval: 20, timeout: 3000 });
+  region.scrollTop = 0;
+
+  await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
+  await expect(word).toBeInTheDocument();
+});
+
+export const ChangesOnce = meta.story({
+  args: {
+    className: "text-3xl font-bold",
+    duration: 800,
+    once: true,
+    pauseDuration: 200,
+    words: ["Draft", "Published", "Archived"]
+  },
+  render(args) {
+    return <WordRotate {...args} />;
+  }
+});
+
+ChangesOnce.test("Changes the word one time and stops", async ({ args, canvas }) => {
+  await canvas.findByText(args.words[1], undefined, { timeout: 4000 });
+  await wait(2500);
+  await expect(canvas.getByText(args.words[1])).toBeInTheDocument();
+});
+
+export const CustomClassNames = meta.story({
   args: {
     className: "font-mono text-2xl tracking-wider",
-    containerClassName: "bg-gray-900 px-4 py-2 rounded-lg",
-    startOnView: false,
-    words: ["Custom", "Styled", "Words"]
-  }
-});
-
-export const QuickTransitions = meta.story({
-  args: {
-    animationStyle: "slide-up",
-    duration: 800,
-    pauseDuration: 150,
-    startOnView: false,
-    words: ["Quick", "Fast", "Rapid", "Swift"]
+    containerClassName: "bg-muted rounded px-4 py-2",
+    words: ["npm install", "npm run dev", "npm run build"]
+  },
+  render(args) {
+    return <WordRotate {...args} />;
   }
 });
