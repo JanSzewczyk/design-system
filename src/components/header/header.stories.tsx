@@ -110,9 +110,11 @@ FullVariant.test("Exposes the variant as a data attribute", async ({ canvas }) =
   await expect(canvas.getByRole("banner")).toHaveAttribute("data-variant", "full");
 });
 
-FullVariant.test("Does not limit the width of the content", async ({ canvas }) => {
+FullVariant.test("Lets the content fill the header, with padding at the edges", async ({ canvas }) => {
   const content = canvas.getByRole("banner").firstElementChild;
   await expect(content).toHaveStyle({ maxWidth: "none" });
+  await expect(content).not.toHaveStyle({ paddingLeft: "0px" });
+  await expect(content).not.toHaveStyle({ paddingRight: "0px" });
 });
 
 export const StickyOnScroll = meta.story({
