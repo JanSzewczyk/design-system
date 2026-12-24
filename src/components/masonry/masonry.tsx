@@ -62,7 +62,8 @@ export type MasonryProps = React.ComponentProps<"div"> & {
    */
   fallback?: React.ReactNode;
   /**
-   * Places items in order from left to right instead of putting each one in the shortest column.
+   * Prefers to place items in order from left to right. An item still goes to the shortest column when its own column is
+   * already much taller.
    * @default false
    */
   linear?: boolean;
