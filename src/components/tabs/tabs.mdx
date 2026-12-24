@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as TabsStories from "./tabs.stories";
 
@@ -7,7 +7,9 @@ import * as TabsStories from "./tabs.stories";
 <Title>Tabs</Title>
 <Subtitle>A set of panels shown one at a time, chosen from a list of tabs.</Subtitle>
 
-<Canvas of={TabsStories.TabsStory} />
+<Canvas of={TabsStories.Playground} />
+
+<Controls of={TabsStories.Playground} />
 
 ## When to use it
 
@@ -38,12 +40,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@szum-tech/design-syst
 </Tabs>
 ```
 
+Give each `TabsTrigger` the `value` of its `TabsContent`. Set `defaultValue`, or no panel is shown until the user picks
+a tab.
+
 ## Anatomy
+
+Use the following composition to build `Tabs`:
 
 ```text
 Tabs
 ├── TabsList
+│   ├── TabsTrigger
 │   └── TabsTrigger
+├── TabsContent
 └── TabsContent
 ```
 
@@ -61,20 +70,151 @@ Tabs
 
 <Canvas of={TabsStories.VerticalOrientation} />
 
+### Vertical Line
+
+In a vertical list, `variant="line"` draws the line at the side of the active tab.
+
+<Canvas of={TabsStories.VerticalLine} />
+
 ### Disabled Tab
+
+`disabled` on a `TabsTrigger` dims it and stops the user from activating it.
 
 <Canvas of={TabsStories.WithDisabled} />
 
 ### With Icons
 
+Put the icon before the label. Icons are 16px unless you give them a `size-*` class.
+
 <Canvas of={TabsStories.WithIcons} />
+
+### Controlled
+
+Set `value` and `onValueChange` to switch tabs from your own code.
+
+<Canvas of={TabsStories.Controlled} />
+
+### Manual Activation
+
+With `activationMode="manual"` the arrow keys only move focus, and <kbd>Enter</kbd> or <kbd>Space</kbd> shows the panel.
+Use it when showing a panel is slow, such as when it loads data.
+
+<Canvas of={TabsStories.ManualActivation} />
+
+### Right to Left
+
+Set `dir="rtl"` on `Tabs` itself: a `dir` on a parent element is not read.
+
+<Canvas of={TabsStories.RightToLeft} />
+
+The line of a vertical list moves to the left side.
+
+<Canvas of={TabsStories.RightToLeftVerticalLine} />
 
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={TabsStories} />
+
+### Tabs
+
+The root. It holds which tab is active. Renders a `div`.
+
+### TabsList
+
+The row or column of tabs. Renders a `div`.
+
+### TabsTrigger
+
+The button that shows its panel, matched by `value`. Renders a `button`.
+
+### TabsContent
+
+One panel. Renders a `div`, which stays in the page empty and hidden while its tab is inactive.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"tabs"</code>, <code>"tabs-list"</code>, <code>"tabs-trigger"</code>, <code>"tabs-content"</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "line"</code> on the list</td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"active" | "inactive"</code> on the trigger and content</td>
+    </tr>
+    <tr>
+      <td><code>data-orientation</code></td>
+      <td><code>"horizontal" | "vertical"</code> on every part</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Set on a disabled trigger</td>
+    </tr>
+    <tr>
+      <td><code>data-icon</code></td>
+      <td><code>"inline-start" | "inline-end"</code>: you set it on an icon to tighten the padding on its side</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
-Built on the Radix UI Tabs primitive with the `tablist`, `tab` and `tabpanel` roles. Arrow keys move between
-tabs, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last tab, and <kbd>Tab</kbd> moves into the active
-panel.
+Built on the Radix UI Tabs primitive with the `tablist`, `tab` and `tabpanel` roles. The active tab has
+`aria-selected="true"`, and each panel takes its name from its tab.
+
+- Give `TabsList` an `aria-label` when the page has more than one set of tabs.
+- Give an icon-only `TabsTrigger` an `aria-label`.
+- The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> skip disabled tabs.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the active tab, then to its panel.</td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Right</kbd> / <kbd>Arrow Left</kbd></td>
+      <td>
+        Moves focus to the next or previous tab, activates it and wraps around at the ends. In right-to-left, the
+        direction is reversed.
+      </td>
+    </tr>
+    <tr>
+      <td><kbd>Arrow Down</kbd> / <kbd>Arrow Up</kbd></td>
+      <td>
+        Does the same when <code>orientation="vertical"</code>, in place of the left and right arrows.
+      </td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>Moves focus to the first or last tab and activates it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>Activates the focused tab. Needed only with <code>activationMode="manual"</code>.</td>
+    </tr>
+  </tbody>
+</table>
