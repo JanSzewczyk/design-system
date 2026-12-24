@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as DropdownMenuStories from "./dropdown-menu.stories";
 
@@ -7,7 +7,9 @@ import * as DropdownMenuStories from "./dropdown-menu.stories";
 <Title>Dropdown Menu</Title>
 <Subtitle>A menu of actions or options that opens from a trigger.</Subtitle>
 
-<Canvas of={DropdownMenuStories.Basic} />
+<Canvas of={DropdownMenuStories.Playground} />
+
+<Controls of={DropdownMenuStories.Playground} />
 
 ## When to use it
 
@@ -28,6 +30,7 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -41,37 +44,66 @@ import {
     <Button variant="outline">Open</Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent>
-    <DropdownMenuLabel>My Account</DropdownMenuLabel>
-    <DropdownMenuItem>Profile</DropdownMenuItem>
-    <DropdownMenuItem>Settings</DropdownMenuItem>
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>My Account</DropdownMenuLabel>
+      <DropdownMenuItem>Profile</DropdownMenuItem>
+      <DropdownMenuItem>Settings</DropdownMenuItem>
+    </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuItem variant="error">Log out</DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
 
+Run the action of an item in `onSelect`: it fires for the mouse and the keyboard, and then the menu closes. The menu is as
+wide as its trigger and at least `8rem`, so set a class such as `w-48` on `DropdownMenuContent` for longer items.
+
 ## Anatomy
+
+Use the following composition to build `DropdownMenu`:
 
 ```text
 DropdownMenu
 ├── DropdownMenuTrigger
 └── DropdownMenuContent
-    ├── DropdownMenuLabel
     ├── DropdownMenuGroup
+    │   ├── DropdownMenuLabel
+    │   ├── DropdownMenuItem
+    │   │   └── DropdownMenuShortcut
     │   └── DropdownMenuItem
-    │       └── DropdownMenuShortcut
     ├── DropdownMenuSeparator
-    ├── DropdownMenuCheckboxItem
-    ├── DropdownMenuRadioGroup
-    │   └── DropdownMenuRadioItem
+    ├── DropdownMenuGroup
+    │   ├── DropdownMenuLabel
+    │   ├── DropdownMenuCheckboxItem
+    │   └── DropdownMenuCheckboxItem
+    ├── DropdownMenuSeparator
+    ├── DropdownMenuGroup
+    │   ├── DropdownMenuLabel
+    │   └── DropdownMenuRadioGroup
+    │       ├── DropdownMenuRadioItem
+    │       └── DropdownMenuRadioItem
     └── DropdownMenuSub
         ├── DropdownMenuSubTrigger
-        └── DropdownMenuSubContent
+        └── DropdownMenuPortal
+            └── DropdownMenuSubContent
+                ├── DropdownMenuItem
+                └── DropdownMenuItem
 ```
+
+`DropdownMenuContent` brings its own portal. `DropdownMenuSubContent` does not: wrap it in `DropdownMenuPortal` to render
+it at the end of `body` too, outside its parent menu.
 
 ## Examples
 
+### Labels and Separators
+
+Name a group with `DropdownMenuLabel` and divide groups with `DropdownMenuSeparator`.
+
+<Canvas of={DropdownMenuStories.LabelsAndSeparators} />
+
 ### Submenu
+
+Nest secondary actions with `DropdownMenuSub`. Submenus can hold submenus.
 
 <Canvas of={DropdownMenuStories.Submenu} />
 
@@ -83,17 +115,44 @@ DropdownMenu
 
 ### Icons
 
+Put an icon before the text of an item. It gets its size from the item.
+
 <Canvas of={DropdownMenuStories.Icons} />
+
+### Inset
+
+`inset` lines up items without an icon with the ones that have it.
+
+<Canvas of={DropdownMenuStories.Inset} />
 
 ### Checkboxes
 
+Use `DropdownMenuCheckboxItem` for options the user turns on and off, with `checked` and `onCheckedChange`.
+
 <Canvas of={DropdownMenuStories.Checkboxes} />
+
+### Checkboxes with Icons
+
+The icon stays at the start and the check mark at the end.
 
 <Canvas of={DropdownMenuStories.CheckboxesIcons} />
 
+### Stay Open
+
+Picking an item closes the menu. Call `event.preventDefault()` in `onSelect` when the user is likely to change several
+options at once.
+
+<Canvas of={DropdownMenuStories.StayOpen} />
+
 ### Radio Group
 
+Use `DropdownMenuRadioGroup` when only one option can be active.
+
 <Canvas of={DropdownMenuStories.RadioGroup} />
+
+### Radio Group with Icons
+
+Radio items take icons too.
 
 <Canvas of={DropdownMenuStories.RadioIcons} />
 
@@ -101,22 +160,206 @@ DropdownMenu
 
 `variant="error"` on `DropdownMenuItem` marks a destructive action.
 
-<Canvas of={DropdownMenuStories.Error} />
+<Canvas of={DropdownMenuStories.ErrorItem} />
 
 ### Avatar Trigger
 
-<Canvas of={DropdownMenuStories.AvatarDemo} />
+Any button can open the menu with `asChild`. Name a button without text with `aria-label`.
+
+<Canvas of={DropdownMenuStories.AvatarTrigger} />
+
+### Link Items
+
+`asChild` on `DropdownMenuItem` renders your own link.
+
+<Canvas of={DropdownMenuStories.LinkItems} />
+
+### Controlled
+
+Control the open state with `open` and `onOpenChange`.
+
+<Canvas of={DropdownMenuStories.Controlled} />
 
 ### Complex
 
+Groups, icons, shortcuts, checkboxes, radio items and submenus in one menu.
+
 <Canvas of={DropdownMenuStories.Complex} />
+
+### Right to Left
+
+Set `dir="rtl"` on `DropdownMenu`: the menu is rendered in a portal, so it does not follow the `dir` of a parent element.
+Submenus then open to the left.
+
+<Canvas of={DropdownMenuStories.RightToLeft} />
 
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={DropdownMenuStories} />
+
+### DropdownMenu
+
+Holds the open state. Renders no element.
+
+### DropdownMenuTrigger
+
+The button that opens and closes the menu. Renders a `button`, or your element with `asChild`.
+
+### DropdownMenuContent
+
+The floating panel that holds the items, with its portal. Renders a `div`.
+
+### DropdownMenuGroup
+
+Groups related items. Renders a `div`.
+
+### DropdownMenuLabel
+
+A heading for a group of items. Renders a `div`.
+
+### DropdownMenuItem
+
+An action in the menu. Renders a `div`, or your element with `asChild`.
+
+### DropdownMenuShortcut
+
+A keyboard shortcut at the end of an item. Renders a `span` and takes only its props.
+
+### DropdownMenuSeparator
+
+A line between groups of items. Renders a `div`.
+
+### DropdownMenuCheckboxItem
+
+An item that turns an option on or off. Renders a `div`.
+
+### DropdownMenuRadioGroup
+
+Groups radio items, of which one is checked. Renders a `div`.
+
+### DropdownMenuRadioItem
+
+One option of a `DropdownMenuRadioGroup`. Renders a `div`.
+
+### DropdownMenuSub
+
+Holds the open state of a submenu. Renders no element.
+
+### DropdownMenuSubTrigger
+
+The item that opens a submenu, with a chevron at its end. Renders a `div`.
+
+### DropdownMenuPortal
+
+Renders a submenu at the end of `body`. Renders no element of its own.
+
+### DropdownMenuSubContent
+
+The floating panel of a submenu. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"dropdown-menu-trigger"</code>, <code>"dropdown-menu-content"</code>, <code>"dropdown-menu-group"</code>, <code>"dropdown-menu-label"</code>, <code>"dropdown-menu-item"</code>, <code>"dropdown-menu-shortcut"</code>, <code>"dropdown-menu-separator"</code>, <code>"dropdown-menu-checkbox-item"</code>, <code>"dropdown-menu-checkbox-item-indicator"</code>, <code>"dropdown-menu-radio-group"</code>, <code>"dropdown-menu-radio-item"</code>, <code>"dropdown-menu-radio-item-indicator"</code>, <code>"dropdown-menu-sub-trigger"</code>, <code>"dropdown-menu-sub-content"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"open" | "closed"</code> on <code>DropdownMenuTrigger</code>, <code>DropdownMenuContent</code>, <code>DropdownMenuSubTrigger</code> and <code>DropdownMenuSubContent</code>; <code>"checked" | "unchecked"</code> on checkbox and radio items; <code>"indeterminate"</code> on checkbox items</td>
+    </tr>
+    <tr>
+      <td><code>data-variant</code></td>
+      <td><code>"default" | "error"</code> on <code>DropdownMenuItem</code></td>
+    </tr>
+    <tr>
+      <td><code>data-inset</code></td>
+      <td>Set on items, labels and <code>DropdownMenuSubTrigger</code> with <code>inset</code></td>
+    </tr>
+    <tr>
+      <td><code>data-highlighted</code></td>
+      <td>Set on the item that has focus or is under the pointer</td>
+    </tr>
+    <tr>
+      <td><code>data-disabled</code></td>
+      <td>Set on a disabled trigger or item</td>
+    </tr>
+    <tr>
+      <td><code>data-side</code></td>
+      <td><code>"top" | "right" | "bottom" | "left"</code> on <code>DropdownMenuContent</code> and <code>DropdownMenuSubContent</code>, the side it opened on</td>
+    </tr>
+    <tr>
+      <td><code>data-align</code></td>
+      <td><code>"start" | "center" | "end"</code> on <code>DropdownMenuContent</code> and <code>DropdownMenuSubContent</code></td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
-Built on the Radix UI Dropdown Menu primitive. The trigger opens the menu with a click, <kbd>Enter</kbd>,
-<kbd>Space</kbd> or <kbd>ArrowDown</kbd>; arrow keys move between items, <kbd>ArrowRight</kbd> opens a submenu,
-typing jumps to a matching item and <kbd>Esc</kbd> closes the menu and returns focus to the trigger.
+The menu has `role="menu"` and takes its name from the trigger. Items have `role="menuitem"`, `"menuitemcheckbox"` or
+`"menuitemradio"`, the last two with `aria-checked`. The trigger has `aria-haspopup="menu"` and `aria-expanded`.
+
+- Give a trigger without text an `aria-label`. It also names the menu.
+- `DropdownMenuLabel` is visual only. To name a group for screen readers, set `aria-label` on `DropdownMenuGroup` or
+  `DropdownMenuRadioGroup`.
+- `DropdownMenuShortcut` becomes part of the item's name.
+- Focus moves into the menu when it opens and returns to the trigger when it closes.
+- The rest of the page is blocked and hidden from screen readers while the menu is open. Set `modal={false}` on
+  `DropdownMenu` to keep it usable.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd></td>
+      <td>On the trigger, opens the menu on its first item. On an item, picks it. On a submenu trigger, opens the submenu.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowDown</kbd></td>
+      <td>On the trigger, opens the menu on its first item. In the menu, moves focus to the next item.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowUp</kbd></td>
+      <td>Moves focus to the previous item.</td>
+    </tr>
+    <tr>
+      <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+      <td>Moves focus to the first or last item.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowRight</kbd></td>
+      <td>Opens the submenu of the focused item. With <code>dir=&quot;rtl&quot;</code> it closes the submenu.</td>
+    </tr>
+    <tr>
+      <td><kbd>ArrowLeft</kbd></td>
+      <td>Closes the submenu. With <code>dir=&quot;rtl&quot;</code> it opens the submenu.</td>
+    </tr>
+    <tr>
+      <td>Letters</td>
+      <td>Moves focus to the next item that starts with the typed text.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the menu with all submenus and returns focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+Disabled items are skipped.
