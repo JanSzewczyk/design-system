@@ -6,8 +6,19 @@ import { cn } from "~/utils";
 import { tabsListVariants } from "./tabs-list.styles";
 import { type TabsListVariantType } from "./tabs-list.types";
 
-export type TabsListProps = React.ComponentProps<typeof TabsPrimitive.List> & {
+type PrimitiveTabsListProps = React.ComponentProps<typeof TabsPrimitive.List>;
+
+export type TabsListProps = PrimitiveTabsListProps & {
+  /**
+   * Visual style of the list: a filled bar, or text with a line at the active tab.
+   * @default "default"
+   */
   variant?: TabsListVariantType;
+  /**
+   * Moves focus from the last tab back to the first with the arrow keys, and the other way.
+   * @default true
+   */
+  loop?: PrimitiveTabsListProps["loop"];
 };
 
 export function TabsList({ className, variant = "default", ...props }: TabsListProps) {
