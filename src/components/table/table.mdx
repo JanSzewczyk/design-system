@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as TableStories from "./table.stories";
 
@@ -7,7 +7,7 @@ import * as TableStories from "./table.stories";
 <Title>Table</Title>
 <Subtitle>A responsive table with a header, a body, a footer and a caption.</Subtitle>
 
-<Canvas of={TableStories.BasicTable} />
+<Canvas of={TableStories.Playground} />
 
 ## When to use it
 
@@ -54,7 +54,12 @@ import {
 </Table>
 ```
 
+Columns line up at the start of the cell. Align numbers with `className="text-right"` on both the `TableHead` and its
+`TableCell`s, or with `text-end` when the layout can also be right to left.
+
 ## Anatomy
+
+Use the following composition to build `Table`:
 
 ```text
 Table
@@ -72,30 +77,122 @@ Table
 
 ## Examples
 
-### Caption
-
-<Canvas of={TableStories.WithCaption} />
-
 ### Footer
+
+Add a `TableFooter` for totals. A `colSpan` on the label cell keeps the total under its column.
 
 <Canvas of={TableStories.WithFooter} />
 
 ### Actions
 
+Put the row's actions in a `DropdownMenu` in the last cell. The row stays highlighted while its menu is open.
+
 <Canvas of={TableStories.Actions} />
 
-### Full Table
+### Badges
 
-<Canvas of={TableStories.FullTable} />
+Show a status or a priority as a `Badge`.
 
-### Custom Class Names
+<Canvas of={TableStories.WithBadges} />
 
-Every part accepts `className`.
+### Select in a Cell
 
-<Canvas of={TableStories.CustomClassName} />
+Use a small `Select` to change a value in place. Name it after its row with `aria-label`.
+
+<Canvas of={TableStories.WithSelect} />
+
+### Input in a Cell
+
+Use an `Input` for a value the user types, such as a quantity.
+
+<Canvas of={TableStories.WithInput} />
+
+### Selectable Rows
+
+Put a `Checkbox` in the first cell and set `data-state="selected"` on each selected `TableRow` to highlight it. A cell
+with a checkbox has no padding at its end.
+
+<Canvas of={TableStories.SelectableRows} />
+
+### Horizontal Scroll
+
+Cells do not wrap. When the table is wider than its parent, it scrolls sideways and the page does not.
+
+<Canvas of={TableStories.HorizontalScroll} />
+
+### Right to Left
+
+Set `dir="rtl"` on a parent, so the scroll container follows it too, and align columns with `text-end`.
+
+<Canvas of={TableStories.RightToLeft} />
 
 ## API Reference
 
-Every part renders its native table element and accepts its props.
+Every part renders its native table element and accepts its props. None has props of its own.
 
-<ArgTypes of={TableStories} />
+### Table
+
+The root. Renders a `table` inside a `div` that scrolls sideways. `className` and the other props go to the `table`.
+
+### TableCaption
+
+The table's title, shown below it. Renders a `caption`.
+
+### TableHeader
+
+Holds the row of column headers. Renders a `thead`.
+
+### TableBody
+
+Holds the data rows. Renders a `tbody`.
+
+### TableFooter
+
+Holds a summary row, such as a total. Renders a `tfoot` with a top border and a muted background.
+
+### TableRow
+
+A row, highlighted on hover, when selected and while a control in it is expanded. Renders a `tr`.
+
+### TableHead
+
+A column header. Renders a `th`.
+
+### TableCell
+
+A data cell. Renders a `td`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>"table"</code>, <code>"table-caption"</code>, <code>"table-header"</code>, <code>"table-body"</code>,{" "}
+        <code>"table-footer"</code>, <code>"table-row"</code>, <code>"table-head"</code>, <code>"table-cell"</code>, and{" "}
+        <code>"table-container"</code> on the scrolling <code>div</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"selected"</code> on a <code>TableRow</code>: you set it on a selected row</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The parts are native table elements, so screen readers announce rows, columns and headers.
+
+- `TableCaption` names the table. Without a caption, give `Table` an `aria-label`.
+- Name every control in a cell after its row, for example `Select INV001`, not `Select`.
+- A column without a visible title still needs one for screen readers: put it in a `span` with `sr-only`.
+- `data-state="selected"` changes only the background. The checkbox in the row tells screen readers what is selected.
+- The scrolling container has no label and no `tabIndex`, so scrolling it from the keyboard depends on the browser.
