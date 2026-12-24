@@ -97,7 +97,8 @@ The number waits at `from` until it is scrolled into view. Set `startOnView={fal
 ### Counts Once
 
 With `once`, the count starts only the first time the number enters the viewport, and `onComplete` is called once. A
-later change of `to` is not shown, so leave `once` out when the target can change.
+later change of `to` is not shown, so leave `once` out when the target can change. With `startOnView={false}`, `once`
+has no effect.
 
 <Canvas of={CountingNumberStories.CountsOnce} />
 
@@ -109,8 +110,9 @@ When `to` changes, the number counts on from the value it shows. A change of `fr
 
 ### Completion Callback
 
-`onComplete` is called when the count reaches `to`. Without `once`, it is called again each time the number enters the
-viewport again, although the number does not count again.
+`onComplete` is called when the count reaches `to`. It is called again after each change of `to`. When the number
+starts on view without `once`, it is also called each time the number enters the viewport again, although the number
+does not count again.
 
 <Canvas of={CountingNumberStories.CompletionCallback} />
 
