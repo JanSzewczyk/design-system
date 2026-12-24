@@ -3,8 +3,59 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type DropdownMenuContentProps = React.ComponentProps<typeof DropdownMenuPrimitive.Content>;
+type ContentPrimitiveProps = React.ComponentProps<typeof DropdownMenuPrimitive.Content>;
 
+export type DropdownMenuContentProps = Omit<ContentPrimitiveProps, "loop" | "onCloseAutoFocus"> & {
+  /**
+   * Side of the trigger the menu opens on. It flips to the opposite side when there is no room.
+   * @default "bottom"
+   */
+  side?: ContentPrimitiveProps["side"];
+  /**
+   * Distance from the trigger in pixels.
+   * @default 4
+   */
+  sideOffset?: ContentPrimitiveProps["sideOffset"];
+  /**
+   * Which edge of the trigger the menu lines up with.
+   * @default "start"
+   */
+  align?: ContentPrimitiveProps["align"];
+  /**
+   * Shift in pixels from the `start` or `end` alignment.
+   * @default 0
+   */
+  alignOffset?: ContentPrimitiveProps["alignOffset"];
+  /**
+   * Moves the menu to keep it in view when it would leave the screen.
+   * @default true
+   */
+  avoidCollisions?: ContentPrimitiveProps["avoidCollisions"];
+  /**
+   * Smallest distance in pixels between the menu and the edge of the screen, for all sides or per side.
+   * @default 0
+   */
+  collisionPadding?: ContentPrimitiveProps["collisionPadding"];
+  /**
+   * Moves focus from the last item back to the first with the arrow keys, and the other way.
+   * @default false
+   */
+  loop?: ContentPrimitiveProps["loop"];
+  /**
+   * Called when focus returns to the trigger on close. Call `event.preventDefault()` to focus something else.
+   */
+  onCloseAutoFocus?: ContentPrimitiveProps["onCloseAutoFocus"];
+  /**
+   * Called when the user presses Escape. Call `event.preventDefault()` to keep the menu open.
+   */
+  onEscapeKeyDown?: ContentPrimitiveProps["onEscapeKeyDown"];
+  /**
+   * Called when the user clicks or moves focus outside the menu. Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: ContentPrimitiveProps["onInteractOutside"];
+};
+
+/** The floating panel that holds the items, with its portal. */
 export function DropdownMenuContent({
   className,
   align = "start",
