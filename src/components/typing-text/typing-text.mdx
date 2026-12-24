@@ -90,9 +90,9 @@ Set `showCursor={false}` to type without a cursor.
 
 ### Animation Presets
 
-`animation` sets how the whole text enters while its first characters are typed. The root is an inline element, which
-the browser does not move or scale, so give it `className="inline-block"` for the slide and scale presets. Without it,
-they only fade in.
+`animation` sets how the whole text enters while its first characters are typed. Every preset except `blurIn` also moves
+or scales the text. The browser does not move or scale an inline element, so add `className="inline-block"` or use a flex
+or grid parent. Without it, only the fade and the blur are visible.
 
 <Canvas of={TypingTextStories.AnimationPresets} />
 

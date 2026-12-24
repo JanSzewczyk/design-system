@@ -132,7 +132,8 @@ export type TypingTextProps = Omit<MotionProps, "children"> & {
    */
   once?: boolean;
   /**
-   * Entrance of the whole text. Slide and scale presets need `className="inline-block"` or a flex or grid parent.
+   * Entrance of the whole text. Every preset except `blurIn` also moves or scales it, which needs
+   * `className="inline-block"` or a flex or grid parent.
    * @default "fadeIn"
    */
   animation?: TypingTextAnimationVariant;
