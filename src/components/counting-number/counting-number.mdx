@@ -1,0 +1,152 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import { CountingNumber } from "./index";
+import * as CountingNumberStories from "./counting-number.stories";
+
+<Meta of={CountingNumberStories} />
+
+<Title>Counting Number</Title>
+<Subtitle>A number that animates by counting from a start value to a target value.</Subtitle>
+
+<Canvas of={CountingNumberStories.Playground} />
+
+<Controls of={CountingNumberStories.Playground} />
+
+## When to use it
+
+- To draw attention to a few key figures: statistics on a landing page, metrics on a dashboard.
+- To show that a total has changed, by counting on to the new value.
+
+Use something else when:
+
+- The number shows how much of a task is done — use a `Progress`.
+- The value is still loading — use a `Skeleton`.
+- The user compares many numbers — show them as plain text in a `Table`.
+- The number labels another element, such as an unread count — use a `Badge`.
+
+## Usage
+
+```tsx
+import { CountingNumber } from "@szum-tech/design-system";
+```
+
+```tsx
+<CountingNumber to={500} />
+```
+
+The count starts when the number enters the viewport. `duration` is in seconds and `delay` in milliseconds.
+
+The value is rounded to an integer unless you pass `format`, which receives the unrounded value on every frame. Add
+`className="tabular-nums"` to give all digits the same width, so that the text next to the number moves less:
+
+```tsx
+<CountingNumber className="tabular-nums" format={(value) => Math.round(value).toLocaleString("en-US")} to={25000} />
+```
+
+## Examples
+
+### Decimal
+
+Return a fixed number of decimal places from `format`.
+
+<Canvas of={CountingNumberStories.Decimal} />
+
+### Format
+
+Add a unit in `format`.
+
+<Canvas of={CountingNumberStories.Format} />
+
+### Formats
+
+Currency, percentage, thousands separators and compact notation.
+
+<Canvas of={CountingNumberStories.Formats} />
+
+### Statistics
+
+Key figures in `Card` components.
+
+<Canvas of={CountingNumberStories.Statistics} />
+
+### Ranges
+
+`from` and `to` take any numbers. The count goes down when `to` is lower than `from`.
+
+<Canvas of={CountingNumberStories.Ranges} />
+
+### Durations
+
+`duration` is the time of the whole count, whatever the range.
+
+<Canvas of={CountingNumberStories.Durations} />
+
+### Delays
+
+Set `delay` to start several numbers one after another.
+
+<Canvas of={CountingNumberStories.Delays} />
+
+### Starts On View
+
+The number waits at `from` until it is scrolled into view. Set `startOnView={false}` to start on mount, and
+`inViewMargin` to start earlier or later.
+
+<Canvas of={CountingNumberStories.StartsOnView} />
+
+### Counts Once
+
+With `once`, the count starts only the first time the number enters the viewport, and `onComplete` is called once. A
+later change of `to` is not shown, so leave `once` out when the target can change.
+
+<Canvas of={CountingNumberStories.CountsOnce} />
+
+### Changing Target
+
+When `to` changes, the number counts on from the value it shows. A change of `from` does not reset it.
+
+<Canvas of={CountingNumberStories.ChangingTarget} />
+
+### Completion Callback
+
+`onComplete` is called when the count reaches `to`. Without `once`, it is called again each time the number enters the
+viewport again, although the number does not count again.
+
+<Canvas of={CountingNumberStories.CompletionCallback} />
+
+## API Reference
+
+`CountingNumber` renders a `span` and also accepts the props of a native `span`, except `children`, `onAnimationStart`,
+`onDrag`, `onDragStart` and `onDragEnd`.
+
+<ArgTypes of={CountingNumber} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"counting-number"</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The number is plain text in a `span`, with no role and no live region.
+
+- Screen readers do not announce the count. They read the value shown at that moment: `from` before the count starts, a
+  partial value during it and the target after it.
+- When the exact value matters, also give it in the text around the number, or keep `duration` and `delay` short.
+- Do not put the number inside an element with `aria-live`, `role="status"` or `role="alert"`: screen readers could
+  announce the values in between.
+- Do not set `aria-label` on it. A `span` has no role, so screen readers can ignore the label.
+- When the user prefers reduced motion, the number changes to the target without counting. It still waits for `delay`
+  and for the viewport, and `onComplete` is still called.

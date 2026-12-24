@@ -1,360 +1,315 @@
 import * as React from "react";
+import { expect, fn, waitFor } from "storybook/test";
 
-import { expect, waitFor, within } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { CountingNumber } from "~/components";
+import { Button } from "~/components/button";
+import { Card, CardContent, CardDescription, CardHeader } from "~/components/card";
+
+import { CountingNumber } from "./index";
 
 const meta = preview.meta({
   argTypes: {
-    className: {
-      control: "text",
-      description: "Additional CSS classes"
-    },
-    delay: {
-      control: { min: 0, step: 100, type: "number" },
-      description: "Delay before animation starts in milliseconds",
-      table: {
-        defaultValue: { summary: "0" }
-      }
-    },
-    duration: {
-      control: { max: 10, min: 0.1, step: 0.1, type: "number" },
-      description: "Animation duration in seconds",
-      table: {
-        defaultValue: { summary: "2" }
-      }
-    },
-    format: {
-      description: "Custom formatting function for displayed value"
-    },
-    from: {
-      control: { type: "number" },
-      description: "Starting value for the animation",
-      table: {
-        defaultValue: { summary: "0" }
-      }
-    },
-    onComplete: {
-      description: "Callback function called when animation completes"
-    },
-    once: {
-      control: "boolean",
-      description: "Whether to animate only once",
-      table: {
-        defaultValue: { summary: "false" }
-      }
-    },
-    startOnView: {
-      control: "boolean",
-      description: "Whether to start animation when element comes into view",
-      table: {
-        defaultValue: { summary: "true" }
-      }
-    },
-    to: {
-      control: { type: "number" },
-      description: "Target value for the animation",
-      table: {
-        defaultValue: { summary: "100" }
-      }
-    }
+    className: { control: "text" },
+    delay: { control: { min: 0, step: 100, type: "number" } },
+    duration: { control: { max: 10, min: 0.1, step: 0.1, type: "number" } },
+    format: { control: false },
+    from: { control: "number" },
+    inViewMargin: { control: "text" },
+    once: { control: "boolean" },
+    startOnView: { control: "boolean" },
+    to: { control: "number" }
   },
   component: CountingNumber,
-  tags: ["autodocs"],
+  tags: ["new", "!autodocs"],
   title: "Components/Counting Number"
 });
 
-export const Default = meta.story({
+export const Playground = meta.story({
   args: {
-    duration: 2,
+    className: "text-heading-h1",
+    delay: 0,
+    duration: 3,
     from: 0,
-    startOnView: false,
-    to: 100
+    onComplete: fn(),
+    once: false,
+    startOnView: true,
+    to: 500
   },
-  play: async ({ canvas }) => {
-    const element = canvas.getByText(/\d+/);
-    await expect(element).toBeVisible();
-    await expect(element).toHaveAttribute("data-slot", "counting-number");
+  render(args) {
+    return <CountingNumber {...args} />;
   }
 });
 
-export const CustomRange = meta.story({
-  play: async ({ canvas }) => {
-    const elements = canvas.getAllByText(/^-?\d+$/);
-    await expect(elements.length).toBeGreaterThanOrEqual(4);
+Playground.test("Counts up to the target and calls onComplete once", async ({ args, canvas }) => {
+  await expect(await canvas.findByText("500", undefined, { timeout: 5000 })).toHaveAttribute(
+    "data-slot",
+    "counting-number"
+  );
+  await waitFor(() => expect(args.onComplete).toHaveBeenCalledOnce());
+});
 
-    for (const element of elements) {
-      await expect(element).toBeVisible();
-    }
-  },
-  render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <span className="w-24 text-sm text-gray-400">0 → 50:</span>
-        <CountingNumber className="text-2xl font-bold" duration={1.5} from={0} startOnView={false} to={50} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-24 text-sm text-gray-400">100 → 0:</span>
-        <CountingNumber className="text-2xl font-bold" duration={1.5} from={100} startOnView={false} to={0} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-24 text-sm text-gray-400">-50 → 50:</span>
-        <CountingNumber className="text-2xl font-bold" duration={1.5} from={-50} startOnView={false} to={50} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-24 text-sm text-gray-400">0 → 1000:</span>
-        <CountingNumber className="text-2xl font-bold" duration={2} from={0} startOnView={false} to={1000} />
-      </div>
-    </div>
-  )
+export const Decimal = meta.story({
+  args: {
+    className: "text-heading-h1",
+    duration: 3,
+    format: (value) => value.toFixed(2),
+    from: 0,
+    to: 99.99
+  }
+});
+
+Decimal.test("Ends on the exact decimal value", async ({ canvas }) => {
+  await expect(await canvas.findByText("99.99", undefined, { timeout: 5000 })).toBeVisible();
+});
+
+export const Format = meta.story({
+  args: {
+    className: "text-heading-h1",
+    duration: 3,
+    format: (value) => `${Math.round(value)}K`,
+    from: 0,
+    to: 500
+  }
+});
+
+Format.test("Shows the formatted value", async ({ canvas }) => {
+  await expect(await canvas.findByText("500K", undefined, { timeout: 5000 })).toBeVisible();
+});
+
+export const Formats = meta.story({
+  render() {
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-4">
+        <dt className="text-muted-foreground text-body-sm">Currency</dt>
+        <dd>
+          <CountingNumber
+            className="text-heading-h3 tabular-nums"
+            format={(value) => value.toLocaleString("en-US", { currency: "USD", style: "currency" })}
+            to={9999}
+          />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">Percentage</dt>
+        <dd>
+          <CountingNumber
+            className="text-heading-h3 tabular-nums"
+            format={(value) => `${value.toFixed(1)}%`}
+            to={87.5}
+          />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">Thousands separator</dt>
+        <dd>
+          <CountingNumber
+            className="text-heading-h3 tabular-nums"
+            format={(value) => Math.round(value).toLocaleString("en-US")}
+            to={25000}
+          />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">Compact</dt>
+        <dd>
+          <CountingNumber
+            className="text-heading-h3 tabular-nums"
+            format={(value) => (value >= 1000 ? `${(value / 1000).toFixed(1)}k` : `${Math.round(value)}`)}
+            to={25000}
+          />
+        </dd>
+      </dl>
+    );
+  }
+});
+
+Formats.test("Every format ends on its target", async ({ canvas }) => {
+  await expect(await canvas.findByText("$9,999.00", undefined, { timeout: 5000 })).toBeVisible();
+  await expect(await canvas.findByText("87.5%")).toBeVisible();
+  await expect(await canvas.findByText("25,000")).toBeVisible();
+  await expect(await canvas.findByText("25.0k")).toBeVisible();
+});
+
+export const Ranges = meta.story({
+  render() {
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-4">
+        <dt className="text-muted-foreground text-body-sm">100 to 0</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" data-testid="down" from={100} to={0} />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">-50 to 50</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" data-testid="negative" from={-50} to={50} />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">900 to 1000</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" data-testid="partial" from={900} to={1000} />
+        </dd>
+      </dl>
+    );
+  }
+});
+
+Ranges.test("Counts down, up from a negative number and over part of a range", async ({ canvas }) => {
+  await waitFor(() => expect(canvas.getByTestId("down")).toHaveTextContent(/^0$/), { timeout: 5000 });
+  await waitFor(() => expect(canvas.getByTestId("negative")).toHaveTextContent(/^50$/));
+  await waitFor(() => expect(canvas.getByTestId("partial")).toHaveTextContent(/^1000$/));
 });
 
 export const Durations = meta.story({
-  play: async ({ canvas }) => {
-    const elements = canvas.getAllByText(/\d+/);
-    await expect(elements.length).toBeGreaterThanOrEqual(3);
-  },
-  render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">0.5s (fast):</span>
-        <CountingNumber className="text-xl font-semibold" duration={0.5} startOnView={false} to={100} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">2s (default):</span>
-        <CountingNumber className="text-xl font-semibold" duration={2} startOnView={false} to={100} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">5s (slow):</span>
-        <CountingNumber className="text-xl font-semibold" duration={5} startOnView={false} to={100} />
-      </div>
-    </div>
-  )
-});
-
-export const WithDelay = meta.story({
-  play: async ({ canvas }) => {
-    const elements = canvas.getAllByText(/\d+/);
-    await expect(elements.length).toBeGreaterThanOrEqual(3);
-  },
-  render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">No delay:</span>
-        <CountingNumber className="text-xl font-semibold" delay={0} duration={1} startOnView={false} to={100} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">500ms delay:</span>
-        <CountingNumber className="text-xl font-semibold" delay={500} duration={1} startOnView={false} to={100} />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">1000ms delay:</span>
-        <CountingNumber className="text-xl font-semibold" delay={1000} duration={1} startOnView={false} to={100} />
-      </div>
-    </div>
-  )
-});
-
-export const WithFormatting = meta.story({
-  play: async ({ canvas }) => {
-    await waitFor(
-      async () => {
-        await expect(canvas.getByText(/\$/)).toBeVisible();
-        await expect(canvas.getByText(/%/)).toBeVisible();
-        await expect(canvas.getByText(/users/)).toBeVisible();
-      },
-      { timeout: 3000 }
+  render() {
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-4">
+        <dt className="text-muted-foreground text-body-sm">0.5 s</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" duration={0.5} />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">2 s (default)</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">5 s</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" duration={5} />
+        </dd>
+      </dl>
     );
-  },
-  render: () => (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">Currency:</span>
-        <CountingNumber
-          className="text-2xl font-bold text-green-500"
-          duration={2}
-          format={(value) =>
-            `$${value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`
-          }
-          startOnView={false}
-          to={9999}
-        />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">Percentage:</span>
-        <CountingNumber
-          className="text-2xl font-bold text-blue-500"
-          duration={2}
-          format={(value) => `${value.toFixed(1)}%`}
-          startOnView={false}
-          to={87.5}
-        />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">With suffix:</span>
-        <CountingNumber
-          className="text-2xl font-bold text-purple-500"
-          duration={2}
-          format={(value) => `${Math.round(value)}+ users`}
-          startOnView={false}
-          to={1500}
-        />
-      </div>
-      <div className="flex items-center gap-4">
-        <span className="w-32 text-sm text-gray-400">Compact:</span>
-        <CountingNumber
-          className="text-2xl font-bold text-orange-500"
-          duration={2}
-          format={(value) => {
-            if (value >= 1000) {
-              return `${(value / 1000).toFixed(1)}k`;
-            }
-            return Math.round(value).toString();
-          }}
-          startOnView={false}
-          to={25000}
-        />
-      </div>
-    </div>
-  )
+  }
 });
 
-export const Styling = meta.story({
-  play: async ({ canvas }) => {
-    const elements = canvas.getAllByText(/\d+/);
-    await expect(elements.length).toBe(4);
-
-    for (const element of elements) {
-      await expect(element).toBeVisible();
-    }
-  },
-  render: () => (
-    <div className="flex flex-col gap-6">
-      <CountingNumber className="text-primary text-4xl font-black" duration={1.5} startOnView={false} to={100} />
-      <CountingNumber
-        className="text-3xl font-light text-gray-400 italic"
-        duration={1.5}
-        startOnView={false}
-        to={100}
-      />
-      <CountingNumber
-        className="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-5xl font-extrabold text-transparent"
-        duration={1.5}
-        startOnView={false}
-        to={100}
-      />
-      <CountingNumber
-        className="bg-success text-success-foreground rounded-lg px-4 py-2 text-2xl font-bold"
-        duration={1.5}
-        startOnView={false}
-        to={100}
-      />
-    </div>
-  )
-});
-
-export const OnCompleteCallback = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      async () => {
-        await expect(canvas.getByTestId("completion-status")).toHaveTextContent("Animation completed!");
-      },
-      { timeout: 3000 }
+export const Delays = meta.story({
+  render() {
+    return (
+      <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-4">
+        <dt className="text-muted-foreground text-body-sm">No delay</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" duration={1} />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">500 ms</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" delay={500} duration={1} />
+        </dd>
+        <dt className="text-muted-foreground text-body-sm">1000 ms</dt>
+        <dd>
+          <CountingNumber className="text-heading-h3" delay={1000} duration={1} />
+        </dd>
+      </dl>
     );
-  },
+  }
+});
+
+export const StartsOnView = meta.story({
+  args: { className: "text-heading-h2", duration: 0.5, onComplete: fn(), ref: fn() },
+  render(args) {
+    return (
+      <section aria-label="Report" className="h-60 w-80 overflow-y-auto rounded border p-4" tabIndex={0}>
+        <p className="text-muted-foreground mb-80">Scroll down to the total.</p>
+        <CountingNumber {...args} data-testid="total" id="total" title="Total" />
+      </section>
+    );
+  }
+});
+
+StartsOnView.test("Waits at the start value until it is scrolled into view", async ({ args, canvas }) => {
+  const total = canvas.getByTestId("total");
+  // Longer than `duration`: a count that did not wait would be over by now
+  await expect(waitFor(() => expect(args.onComplete).toHaveBeenCalled(), { timeout: 800 })).rejects.toThrow();
+  await expect(total).toHaveTextContent(/^0$/);
+  total.scrollIntoView();
+  await waitFor(() => expect(total).toHaveTextContent(/^100$/), { timeout: 3000 });
+});
+
+StartsOnView.test("Passes the ref and native attributes to the element", async ({ args, canvas }) => {
+  const total = canvas.getByTestId("total");
+  await expect(args.ref).toHaveBeenCalledWith(total);
+  await expect(total).toHaveAttribute("id", "total");
+  await expect(total).toHaveAttribute("title", "Total");
+});
+
+export const CountsOnce = meta.story({
+  args: { className: "text-heading-h2", delay: 300, duration: 0.5, onComplete: fn(), once: true }
+});
+
+CountsOnce.test("Counts to the target after the delay", async ({ args, canvas }) => {
+  await expect(await canvas.findByText("100", undefined, { timeout: 3000 })).toBeVisible();
+  await waitFor(() => expect(args.onComplete).toHaveBeenCalledOnce());
+});
+
+export const ChangingTarget = meta.story({
+  render: function Render() {
+    const [total, setTotal] = React.useState(100);
+
+    return (
+      <div className="flex items-center gap-4">
+        <CountingNumber className="text-heading-h2 min-w-20 tabular-nums" duration={0.5} to={total} />
+        <Button onClick={() => setTotal((value) => value + 50)} variant="outline">
+          Add 50
+        </Button>
+      </div>
+    );
+  }
+});
+
+ChangingTarget.test("Counts on to the new target", async ({ canvas, userEvent }) => {
+  await expect(await canvas.findByText("100", undefined, { timeout: 3000 })).toBeVisible();
+  await userEvent.click(canvas.getByRole("button", { name: "Add 50" }));
+  await expect(await canvas.findByText("150", undefined, { timeout: 3000 })).toBeVisible();
+});
+
+export const CompletionCallback = meta.story({
   render: function Render() {
     const [completed, setCompleted] = React.useState(false);
 
     return (
-      <div className="flex flex-col gap-4">
-        <CountingNumber
-          className="text-3xl font-bold"
-          duration={1}
-          onComplete={() => setCompleted(true)}
-          startOnView={false}
-          to={100}
-        />
-        <p className="text-sm text-gray-400" data-testid="completion-status">
-          Status: {completed ? "Animation completed!" : "Animating..."}
-        </p>
+      <div className="flex flex-col gap-2">
+        <CountingNumber className="text-heading-h2" duration={1} onComplete={() => setCompleted(true)} />
+        <p className="text-muted-foreground text-body-sm">{completed ? "Import finished" : "Importing…"}</p>
       </div>
     );
   }
 });
 
-export const StatisticsCard = meta.story({
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("Total Users")).toBeVisible();
-    await expect(canvas.getByText("Success Rate")).toBeVisible();
-    await expect(canvas.getByText("Avg. Response")).toBeVisible();
-  },
-  render: () => (
-    <div className="grid grid-cols-3 gap-4">
-      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
-        <CountingNumber
-          className="text-primary text-4xl font-bold"
-          duration={2}
-          format={(v) => Math.round(v).toLocaleString()}
-          startOnView={false}
-          to={1234}
-        />
-        <span className="mt-2 text-sm text-gray-400">Total Users</span>
-      </div>
-      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
-        <CountingNumber
-          className="text-success text-4xl font-bold"
-          duration={2}
-          format={(v) => `${v.toFixed(1)}%`}
-          startOnView={false}
-          to={98.7}
-        />
-        <span className="mt-2 text-sm text-gray-400">Success Rate</span>
-      </div>
-      <div className="bg-app-foreground flex flex-col items-center rounded-lg border border-gray-800 p-6">
-        <CountingNumber
-          className="text-warning text-4xl font-bold"
-          duration={2}
-          format={(v) => `${Math.round(v)}ms`}
-          startOnView={false}
-          to={42}
-        />
-        <span className="mt-2 text-sm text-gray-400">Avg. Response</span>
-      </div>
-    </div>
-  )
+CompletionCallback.test("The status changes when the count ends", async ({ canvas }) => {
+  await expect(await canvas.findByText("Import finished", undefined, { timeout: 3000 })).toBeVisible();
+  await expect(canvas.getByText("100")).toBeVisible();
 });
 
-export const DataSlotAttribute = meta.story({
-  args: {
-    duration: 0.5,
-    startOnView: false,
-    to: 50
-  },
-  play: async ({ canvas }) => {
-    const element = canvas.getByText(/\d+/);
-    await expect(element).toHaveAttribute("data-slot", "counting-number");
-  }
-});
-
-export const AnimationTest = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    // Initial render should show some number
-    const element = canvas.getByTestId("animated-number");
-    await expect(element).toBeVisible();
-
-    // Wait for animation to complete and check final value
-    await waitFor(
-      async () => {
-        await expect(element).toHaveTextContent("10");
-      },
-      { timeout: 2000 }
+export const Statistics = meta.story({
+  render() {
+    return (
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardDescription>Total users</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CountingNumber
+              className="text-heading-h2 tabular-nums"
+              format={(value) => Math.round(value).toLocaleString("en-US")}
+              to={1234}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Success rate</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CountingNumber
+              className="text-heading-h2 tabular-nums"
+              format={(value) => `${value.toFixed(1)}%`}
+              to={98.7}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardDescription>Average response</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CountingNumber
+              className="text-heading-h2 tabular-nums"
+              format={(value) => `${Math.round(value)} ms`}
+              to={42}
+            />
+          </CardContent>
+        </Card>
+      </div>
     );
-  },
-  render: () => {
-    return <CountingNumber data-testid="animated-number" duration={0.5} from={0} startOnView={false} to={10} />;
   }
 });
