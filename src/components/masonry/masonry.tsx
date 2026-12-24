@@ -1,74 +1,71 @@
 import { Slot } from "radix-ui";
 import * as React from "react";
-import { type MasonryItemElement } from "~/components/masonry/masonry-item";
+
 import { useComposedRefs, useIsomorphicLayoutEffect } from "~/hooks";
-import { COLUMN_WIDTH, GAP, ITEM_HEIGHT, OVERSCAN, SCROLL_FPS } from "./masonry.constants";
+import { COLUMN_WIDTH, DEBOUNCE_DELAY, GAP, ITEM_HEIGHT, OVERSCAN, SCROLL_FPS } from "./masonry.constants";
 import { MasonryContext, type MasonryContextValue } from "./masonry.context";
 import { useDebouncedWindowSize, useMasonryPositioner, useResizeObserver, useScroller } from "./masonry.hooks";
+import { type ItemElement } from "./masonry.types";
 import { MasonryViewport } from "./masonry-viewport";
 
-/**
- * Props for the Masonry component
- */
 export type MasonryProps = React.ComponentProps<"div"> & {
   /**
-   * The width of each column in pixels.
+   * The smallest width of a column in pixels. The number of columns is worked out from it, and the columns then grow
+   * to fill the container. Ignored when `columnCount` is set.
    * @default 200
    */
   columnWidth?: number;
   /**
-   * Fixed number of columns. Takes precedence over `columnWidth` if provided.
+   * A fixed number of columns. Without it, the number follows the container width and `columnWidth`.
    */
   columnCount?: number;
   /**
-   * Maximum number of columns allowed. Useful for responsive layouts.
+   * The largest number of columns when the number follows the container width. Ignored when `columnCount` is set.
    */
   maxColumnCount?: number;
   /**
-   * Gap between items. Can be a single number for uniform spacing or an object
-   * with separate `column` and `row` gaps.
-   * @default 16
+   * The gap between items in pixels: one number for both directions, or separate `column` and `row` gaps.
+   * @default 0
    * @example
    * gap={20}
    * gap={{ column: 16, row: 24 }}
    */
   gap?: number | { column: number; row: number };
   /**
-   * Default height for items before they are measured. Used for initial layout calculations.
+   * The height in pixels assumed for an item that has not been measured yet.
    * @default 300
    */
   itemHeight?: number;
   /**
-   * Default container width used during SSR or before first measurement.
+   * The width in pixels assumed on the server, where it cannot be measured.
    */
   defaultWidth?: number;
   /**
-   * Default container height used during SSR or before first measurement.
+   * The height in pixels assumed on the server, where it cannot be measured.
    */
   defaultHeight?: number;
   /**
-   * Number of pixels to render outside the visible viewport for smoother scrolling.
-   * @default 200
+   * How far beyond the visible area items are rendered, as a number of viewport heights.
+   * @default 2
    */
   overscan?: number;
   /**
-   * Scroll event sampling rate in frames per second. Higher values provide smoother
-   * updates but may impact performance.
+   * The largest number of scroll position updates per second. Higher values follow the scroll more closely and
+   * render more often.
    * @default 12
    */
   scrollFps?: number;
   /**
-   * Content to display while items are being measured or loaded.
+   * Content shown in place of the items until the masonry is mounted, for example on the server.
    */
   fallback?: React.ReactNode;
   /**
-   * When `true`, items are positioned linearly (left-to-right, top-to-bottom)
-   * instead of using the default masonry algorithm that fills shortest columns first.
+   * Places items in order from left to right instead of putting each one in the shortest column.
    * @default false
    */
   linear?: boolean;
   /**
-   * When `true`, renders the component as its child element using Radix UI's Slot.
+   * Leaves out the outer `div` and puts the props of the masonry on the element that holds the items.
    * @default false
    */
   asChild?: boolean;
@@ -77,71 +74,36 @@ export type MasonryProps = React.ComponentProps<"div"> & {
 export type MasonryElement = React.ComponentRef<"div">;
 
 /**
- * A performant masonry layout component that efficiently arranges items of varying heights
- * into columns. Features virtualization, resize observation, and smooth scrolling performance.
+ * A layout that packs items of different heights into columns and renders only those near the visible part of the page.
  *
  * @summary Lays out cards or images of different heights in columns without gaps.
- * @component
  * @example
- * // Basic usage
- * <Masonry>
- *   {items.map((item, index) => (
- *     <Masonry.Item key={index}>
- *       <img src={item.url} alt={item.title} />
- *     </Masonry.Item>
- *   ))}
- * </Masonry>
- *
- * @example
- * // Custom column width and gap
- * <Masonry columnWidth={250} gap={{ column: 20, row: 30 }}>
- *   {items.map((item, index) => (
- *     <Masonry.Item key={index}>
+ * <Masonry columnWidth={250} gap={16}>
+ *   {items.map((item) => (
+ *     <MasonryItem key={item.id}>
  *       <Card>{item.content}</Card>
- *     </Masonry.Item>
- *   ))}
- * </Masonry>
- *
- * @example
- * // Fixed number of columns with linear positioning
- * <Masonry columnCount={3} linear>
- *   {items.map((item, index) => (
- *     <Masonry.Item key={index}>
- *       {item.content}
- *     </Masonry.Item>
- *   ))}
- * </Masonry>
- *
- * @example
- * // With fallback content
- * <Masonry fallback={<Spinner />}>
- *   {items.map((item, index) => (
- *     <Masonry.Item key={index}>
- *       <LazyImage src={item.url} />
- *     </Masonry.Item>
+ *     </MasonryItem>
  *   ))}
  * </Masonry>
  */
-export function Masonry(props: MasonryProps) {
-  const {
-    columnWidth = COLUMN_WIDTH,
-    columnCount,
-    maxColumnCount,
-    gap = GAP,
-    itemHeight = ITEM_HEIGHT,
-    defaultWidth,
-    defaultHeight,
-    overscan = OVERSCAN,
-    scrollFps = SCROLL_FPS,
-    fallback,
-    linear = false,
-    asChild,
-    children,
-    style,
-    ref,
-    ...rootProps
-  } = props;
-
+export function Masonry({
+  columnWidth = COLUMN_WIDTH,
+  columnCount,
+  maxColumnCount,
+  gap = GAP,
+  itemHeight = ITEM_HEIGHT,
+  defaultWidth,
+  defaultHeight,
+  overscan = OVERSCAN,
+  scrollFps = SCROLL_FPS,
+  fallback,
+  linear = false,
+  asChild,
+  children,
+  style,
+  ref,
+  ...props
+}: MasonryProps) {
   const gapValue = typeof gap === "object" ? gap : { column: gap, row: gap };
   const columnGap = gapValue.column;
   const rowGap = gapValue.row;
@@ -152,7 +114,8 @@ export function Masonry(props: MasonryProps) {
   const size = useDebouncedWindowSize({
     containerRef,
     defaultHeight,
-    defaultWidth
+    defaultWidth,
+    delayMs: DEBOUNCE_DELAY
   });
 
   const [containerPosition, setContainerPosition] = React.useState<{
@@ -188,19 +151,18 @@ export function Masonry(props: MasonryProps) {
     rowGap,
     width: containerPosition.width ?? size.width
   });
-  const resizeObserver = useResizeObserver(positioner);
+  const itemMapRef = React.useRef(new WeakMap<Element, number>());
+  const resizeObserver = useResizeObserver(positioner, itemMapRef);
   const { scrollTop, isScrolling } = useScroller({
     fps: scrollFps,
     offset: containerPosition.offset
   });
 
-  const itemMap = React.useRef(new WeakMap<MasonryItemElement, number>()).current;
-
   const onItemRegister = React.useCallback(
-    (index: number) => (node: MasonryItemElement | null) => {
+    (index: number) => (node: ItemElement | null) => {
       if (!node) return;
 
-      itemMap.set(node, index);
+      itemMapRef.current.set(node, index);
       if (resizeObserver) {
         resizeObserver.observe(node);
       }
@@ -208,7 +170,7 @@ export function Masonry(props: MasonryProps) {
         positioner.set(index, node.offsetHeight);
       }
     },
-    [itemMap, positioner, resizeObserver]
+    [positioner, resizeObserver]
   );
 
   const contextValue = React.useMemo<MasonryContextValue>(
@@ -232,7 +194,7 @@ export function Masonry(props: MasonryProps) {
   return (
     <MasonryContext.Provider value={contextValue}>
       <RootPrimitive
-        {...rootProps}
+        {...props}
         data-slot="masonry"
         ref={composedRef}
         style={{

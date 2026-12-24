@@ -1,8 +1,6 @@
-import React from "react";
-
-import { type MasonryPositioner } from "~/components/masonry/masonry.types";
-
+import * as React from "react";
 import { MASONRY_ERROR } from "./masonry.constants";
+import { type MasonryPositioner } from "./masonry.types";
 
 export type MasonryContextValue = {
   positioner: MasonryPositioner;

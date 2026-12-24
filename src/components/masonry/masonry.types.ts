@@ -1,5 +1,7 @@
-export type NodeColor = 0 | 1 | 2;
-export type NodeOperation = 0 | 1;
+import { type NODE_COLOR, type NODE_OPERATION } from "./masonry.constants";
+
+export type NodeColor = (typeof NODE_COLOR)[keyof typeof NODE_COLOR];
+export type NodeOperation = (typeof NODE_OPERATION)[keyof typeof NODE_OPERATION];
 
 export type ItemElement = HTMLDivElement;
 

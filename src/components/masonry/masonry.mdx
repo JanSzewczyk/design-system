@@ -1,0 +1,135 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as MasonryStories from "./masonry.stories";
+
+<Meta of={MasonryStories} />
+
+<Title>Masonry</Title>
+<Subtitle>A layout that packs items of different heights into columns and renders only those near the visible part of the page.</Subtitle>
+
+<Canvas of={MasonryStories.Playground} />
+
+<Controls of={MasonryStories.Playground} />
+
+## When to use it
+
+- To show images, cards or notes whose heights differ, without the gaps a grid of equal rows leaves.
+- To show hundreds of such items on a page that scrolls: only the items near the visible part are rendered.
+
+Use something else when:
+
+- All items have the same height, or rows must line up — use a CSS grid of `Card` components.
+- The user reads the items in order or compares them — use a list of `Item` components or a `Table`.
+- Only a few images fit on the screen and the user steps through them — use a `Carousel`.
+- The items scroll inside a box such as a `ScrollArea`, a `Dialog` or a `Sheet` — `Masonry` follows the scroll of the page only.
+
+## Usage
+
+```tsx
+import { Masonry, MasonryItem } from "@szum-tech/design-system";
+```
+
+```tsx
+<Masonry columnWidth={240} gap={16}>
+  {photos.map((photo) => (
+    <MasonryItem key={photo.id}>
+      <img alt={photo.alt} className="block w-full rounded" src={photo.src} />
+    </MasonryItem>
+  ))}
+</Masonry>
+```
+
+- Make every `MasonryItem` a direct child of `Masonry`. Any other child, including a component that returns a
+  `MasonryItem`, is not rendered.
+- Give each item a stable `key`.
+- Leave the width of an item to `Masonry`: it sets the column width on the item.
+
+## Anatomy
+
+Use the following composition to build `Masonry`:
+
+```text
+Masonry
+├── MasonryItem
+└── MasonryItem
+```
+
+## Examples
+
+### Linear Layout
+
+By default each item goes to the shortest column. Set `linear` to keep the items in order from left to right.
+
+<Canvas of={MasonryStories.LinearLayout} />
+
+### Server Side Rendering
+
+Items cannot be measured on the server, so the server does not render them. Pass a `fallback` in the shape of the
+content to show it until the masonry is mounted.
+
+<Canvas of={MasonryStories.ServerSideRendering} />
+
+### Responsive Columns
+
+Set `columnWidth` to let the number of columns follow the container width, and `maxColumnCount` to limit it.
+
+<Canvas of={MasonryStories.ResponsiveColumns} />
+
+### Custom Gap
+
+Pass an object to `gap` for a different space between columns and between rows.
+
+<Canvas of={MasonryStories.CustomGap} />
+
+### Image Gallery
+
+An image takes its height when it loads, and the items below it move down to make room.
+
+<Canvas of={MasonryStories.ImageGallery} />
+
+### Resizing Items
+
+An item can change its height at any time. The other items of its column move with it.
+
+<Canvas of={MasonryStories.ResizingItems} />
+
+### Large Dataset
+
+Items far from the visible part of the page are not in the document. `overscan` sets how many viewport heights are
+rendered beyond it, and `itemHeight` the height assumed for items that have not been measured yet.
+
+<Canvas of={MasonryStories.LargeDataset} />
+
+## API Reference
+
+`Masonry` is the container and renders a `div`; `MasonryItem` is one item and renders a `div`. Both accept all props of
+the element they render. Switch between the two tabs below.
+
+<ArgTypes of={MasonryStories} />
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"masonry"</code> on the root, <code>"masonry-item"</code> on each item</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+`Masonry` sets no roles and adds no keys. The elements inside the items keep their own semantics and focus.
+
+- The order of the items in the document can differ from the order you pass and from the order on the screen, so the
+  <kbd>Tab</kbd> key and screen readers may not follow the columns. Do not use `Masonry` when the order carries meaning.
+- Items far from the visible part of the page are not in the document, so screen readers and the browser's page search
+  do not find them.
+- Give every image an `alt` text.

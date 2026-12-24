@@ -3,10 +3,12 @@ import * as React from "react";
 import { useIsomorphicLayoutEffect } from "~/hooks";
 import { VIEWPORT_NAME } from "./masonry.constants";
 import { useMasonryContext } from "./masonry.context";
-import { MasonryItem, type MasonryItemElement, type MasonryItemProps } from "./masonry-item";
+import { useAnimationFrame } from "./masonry.hooks";
+import { type ItemElement } from "./masonry.types";
+import { MasonryItem, type MasonryItemProps } from "./masonry-item";
 
 export type MasonryItemPropsWithRef = MasonryItemProps & {
-  ref: React.Ref<MasonryItemElement | null>;
+  ref: React.Ref<ItemElement | null>;
 };
 
 export type MasonryViewportProps = React.ComponentProps<"div">;
@@ -14,7 +16,7 @@ export type MasonryViewportProps = React.ComponentProps<"div">;
 export function MasonryViewport({ children, style, ref, ...props }: MasonryViewportProps) {
   const context = useMasonryContext(VIEWPORT_NAME);
   const [layoutVersion, setLayoutVersion] = React.useState(0);
-  const rafId = React.useRef<number | null>(null);
+  const layoutFrame = useAnimationFrame();
   const [mounted, setMounted] = React.useState(false);
 
   useIsomorphicLayoutEffect(() => {
@@ -26,7 +28,7 @@ export function MasonryViewport({ children, style, ref, ...props }: MasonryViewp
 
   const validChildren = React.Children.toArray(children).filter(
     (child): child is React.ReactElement<MasonryItemPropsWithRef> =>
-      React.isValidElement(child) && (child.type === MasonryItem || child.type === MasonryItem)
+      React.isValidElement(child) && child.type === MasonryItem
   );
   const itemCount = validChildren.length;
 
@@ -120,29 +122,18 @@ export function MasonryViewport({ children, style, ref, ...props }: MasonryViewp
 
   React.useEffect(() => {
     if (layoutOutdated && mounted) {
-      if (rafId.current) {
-        cancelAnimationFrame(rafId.current);
-      }
-      rafId.current = requestAnimationFrame(() => {
+      layoutFrame.request(() => {
         setLayoutVersion((v) => v + 1);
       });
     }
-    return () => {
-      if (rafId.current) {
-        cancelAnimationFrame(rafId.current);
-      }
-    };
-  }, [layoutOutdated, mounted]);
+    return layoutFrame.cancel;
+  }, [layoutOutdated, mounted, layoutFrame]);
 
-  const estimatedHeight = React.useMemo(() => {
-    const measuredHeight = context.positioner.estimateHeight(measuredCount, context.itemHeight);
-    if (measuredCount === itemCount) {
-      return measuredHeight;
-    }
-    const remainingItems = itemCount - measuredCount;
-    const estimatedRemainingHeight = Math.ceil((remainingItems / context.positioner.columnCount) * context.itemHeight);
-    return measuredHeight + estimatedRemainingHeight;
-  }, [context.positioner, context.itemHeight, measuredCount, itemCount]);
+  const measuredHeight = context.positioner.estimateHeight(measuredCount, context.itemHeight);
+  const estimatedHeight =
+    measuredCount === itemCount
+      ? measuredHeight
+      : measuredHeight + Math.ceil(((itemCount - measuredCount) / context.positioner.columnCount) * context.itemHeight);
 
   const containerStyle = React.useMemo(
     () => ({
@@ -163,7 +154,7 @@ export function MasonryViewport({ children, style, ref, ...props }: MasonryViewp
   }
 
   return (
-    <div data-version={mounted ? layoutVersion : undefined} ref={ref} style={containerStyle} {...props}>
+    <div {...props} data-version={mounted ? layoutVersion : undefined} ref={ref} style={containerStyle}>
       {positionedChildren}
     </div>
   );
