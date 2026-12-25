@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { expect, screen, waitFor } from "storybook/test";
 import preview from "~/.storybook/preview";
-import { Button, InputGroupAddon } from "~/components";
+import { Button, InputGroupAddon, Item, ItemContent, ItemDescription, ItemTitle } from "~/components";
 import {
   Combobox,
   ComboboxChip,
@@ -427,6 +427,10 @@ DisabledCombobox.test("input is disabled", async ({ canvas }) => {
   await expect(input).toBeDisabled();
 });
 
+DisabledCombobox.test("trigger button is disabled", async ({ canvas }) => {
+  await expect(canvas.getByRole("button", { hidden: true })).toBeDisabled();
+});
+
 export const WithInputAddon = meta.story({
   name: "With Input Addon",
   render: () => {
@@ -509,6 +513,53 @@ InvalidCombobox.test("combobox still opens when invalid", async ({ canvas, userE
     const options = screen.queryAllByRole("option");
     await expect(options.length).toBeGreaterThan(0);
   });
+});
+
+export const InvalidMultipleSelect = meta.story({
+  name: "Invalid Multiple Select",
+  render: () => {
+    const anchor = useComboboxAnchor();
+
+    return (
+      <div className="w-full max-w-xs">
+        <Combobox autoHighlight defaultValue={[languages[0]]} items={languages} multiple>
+          <ComboboxChips ref={anchor}>
+            <ComboboxValue>
+              {(values: string[]) => (
+                <React.Fragment>
+                  {values.map((value) => (
+                    <ComboboxChip key={value}>{value}</ComboboxChip>
+                  ))}
+                  <ComboboxChipsInput aria-invalid="true" aria-label="Languages" />
+                </React.Fragment>
+              )}
+            </ComboboxValue>
+          </ComboboxChips>
+          <ComboboxContent anchor={anchor}>
+            <ComboboxEmpty>No items found.</ComboboxEmpty>
+            <ComboboxList>
+              {(item) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+    );
+  }
+});
+
+InvalidMultipleSelect.test("Chips field has the error border", async ({ canvas, canvasElement }) => {
+  const chips = canvas.getByRole("combobox", { name: "Languages" }).closest('[data-slot="combobox-chips"]')!;
+  const reference = canvasElement.appendChild(document.createElement("div"));
+  reference.style.borderTopColor = "var(--error)";
+
+  await waitFor(async () => {
+    await expect(getComputedStyle(chips).borderTopColor).toBe(getComputedStyle(reference).borderTopColor);
+  });
+  reference.remove();
 });
 
 export const AutoHighlight = meta.story({
@@ -646,10 +697,14 @@ export const CustomItemContent = meta.story({
           <ComboboxList>
             {(country: Country) => (
               <ComboboxItem key={country.value} value={country}>
-                <div className="flex flex-col">
-                  <span>{country.label}</span>
-                  <span className="text-muted-foreground text-xs">{country.continent}</span>
-                </div>
+                <Item className="p-0" size="xs">
+                  <ItemContent>
+                    <ItemTitle className="whitespace-nowrap">{country.label}</ItemTitle>
+                    <ItemDescription>
+                      {country.continent} ({country.value})
+                    </ItemDescription>
+                  </ItemContent>
+                </Item>
               </ComboboxItem>
             )}
           </ComboboxList>
