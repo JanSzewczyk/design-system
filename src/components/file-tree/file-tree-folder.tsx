@@ -1,5 +1,6 @@
 import { ChevronRightIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 import * as React from "react";
+import { Button } from "~/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/components/collapsible";
 import { cn } from "~/utils";
 import { useFileTreeContext } from "./file-tree.context";
@@ -31,7 +32,7 @@ export function FileTreeFolder({ path, name, disabled = false, className, childr
 
   return (
     <Collapsible
-      className={className}
+      className={cn("group/folder", className)}
       data-slot="file-tree-folder"
       disabled={disabled}
       onOpenChange={() => togglePath(path)}
@@ -39,25 +40,24 @@ export function FileTreeFolder({ path, name, disabled = false, className, childr
       {...props}
     >
       <CollapsibleTrigger asChild data-slot="file-tree-folder-trigger">
-        <button
-          className="hover:bg-muted/50 focus-visible:ring-ring/50 flex w-full cursor-pointer items-center gap-1 rounded px-2 py-1 text-left transition-colors outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50"
-          type="button"
+        <Button
+          className="aria-expanded:hover:bg-muted dark:aria-expanded:hover:bg-muted/50 w-full justify-start font-normal aria-expanded:bg-transparent"
+          size="sm"
+          variant="ghost"
         >
-          <ChevronRightIcon
-            className={cn("text-muted-foreground size-4 shrink-0 transition-transform", isExpanded && "rotate-90")}
-          />
+          <ChevronRightIcon className={cn("transition-transform", isExpanded && "rotate-90")} />
           <FileTreeIcon>
             {isExpanded ? (
-              <FolderOpenIcon className="text-primary-text size-4" />
+              <FolderOpenIcon className="text-muted-foreground" />
             ) : (
-              <FolderIcon className="text-primary-text size-4" />
+              <FolderIcon className="text-muted-foreground" />
             )}
           </FileTreeIcon>
           <FileTreeName>{name}</FileTreeName>
-        </button>
+        </Button>
       </CollapsibleTrigger>
       <CollapsibleContent data-slot="file-tree-folder-content">
-        <div className="ml-4 border-l pl-2">{children}</div>
+        <div className="ml-4 flex flex-col">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   );

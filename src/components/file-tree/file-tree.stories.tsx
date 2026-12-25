@@ -162,7 +162,7 @@ export const CustomFileIcons = meta.story({
     return (
       <FileTree className="max-w-xs" defaultExpanded={new Set(["app"])}>
         <FileTreeFolder name="app" path="app">
-          <FileTreeFile icon={<FileCodeIcon className="text-primary-text" />} name="page.tsx" path="app/page.tsx" />
+          <FileTreeFile icon={<FileCodeIcon className="text-primary" />} name="page.tsx" path="app/page.tsx" />
           <FileTreeFile
             icon={<FileJsonIcon className="text-warning" />}
             name="manifest.json"
