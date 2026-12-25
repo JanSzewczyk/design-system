@@ -133,6 +133,13 @@
           }
         },
         "useConsistentBuiltinInstantiation": "error",
+        "useConsistentTestIt": {
+          "level": "error",
+          "options": {
+            "function": "test",
+            "withinDescribe": "test"
+          }
+        },
         "useConst": "error",
         "useDefaultSwitchClause": "warn",
         "useTemplate": "warn"
