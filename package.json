@@ -138,8 +138,8 @@
   },
   "devDependencies": {
     "@babel/parser": "^8.1.9",
-    "@biomejs/biome": "^2.6.11",
-    "@hookform/resolvers": "^7.0.25",
+    "@biomejs/biome": "^2.6.12",
+    "@hookform/resolvers": "^7.0.29",
     "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/git": "^12.0.0",
     "@storybook-community/storybook-dark-mode": "^8.0.0",
@@ -163,7 +163,7 @@
     "cross-env": "^10.1.0",
     "embla-carousel-autoplay": "^8.6.0",
     "happy-dom": "^21.0.4",
-    "knip": "^6.57.0",
+    "knip": "^6.58.0",
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -175,7 +175,7 @@
     "tailwindcss": "^4.3.5",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
   },
