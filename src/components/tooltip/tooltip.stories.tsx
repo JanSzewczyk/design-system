@@ -7,10 +7,8 @@ import { Button } from "../button";
 import { Kbd } from "../kbd";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from ".";
 
-/** The visible tooltip: `role="tooltip"` is its visually hidden copy for screen readers. */
-async function findContent() {
-  const tooltip = await screen.findByRole("tooltip");
-  return tooltip.closest('[data-slot="tooltip-content"]') as HTMLElement;
+function findContent() {
+  return screen.findByRole("tooltip");
 }
 
 const meta = preview.meta({
@@ -24,8 +22,10 @@ const meta = preview.meta({
   title: "Components/Tooltip"
 });
 
-export const Hover = meta.story({
+export const Playground = meta.story({
   args: {
+    delayDuration: 0,
+    disableHoverableContent: false,
     onOpenChange: fn()
   },
   render(args) {
@@ -42,7 +42,7 @@ export const Hover = meta.story({
   }
 });
 
-Hover.test("Sets data-slot on the trigger and the content", async ({ canvas, userEvent }) => {
+Playground.test("Sets data-slot on the trigger and the content", async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole("button", { name: "Hover" });
   await expect(trigger).toHaveAttribute("data-slot", "tooltip-trigger");
 
@@ -50,7 +50,7 @@ Hover.test("Sets data-slot on the trigger and the content", async ({ canvas, use
   await expect(await findContent()).toHaveTextContent("Add to library");
 });
 
-Hover.test("Opens on hover and closes when the pointer leaves", async ({ args, canvas, userEvent, step }) => {
+Playground.test("Opens on hover and closes when the pointer leaves", async ({ args, canvas, userEvent, step }) => {
   const trigger = canvas.getByRole("button", { name: "Hover" });
 
   await step("Hover", async () => {
@@ -71,7 +71,7 @@ Hover.test("Opens on hover and closes when the pointer leaves", async ({ args, c
   });
 });
 
-Hover.test("Opens on keyboard focus and closes on Escape", async ({ canvas, userEvent, step }) => {
+Playground.test("Opens on keyboard focus and closes on Escape", async ({ canvas, userEvent, step }) => {
   const trigger = canvas.getByRole("button", { name: "Hover" });
 
   await step("Tab to the trigger", async () => {
@@ -200,7 +200,8 @@ export const Controlled = meta.story({
           <TooltipTrigger asChild>
             <Button>Controlled trigger</Button>
           </TooltipTrigger>
-          <TooltipContent>Controlled tooltip</TooltipContent>
+          {/* A press on the toggle would otherwise close the tooltip before its click reopens it. */}
+          <TooltipContent onPointerDownOutside={(event) => event.preventDefault()}>Controlled tooltip</TooltipContent>
         </Tooltip>
       </div>
     );
@@ -213,7 +214,15 @@ Controlled.test("Follows the open state and reports changes", async ({ canvas, u
     await expect(await findContent()).toHaveTextContent("Controlled tooltip");
   });
 
+  await step("The outside button closes it", async () => {
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle: Open" }));
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
+    await expect(canvas.getByRole("button", { name: "Toggle: Closed" })).toBeVisible();
+  });
+
   await step("Escape closes it and the state follows", async () => {
+    await userEvent.click(canvas.getByRole("button", { name: "Toggle: Closed" }));
+    await expect(await findContent()).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
     await expect(canvas.getByRole("button", { name: "Toggle: Closed" })).toBeVisible();
