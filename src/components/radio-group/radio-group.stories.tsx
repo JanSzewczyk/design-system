@@ -36,7 +36,6 @@ const meta = preview.meta({
   },
   component: RadioGroup,
   subcomponents: { RadioGroupItem },
-  tags: ["new", "!autodocs"],
   title: "Components/Radio Group"
 });
 

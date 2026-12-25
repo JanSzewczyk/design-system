@@ -28,7 +28,8 @@ function TypographyStories({ classes, text = SampleText }: { classes: string[]; 
 }
 
 const meta = preview.meta({
-  title: "Getting Started/Typography"
+  title: "Getting Started/Typography",
+  tags: ["autodocs"]
 });
 
 const displayClassNames = ["text-display-xl", "text-display-lg", "text-display-md", "text-display-sm"];

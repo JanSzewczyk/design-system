@@ -17,7 +17,6 @@ const meta = preview.meta({
     step: { control: "number" }
   },
   component: Slider,
-  tags: ["new", "!autodocs"],
   title: "Components/Slider"
 });
 

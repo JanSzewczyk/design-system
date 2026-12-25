@@ -115,7 +115,6 @@ const meta = preview.meta({
     SidebarSeparator,
     SidebarTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Sidebar"
 });
 

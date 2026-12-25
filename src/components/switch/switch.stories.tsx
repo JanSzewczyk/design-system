@@ -15,7 +15,6 @@ const meta = preview.meta({
     size: { control: "select", options: ["default", "sm"] }
   },
   component: Switch,
-  tags: ["new", "!autodocs"],
   title: "Components/Switch"
 });
 

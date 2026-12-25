@@ -37,7 +37,6 @@ const meta = preview.meta({
     texts: { control: "object" }
   },
   component: TypingText,
-  tags: ["new", "!autodocs"],
   title: "Components/Typing Text"
 });
 

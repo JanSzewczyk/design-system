@@ -11,7 +11,6 @@ const meta = preview.meta({
   },
   component: Status,
   subcomponents: { StatusIndicator, StatusLabel },
-  tags: ["new", "!autodocs"],
   title: "Components/Status"
 });
 

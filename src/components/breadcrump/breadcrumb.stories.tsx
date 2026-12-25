@@ -30,7 +30,6 @@ const meta = preview.meta({
     BreadcrumbPage,
     BreadcrumbSeparator
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Breadcrumb"
 });
 

@@ -45,7 +45,6 @@ const meta = preview.meta({
     FieldSet,
     FieldTitle
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Field"
 });
 

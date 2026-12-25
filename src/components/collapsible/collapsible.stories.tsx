@@ -20,7 +20,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./index";
 const meta = preview.meta({
   component: Collapsible,
   subcomponents: { CollapsibleContent, CollapsibleTrigger },
-  tags: ["new", "!autodocs"],
   title: "Components/Collapsible"
 });
 

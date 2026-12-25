@@ -8,7 +8,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./
 const meta = preview.meta({
   component: Accordion,
   subcomponents: { AccordionContent, AccordionItem, AccordionTrigger },
-  tags: ["new", "!autodocs"],
   title: "Components/Accordion"
 });
 

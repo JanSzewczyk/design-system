@@ -14,7 +14,6 @@ const meta = preview.meta({
   },
   component: Tabs,
   subcomponents: { TabsContent, TabsList, TabsTrigger },
-  tags: ["new", "!autodocs"],
   title: "Components/Tabs"
 });
 

@@ -30,7 +30,6 @@ const meta = preview.meta({
     PopoverTitle,
     PopoverTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Popover"
 });
 

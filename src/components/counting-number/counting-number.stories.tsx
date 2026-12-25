@@ -20,7 +20,6 @@ const meta = preview.meta({
     to: { control: "number" }
   },
   component: CountingNumber,
-  tags: ["new", "!autodocs"],
   title: "Components/Counting Number"
 });
 

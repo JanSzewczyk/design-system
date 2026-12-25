@@ -19,7 +19,6 @@ const meta = preview.meta({
     vertical: { control: "boolean" }
   },
   component: Marquee,
-  tags: ["new", "!autodocs"],
   title: "Components/Marquee"
 });
 

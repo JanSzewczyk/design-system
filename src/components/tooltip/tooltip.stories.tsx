@@ -18,7 +18,6 @@ const meta = preview.meta({
     TooltipProvider,
     TooltipTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Tooltip"
 });
 

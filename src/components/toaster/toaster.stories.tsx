@@ -34,7 +34,6 @@ const meta = preview.meta({
       story: { height: "320px", inline: false }
     }
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Toaster"
 });
 

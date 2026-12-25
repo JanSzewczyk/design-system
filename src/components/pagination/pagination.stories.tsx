@@ -24,7 +24,6 @@ const meta = preview.meta({
     PaginationNext,
     PaginationPrevious
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Pagination"
 });
 

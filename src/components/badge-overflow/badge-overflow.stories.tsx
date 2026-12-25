@@ -52,7 +52,6 @@ const meta = preview.meta({
     lineCount: { control: { max: 5, min: 1, type: "number" } }
   },
   component: BadgeOverflow,
-  tags: ["new", "!autodocs"],
   title: "Components/Badge Overflow"
 });
 

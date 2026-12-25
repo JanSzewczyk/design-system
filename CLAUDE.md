@@ -247,7 +247,7 @@ every new component needs both:
 
 This project uses **Storybook 11+ with CSF Next** — `preview.meta()` / `meta.story()` factory functions. Do **not** use the CSF 3.0 pattern (`satisfies Meta<>`, `export default meta`, `type Story = StoryObj<>`).
 
-**`tags: ["autodocs"]` is set globally** in `.storybook/preview.tsx` — do not repeat it per-component. Only add meta-level tags for classification: `"new"`, `"beta"`, `"experimental"`.
+**No autodocs** — a component's docs page is its `component-name.mdx`; do not add `"autodocs"` or `"!autodocs"` tags. Add a meta-level `tags: ["new"]` or `["beta"]` only while a component is new or in beta; `storybook-addon-tag-badges` shows the badge.
 
 ```typescript
 import { expect } from "storybook/test";   // import expect here
@@ -257,7 +257,6 @@ import { MyComponent } from "./my-component";
 const meta = preview.meta({
   title: "Components/My Component",        // space-separated, not CamelCase
   component: MyComponent,
-  tags: ["new"],                           // optional: "new", "beta" only
   argTypes: { variant: { control: "select", options: ["default", "outline"] } }
 });
 

@@ -40,7 +40,6 @@ const meta = preview.meta({
   },
   component: Select,
   subcomponents: { SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator },
-  tags: ["new", "!autodocs"],
   title: "Components/Select"
 });
 

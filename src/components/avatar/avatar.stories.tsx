@@ -20,7 +20,6 @@ const meta = preview.meta({
   },
   component: Avatar,
   subcomponents: { AvatarBadge, AvatarFallback, AvatarImage },
-  tags: ["new", "!autodocs"],
   title: "Components/Avatar"
 });
 

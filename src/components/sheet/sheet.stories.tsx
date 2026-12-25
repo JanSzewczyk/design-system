@@ -37,7 +37,6 @@ const meta = preview.meta({
     SheetTitle,
     SheetTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Sheet"
 });
 

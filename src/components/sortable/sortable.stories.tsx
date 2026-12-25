@@ -28,7 +28,6 @@ const meta = preview.meta({
   },
   component: Sortable,
   subcomponents: { SortableContent, SortableItem, SortableItemHandle, SortableOverlay },
-  tags: ["new", "!autodocs"],
   title: "Components/Sortable"
 });
 

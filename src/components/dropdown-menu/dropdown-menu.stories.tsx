@@ -82,7 +82,6 @@ const meta = preview.meta({
     DropdownMenuSubTrigger,
     DropdownMenuTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Dropdown Menu"
 });
 

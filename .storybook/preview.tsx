@@ -53,6 +53,5 @@ export default definePreview({
         sort: "requiredFirst"
       }
     }
-  },
-  tags: ["autodocs"]
+  }
 });

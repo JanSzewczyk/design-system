@@ -43,7 +43,6 @@ const meta = preview.meta({
     ColorPickerSwatch,
     ColorPickerTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Color Picker"
 });
 

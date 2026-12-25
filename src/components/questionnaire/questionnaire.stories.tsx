@@ -78,7 +78,6 @@ const meta = preview.meta({
     QuestionnaireSubmit,
     QuestionnaireTitle
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Questionnaire"
 });
 

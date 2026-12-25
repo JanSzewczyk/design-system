@@ -26,7 +26,6 @@ import {
 const meta = preview.meta({
   component: ComboboxInput,
   subcomponents: { Combobox, ComboboxChip, ComboboxContent },
-  tags: ["new", "!autodocs"],
   title: "Components/Combobox"
 });
 

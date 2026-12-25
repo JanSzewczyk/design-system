@@ -11,7 +11,6 @@ const meta = preview.meta({
     htmlFor: { control: false }
   },
   component: Label,
-  tags: ["new", "!autodocs"],
   title: "Components/Label"
 });
 

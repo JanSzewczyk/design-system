@@ -37,7 +37,6 @@ const meta = preview.meta({
     DialogTitle,
     DialogTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Dialog"
 });
 

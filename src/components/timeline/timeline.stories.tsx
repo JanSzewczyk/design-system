@@ -33,7 +33,6 @@ const meta = preview.meta({
     TimelineTime,
     TimelineTitle
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Timeline"
 });
 

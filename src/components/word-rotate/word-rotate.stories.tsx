@@ -21,7 +21,6 @@ const meta = preview.meta({
     words: { control: "object" }
   },
   component: WordRotate,
-  tags: ["new", "!autodocs"],
   title: "Components/Word Rotate"
 });
 

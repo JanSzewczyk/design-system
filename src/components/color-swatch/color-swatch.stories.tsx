@@ -16,7 +16,6 @@ const meta = preview.meta({
     withoutTransparency: { control: "boolean" }
   },
   component: ColorSwatch,
-  tags: ["new", "!autodocs"],
   title: "Components/Color Swatch"
 });
 

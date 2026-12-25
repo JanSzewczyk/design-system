@@ -17,7 +17,6 @@ const meta = preview.meta({
   },
   component: Carousel,
   subcomponents: { CarouselContent, CarouselItem, CarouselNext, CarouselPrevious },
-  tags: ["new", "!autodocs"],
   title: "Components/Carousel"
 });
 

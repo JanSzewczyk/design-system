@@ -19,7 +19,6 @@ const meta = preview.meta({
     rows: { control: "number" }
   },
   component: Textarea,
-  tags: ["new", "!autodocs"],
   title: "Components/Textarea"
 });
 
