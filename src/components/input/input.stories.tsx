@@ -40,7 +40,6 @@ const meta = preview.meta({
   },
   component: Input,
   decorators: [(story) => <div className="max-w-lg">{story()}</div>],
-  tags: ["new", "!autodocs"],
   title: "Components/Input"
 });
 

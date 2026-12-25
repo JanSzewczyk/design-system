@@ -62,7 +62,6 @@ const meta = preview.meta({
     ItemSeparator,
     ItemTitle
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Item"
 });
 

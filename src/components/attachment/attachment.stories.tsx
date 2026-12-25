@@ -63,7 +63,6 @@ const meta = preview.meta({
     AttachmentTitle,
     AttachmentTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Attachment"
 });
 

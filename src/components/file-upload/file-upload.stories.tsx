@@ -65,7 +65,6 @@ const meta = preview.meta({
     FileUploadList,
     FileUploadTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/File Upload"
 });
 

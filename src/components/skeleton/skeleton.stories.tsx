@@ -10,7 +10,6 @@ const meta = preview.meta({
     }
   },
   component: Skeleton,
-  tags: ["new", "!autodocs"],
   title: "Components/Skeleton"
 });
 

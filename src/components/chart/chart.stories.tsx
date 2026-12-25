@@ -53,7 +53,6 @@ const meta = preview.meta({
   },
   component: ChartContainer,
   subcomponents: { ChartLegendContent, ChartStyle, ChartTooltipContent },
-  tags: ["new", "!autodocs"],
   title: "Components/Chart"
 });
 

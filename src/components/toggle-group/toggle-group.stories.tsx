@@ -23,7 +23,6 @@ const meta = preview.meta({
   },
   component: ToggleGroup,
   subcomponents: { ToggleGroupItem },
-  tags: ["new", "!autodocs"],
   title: "Components/Toggle Group"
 });
 

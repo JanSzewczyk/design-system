@@ -5,7 +5,6 @@ import { Separator } from "./index";
 const meta = preview.meta({
   argTypes: { orientation: { control: "inline-radio", options: ["horizontal", "vertical"] } },
   component: Separator,
-  tags: ["new", "!autodocs"],
   title: "Components/Separator"
 });
 

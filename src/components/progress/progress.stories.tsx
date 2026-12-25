@@ -24,7 +24,6 @@ const meta = preview.meta({
     value: { control: { max: 100, min: 0, type: "range" } }
   },
   component: Progress,
-  tags: ["new", "!autodocs"],
   title: "Components/Progress"
 });
 

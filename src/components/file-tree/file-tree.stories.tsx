@@ -21,7 +21,6 @@ const meta = preview.meta({
   },
   component: FileTree,
   subcomponents: { FileTreeActions, FileTreeFile, FileTreeFolder, FileTreeIcon, FileTreeName },
-  tags: ["new", "!autodocs"],
   title: "Components/File Tree"
 });
 

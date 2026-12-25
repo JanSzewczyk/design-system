@@ -27,7 +27,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 const meta = preview.meta({
   component: Empty,
   subcomponents: { EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle },
-  tags: ["new", "!autodocs"],
   title: "Components/Empty"
 });
 

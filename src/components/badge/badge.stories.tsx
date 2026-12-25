@@ -27,7 +27,6 @@ const meta = preview.meta({
   },
   component: Badge,
   subcomponents: { BadgeButton, BadgeDot },
-  tags: ["new", "!autodocs"],
   title: "Components/Badge"
 });
 

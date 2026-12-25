@@ -21,7 +21,6 @@ const meta = preview.meta({
     }
   },
   component: Spinner,
-  tags: ["new", "!autodocs"],
   title: "Components/Spinner"
 });
 

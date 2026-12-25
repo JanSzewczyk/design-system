@@ -29,7 +29,6 @@ const meta = preview.meta({
   },
   component: Header,
   parameters: { layout: "fullscreen" },
-  tags: ["new", "!autodocs"],
   title: "Components/Header"
 });
 

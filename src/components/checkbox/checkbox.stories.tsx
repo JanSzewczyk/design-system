@@ -38,7 +38,6 @@ const meta = preview.meta({
     value: { control: "text" }
   },
   component: Checkbox,
-  tags: ["new", "!autodocs"],
   title: "Components/Checkbox"
 });
 

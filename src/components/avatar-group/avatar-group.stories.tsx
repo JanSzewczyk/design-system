@@ -44,7 +44,6 @@ const meta = preview.meta({
     size: { control: "number" }
   },
   component: AvatarGroup,
-  tags: ["new", "!autodocs"],
   title: "Components/Avatar Group"
 });
 

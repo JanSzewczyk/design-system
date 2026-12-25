@@ -40,7 +40,6 @@ const meta = preview.meta({
   component: InputGroup,
   decorators: [(Story) => <div className="w-full max-w-sm">{Story()}</div>],
   subcomponents: { InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea },
-  tags: ["new", "!autodocs"],
   title: "Components/Input Group"
 });
 

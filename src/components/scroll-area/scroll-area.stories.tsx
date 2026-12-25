@@ -39,7 +39,6 @@ const meta = preview.meta({
   },
   component: ScrollArea,
   subcomponents: { ScrollBar },
-  tags: ["new", "!autodocs"],
   title: "Components/Scroll Area"
 });
 

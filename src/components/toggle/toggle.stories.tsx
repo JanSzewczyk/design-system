@@ -15,7 +15,6 @@ const meta = preview.meta({
     variant: { control: "select", options: ["default", "outline"] }
   },
   component: Toggle,
-  tags: ["new", "!autodocs"],
   title: "Components/Toggle"
 });
 

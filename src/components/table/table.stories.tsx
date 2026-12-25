@@ -24,7 +24,6 @@ import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, Tabl
 const meta = preview.meta({
   component: Table,
   subcomponents: { TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow },
-  tags: ["new", "!autodocs"],
   title: "Components/Table"
 });
 

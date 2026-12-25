@@ -10,7 +10,6 @@ import { Kbd, KbdGroup } from "./";
 const meta = preview.meta({
   component: Kbd,
   subcomponents: { KbdGroup },
-  tags: ["new", "!autodocs"],
   title: "Components/Kbd"
 });
 

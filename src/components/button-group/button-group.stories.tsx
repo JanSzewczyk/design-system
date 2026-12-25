@@ -72,7 +72,6 @@ const meta = preview.meta({
   },
   component: ButtonGroup,
   subcomponents: { ButtonGroupSeparator, ButtonGroupText },
-  tags: ["new", "!autodocs"],
   title: "Components/Button Group"
 });
 

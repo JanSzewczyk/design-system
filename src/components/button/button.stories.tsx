@@ -49,7 +49,6 @@ const meta = preview.meta({
     variant: { control: "select", options: ["default", "outline", "secondary", "ghost", "error", "link"] }
   },
   component: Button,
-  tags: ["new", "!autodocs"],
   title: "Components/Button"
 });
 

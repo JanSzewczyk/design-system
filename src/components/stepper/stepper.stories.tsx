@@ -45,7 +45,6 @@ const meta = preview.meta({
     StepperTitle,
     StepperTrigger
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Stepper"
 });
 

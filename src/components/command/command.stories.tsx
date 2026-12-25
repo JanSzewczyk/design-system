@@ -60,7 +60,6 @@ const meta = preview.meta({
     CommandSeparator,
     CommandShortcut
   },
-  tags: ["new", "!autodocs"],
   title: "Components/Command"
 });
 
