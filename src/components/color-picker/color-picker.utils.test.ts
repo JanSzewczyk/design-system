@@ -73,6 +73,13 @@ describe("parseColorString", () => {
     expect(parseColorString("hsba(240, 100%, 100%, 0.25)")).toEqual({ a: 0.25, b: 255, g: 0, r: 0 });
   });
 
+  test("clamps channels and alpha that are out of range", () => {
+    expect(parseColorString("rgba(256, 0, 999, 2)")).toEqual({ a: 1, b: 255, g: 0, r: 255 });
+    expect(parseColorString("hsl(120, 200%, 50%)")).toEqual({ a: 1, b: 0, g: 255, r: 0 });
+    expect(parseColorString("hsl(0, 0%, 300%)")).toEqual({ a: 1, b: 255, g: 255, r: 255 });
+    expect(parseColorString("hsb(240, 200%, 150%)")).toEqual({ a: 1, b: 255, g: 0, r: 0 });
+  });
+
   test("returns null for a partial or unknown value", () => {
     expect(parseColorString("#3b82")).toBeNull();
     expect(parseColorString("tomato")).toBeNull();
