@@ -35,10 +35,9 @@ npm run test:ui          # Run tests with interactive UI
 
 ```bash
 npm run type-check       # TypeScript type checking
-npm run biome:lint       # Biome lint checking
-npm run biome:format     # Biome format checking
+npm run biome:check      # Same checks as CI: lint, format and assist (sorted keys, JSX attributes, imports)
 npm run knip             # Unused files, exports, and dependencies
-npm run test             # All tests (unit + Storybook integration)
+npm run test:ci          # All tests, single run (`npm test` watches in a terminal)
 npm run build            # Build library (tsup + CSS copy + post-build)
 ```
 
@@ -73,20 +72,23 @@ component-name/
 ├── component-name.tsx           # Main component + PropsType
 ├── component-name.types.ts      # CVA-derived types and const enums only
 ├── component-name.styles.ts     # CVA variant definitions (only if variants exist)
-└── component-name.stories.tsx   # Storybook stories
+├── component-name.stories.tsx   # Storybook stories
+└── component-name.mdx           # Docs page
 ```
 
-For composite components with sub-parts, each sub-component that has CVA variants gets its own `.styles.ts`:
+For composite components with sub-parts, each sub-component that has CVA variants gets its own `.styles.ts` and `.types.ts`:
 
 ```
 tabs/
 ├── index.tsx
 ├── tabs.tsx
-├── tabs.types.ts               # Shared CVA-derived types and const enums
+├── tabs-list.tsx
+├── tabs-list.styles.ts         # Only TabsList variants here
+├── tabs-list.types.ts          # Types derived from those variants
 ├── tabs-trigger.tsx
-├── tabs-trigger.styles.ts      # Only TabsTrigger variants here
 ├── tabs-content.tsx
-└── tabs.stories.tsx
+├── tabs.stories.tsx
+└── tabs.mdx
 ```
 
 For components with shared state, also create `component-name.context.tsx` (and optionally `.store.tsx`, `.utils.ts`, `.constants.ts`). Context hooks are exported by name from `index.tsx` — never via `export *` from context files.
@@ -127,8 +129,8 @@ export const buttonVariants = cva(
     "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring"
   ],
   {
-    variants: { variant: { default: "bg-primary text-primary-foreground" } },
-    defaultVariants: { variant: "default" }
+    defaultVariants: { variant: "default" },
+    variants: { variant: { default: "bg-primary text-primary-foreground" } }
   }
 );
 ```
@@ -136,15 +138,15 @@ export const buttonVariants = cva(
 **Component implementation:**
 
 ```typescript
-import * as React from "react";           // always namespace import
-import { cn } from "~/utils";             // always ~/utils not @/lib/utils
+import * as React from "react"; // always namespace import
+import { cn } from "~/utils"; // always ~/utils not @/lib/utils
 
 export function Button({ variant, size, className, ...props }: ButtonProps) {
   return (
     <button
-      data-slot="button"                  // always add data-slot
-      data-variant={variant}              // expose props as data attributes
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ size, variant }), className)}
+      data-slot="button" // always add data-slot
+      data-variant={variant} // expose props as data attributes
       {...props}
     />
   );
@@ -169,9 +171,9 @@ export { useToggleGroupContext } from "./toggle-group.context";
 
 ```typescript
 export * from "./component-name";
-export * from "./component-name.types";
 // named exports for context hooks:
 export { useComponentContext } from "./component-name.context";
+export * from "./component-name.types";
 ```
 
 ### Styling System
@@ -241,7 +243,17 @@ every new component needs both:
 
 2. **Storybook Integration Tests** (`npm run test:storybook`) — Playwright browser, tests defined inside `.stories.tsx` files via `.test()` method.
 
+Unit tests sit next to the code they test; setup is in `src/tests/unit/vitest.setup.ts`.
+
 **Coverage:** v8 provider.
+
+## Gotchas
+
+- Inside `src/components`, do not import from `~/components` (lint error); use a relative path or `~/components/<name>`.
+- The `breadcrump/` folder is misspelled but public (`./components/breadcrump`); renaming it is a breaking change.
+- On a cold cache `test:storybook` can fail with "Failed to fetch dynamically imported module"; run it again.
+- Tests use `test`, not `it` (lint error).
+- Node `>=26.13`.
 
 ## Storybook Stories (CSF Next Format)
 
@@ -250,21 +262,25 @@ This project uses **Storybook 11+ with CSF Next** — `preview.meta()` / `meta.s
 **No autodocs** — a component's docs page is its `component-name.mdx`; do not add `"autodocs"` or `"!autodocs"` tags. The one exception is `src/stories/Typography.stories.tsx`, which has no MDX page and keeps `"autodocs"`. Add a meta-level `tags: ["new"]` or `["beta"]` only while a component is new or in beta; `storybook-addon-tag-badges` shows the badge.
 
 ```typescript
-import { expect } from "storybook/test";   // import expect here
+import { expect } from "storybook/test"; // import expect here
 import preview from "~/.storybook/preview";
 import { MyComponent } from "./my-component";
 
 const meta = preview.meta({
-  title: "Components/My Component",        // space-separated, not CamelCase
+  argTypes: { variant: { control: "select", options: ["default", "outline"] } },
   component: MyComponent,
-  argTypes: { variant: { control: "select", options: ["default", "outline"] } }
+  title: "Components/My Component" // space-separated, not CamelCase
 });
 
 // Visual story — use args + render(args) when props drive the content
 export const OutlineVariant = meta.story({
   args: { type: "single", variant: "outline" },
   render(args) {
-    return <MyComponent {...args}><Item value="a">A</Item></MyComponent>;
+    return (
+      <MyComponent {...args}>
+        <Item value="a">A</Item>
+      </MyComponent>
+    );
   }
 });
 
@@ -284,6 +300,7 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 **Critical rules:**
 
+- Every component's stories start with `Playground`, an `args`-driven story; the others are named after a state
 - `userEvent` — always destructure from test parameters, **never** import from `storybook/test`
 - Story names — descriptive state names (`OutlineVariant`, `AllDisabled`), **not** `Default`, `Basic`, `Example`
 - `step()` — only for dependent sequential flows; independent assertions go in separate `.test()` calls
@@ -292,10 +309,10 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 ## Build Process
 
-1. **tsup** bundles components, utils, hooks, contexts, icons separately
+1. **tsup** bundles the components barrel, each component, utils, hooks and icons
 2. **tsup** (`tsup.cli.config.ts`) bundles the `szum-ds` CLI (`src/cli/`) to `dist/cli/index.js`
 3. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
-4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
+4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files and copies `.d.ts` to `.d.cts`
 5. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
 
 ## Agent Docs and CLI
@@ -316,31 +333,12 @@ When a design rule changes, update `src/agent/foundations.md` and, if it can be 
 
 ## TypeScript Configuration
 
-- **Path Alias:** `~/*` → `./src/*` — use for all cross-directory imports
+- **Path Aliases:** `~/*` → `./src/*` (use for all cross-directory imports), `~/.storybook/*` → `./.storybook/*`
 - **JSX:** react-jsx automatic transform — no `import React` needed in `.tsx` files (except stories using `React.useState`)
 - **Strict Mode:** enabled
 
 ## CI/CD
 
-**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (lint + format), Knip (unused code), unit tests and Storybook tests (separate parallel jobs, coverage merged in a `report-coverage` job), Storybook build, library build, dependency review.
+**PR Checks** (`.github/workflows/pr-check.yml`): type-check, Biome (`biome ci`: lint, format, assist), Knip (unused code), unit tests and Storybook tests (separate parallel jobs, coverage merged in a `report-coverage` job), Storybook build (with agent docs), library build, dependency review.
 
 **Publishing:** semantic-release on main branch, version bumps from conventional commits. Release tags must be reachable from `main`: semantic-release derives the last version from tags in `main`'s history, and a tag on a diverged commit makes every release fail with "tag already exists".
-
-## Consumer Usage
-
-```bash
-npm install tailwindcss @szum-tech/design-system
-```
-
-```css
-@import "tailwindcss";
-@import "@szum-tech/design-system/tailwind/global.css";
-@source "../node_modules/@szum-tech/design-system";
-```
-
-```typescript
-import { Button } from "@szum-tech/design-system";
-import { GoogleLogoIcon } from "@szum-tech/design-system/icons";
-import { cn } from "@szum-tech/design-system/utils";
-import { useComposedRefs } from "@szum-tech/design-system/hooks";
-```
