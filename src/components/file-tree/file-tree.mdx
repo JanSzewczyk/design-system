@@ -163,7 +163,7 @@ Shows a name and truncates it when it does not fit. Renders a `span`.
 
 The API and look follow [AI Elements File Tree](https://elements.ai-sdk.dev/components/file-tree), with these differences:
 
-- The whole folder row opens and closes the folder. `onSelect` is called for files only.
+- The whole folder row opens and closes the folder. `onSelect` is called for files only, and a folder is never highlighted as selected.
 - Rows are plain buttons, without the ARIA `tree` and `treeitem` roles.
 - Children of a `FileTreeFile` render after its name instead of replacing it.
 - Folders can be disabled.
