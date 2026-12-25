@@ -366,7 +366,7 @@ AI agents read the Markdown docs shipped in the package at `node_modules/@szum-t
 [![Playwright](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/playwright?logo=playwright&logoColor=white&label=Playwright)](https://playwright.dev/)
 [![Biome](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/@biomejs/biome?logo=biome&logoColor=white&label=Biome)](https://biomejs.dev/)
 [![Knip](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/knip?label=Knip)](https://knip.dev/)
-[![tsup](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/tsup?label=tsup)](https://tsup.egoist.dev/)
+[![tsdown](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/tsdown?label=tsdown)](https://tsdown.dev/)
 [![semantic-release](https://img.shields.io/github/package-json/dependency-version/JanSzewczyk/design-system/dev/semantic-release?logo=semanticrelease&logoColor=white&label=semantic-release)](https://semantic-release.gitbook.io/)
 
 ---
@@ -404,31 +404,31 @@ Storybook runs at [http://localhost:6006](http://localhost:6006).
 
 ### 📃 Scripts
 
-| Script                     | Description                                                   |
-| -------------------------- | ------------------------------------------------------------- |
-| `npm run storybook:dev`    | Start Storybook on port 6006                                  |
-| `npm run storybook:build`  | Build static Storybook with docs to `storybook-static/`       |
-| `npm run storybook:serve`  | Serve the built Storybook                                     |
-| `npm run build`            | Build the library (tsup + CLI bundle + CSS copy + post-build) |
-| `npm run build:agent-docs` | Generate `agent/` docs (run after `storybook:build`)          |
-| `npm run post-build`       | Add `"use client"` to component entry files                   |
-| `npm run type-check`       | TypeScript type checking                                      |
-| `npm run biome:check`      | Biome lint + format check                                     |
-| `npm run biome:ci`         | Biome check with GitHub reporter                              |
-| `npm run biome:lint`       | Biome lint                                                    |
-| `npm run biome:lint:fix`   | Auto-fix lint issues                                          |
-| `npm run biome:format`     | Biome format check                                            |
-| `npm run biome:format:fix` | Auto-format code                                              |
-| `npm run biome:fix`        | Apply lint, format and assist fixes in one pass               |
-| `npm run knip`             | Find unused files, exports and dependencies                   |
-| `npm run knip:ci`          | Knip with GitHub Actions reporter                             |
-| `npm test`                 | Run all tests                                                 |
-| `npm run test:watch`       | Run tests in watch mode                                       |
-| `npm run test:ui`          | Run tests with the Vitest UI                                  |
-| `npm run test:unit`        | Unit tests with coverage                                      |
-| `npm run test:storybook`   | Storybook integration tests with coverage                     |
-| `npm run test:coverage`    | All tests with coverage                                       |
-| `npm run test:ci`          | All tests with coverage in CI mode                            |
+| Script                     | Description                                                     |
+| -------------------------- | --------------------------------------------------------------- |
+| `npm run storybook:dev`    | Start Storybook on port 6006                                    |
+| `npm run storybook:build`  | Build static Storybook with docs to `storybook-static/`         |
+| `npm run storybook:serve`  | Serve the built Storybook                                       |
+| `npm run build`            | Build the library (tsdown + CLI bundle + CSS copy + post-build) |
+| `npm run build:agent-docs` | Generate `agent/` docs (run after `storybook:build`)            |
+| `npm run post-build`       | Add `"use client"` to component entry files                     |
+| `npm run type-check`       | TypeScript type checking                                        |
+| `npm run biome:check`      | Biome lint + format check                                       |
+| `npm run biome:ci`         | Biome check with GitHub reporter                                |
+| `npm run biome:lint`       | Biome lint                                                      |
+| `npm run biome:lint:fix`   | Auto-fix lint issues                                            |
+| `npm run biome:format`     | Biome format check                                              |
+| `npm run biome:format:fix` | Auto-format code                                                |
+| `npm run biome:fix`        | Apply lint, format and assist fixes in one pass                 |
+| `npm run knip`             | Find unused files, exports and dependencies                     |
+| `npm run knip:ci`          | Knip with GitHub Actions reporter                               |
+| `npm test`                 | Run all tests                                                   |
+| `npm run test:watch`       | Run tests in watch mode                                         |
+| `npm run test:ui`          | Run tests with the Vitest UI                                    |
+| `npm run test:unit`        | Unit tests with coverage                                        |
+| `npm run test:storybook`   | Storybook integration tests with coverage                       |
+| `npm run test:coverage`    | All tests with coverage                                         |
+| `npm run test:ci`          | All tests with coverage in CI mode                              |
 
 ---
 
@@ -477,8 +477,8 @@ design-system/
 │   ├── types/              # Shared types
 │   └── utils/              # cn() helper
 ├── CHANGELOG.mdx           # Release history written by semantic-release
-├── tsup.config.ts          # Library bundle config
-├── tsup.cli.config.ts      # CLI bundle config
+├── tsdown.config.ts        # Library bundle config
+├── tsdown.cli.config.ts    # CLI bundle config
 └── vitest.config.ts        # unit and storybook test projects
 ```
 

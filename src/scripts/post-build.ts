@@ -14,21 +14,9 @@ export async function updateFilesWithText(filePaths, text) {
   }
 }
 
-async function copyDts(dir: string) {
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      await copyDts(fullPath);
-    } else if (entry.name.endsWith(".d.ts") && !entry.name.endsWith(".d.cts")) {
-      await fs.copyFile(fullPath, fullPath.replace(/\.d\.ts$/, ".d.cts"));
-    }
-  }
-}
-
 // Collect every component entry file (barrel + per-component `index.js`/`index.cjs`).
-// esbuild strips the "use client" directive during bundling, so it must be re-added to
-// each client boundary — now one per component, not just the barrel.
+// The sources carry no "use client" directive, so it is added to each client boundary after
+// bundling: one per component, not just the barrel.
 export async function collectComponentEntries(dir: string): Promise<string[]> {
   const result: string[] = [];
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -45,6 +33,5 @@ export async function collectComponentEntries(dir: string): Promise<string[]> {
 
 const componentEntries = await collectComponentEntries("dist/components");
 await updateFilesWithText(componentEntries, '"use client";\n\n');
-await copyDts("dist");
 
 console.log("Post-build complete");
