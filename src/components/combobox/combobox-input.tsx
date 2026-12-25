@@ -38,7 +38,7 @@ export function ComboboxInput({
             size="icon-xs"
             variant="ghost"
           >
-            <ComboboxTrigger />
+            <ComboboxTrigger disabled={disabled} />
           </InputGroupButton>
         )}
         {showClear && <ComboboxClear disabled={disabled} />}
