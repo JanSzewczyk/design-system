@@ -74,6 +74,11 @@ export const LoginForm = meta.story({
   )
 });
 
+LoginForm.test("Footer rounds the card's bottom corners", async ({ canvas }) => {
+  const footer = canvas.getByRole("button", { name: "Login" }).closest("[data-slot=card-footer]");
+  await expect(footer).toHaveStyle({ borderBottomLeftRadius: "4px", borderBottomRightRadius: "4px" });
+});
+
 LoginForm.test("Uses the 16px default spacing", async ({ canvas }) => {
   const card = canvas.getByText("Login to your account").closest("[data-slot=card]");
   await expect(card).toHaveAttribute("data-size", "default");
@@ -172,6 +177,10 @@ export const EdgeToEdgeContent = meta.story({
             We may update features or limits as the service evolves. When those changes materially affect your workflow,
             we will notify your workspace administrators.
           </p>
+          <p>
+            By continuing, you agree to keep your account credentials secure and to follow your organization&apos;s
+            acceptable use policies.
+          </p>
         </div>
       </CardContent>
       <CardFooter className="justify-end gap-2">
@@ -207,4 +216,51 @@ export const WithImage = meta.story({
 WithImage.test("Image sits flush at the top of the card", async ({ canvas }) => {
   const card = canvas.getByRole("img", { name: "Event cover" }).closest("[data-slot=card]");
   await expect(card).toHaveStyle({ paddingTop: "0px" });
+});
+
+export const RightToLeft = meta.story({
+  render: () => (
+    <Card className="w-full max-w-sm" dir="rtl" lang="ar">
+      <CardHeader>
+        <CardTitle>تسجيل الدخول إلى حسابك</CardTitle>
+        <CardDescription>أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك</CardDescription>
+        <CardAction>
+          <Button variant="link">إنشاء حساب</Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <form>
+          <div className="flex flex-col gap-6">
+            <div className="grid gap-2">
+              <Label htmlFor="rtl-email">البريد الإلكتروني</Label>
+              <Input id="rtl-email" placeholder="m@example.com" required type="email" />
+            </div>
+            <div className="grid gap-2">
+              <div className="flex items-center">
+                <Label htmlFor="rtl-password">كلمة المرور</Label>
+                <a className="ms-auto inline-block text-sm underline-offset-4 hover:underline" href="#">
+                  نسيت كلمة المرور؟
+                </a>
+              </div>
+              <Input id="rtl-password" required type="password" />
+            </div>
+          </div>
+        </form>
+      </CardContent>
+      <CardFooter className="flex-col gap-2">
+        <Button className="w-full" type="submit">
+          تسجيل الدخول
+        </Button>
+        <Button className="w-full" variant="outline">
+          تسجيل الدخول باستخدام Google
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+});
+
+RightToLeft.test("Header action sits left of the title", async ({ canvas }) => {
+  const action = canvas.getByRole("button", { name: "إنشاء حساب" });
+  const title = canvas.getByText("تسجيل الدخول إلى حسابك");
+  await expect(action.getBoundingClientRect().right).toBeLessThan(title.getBoundingClientRect().left);
 });
