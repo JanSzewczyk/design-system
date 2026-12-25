@@ -104,8 +104,7 @@ Pick a part's tab for its props. `FileTreeActions`, `FileTreeIcon` and `FileTree
 
 ### FileTree
 
-The tree root. Renders a bordered `div` with a monospace font and accepts all its props. `className` styles that box;
-the rows are inside a padded wrapper.
+The tree root. Renders a `div` and accepts all its props.
 
 ### FileTreeFolder
 
@@ -159,14 +158,16 @@ Shows a name and truncates it when it does not fit. Renders a `span`.
   </tbody>
 </table>
 
-## Differences from AI Elements
+## Differences from shadcn File Tree
 
-The API and look follow [AI Elements File Tree](https://elements.ai-sdk.dev/components/file-tree), with these differences:
+The look follows [shadcn File Tree](https://ui.shadcn.com/docs/ai-elements/radix/file-tree), which builds the tree from
+`Collapsible` and `Button`. Here it comes as parts, with these differences:
 
-- The whole folder row opens and closes the folder. `onSelect` is called for files only, and a folder is never highlighted as selected.
-- Rows are plain buttons, without the ARIA `tree` and `treeitem` roles.
-- Children of a `FileTreeFile` render after its name instead of replacing it.
+- `FileTree` holds the open folders and reads the selected file from `selectedPath`, both keyed by `path`.
+- Folders show an open folder icon when open, and the default icons are muted.
+- A `FileTreeFile` can take children, such as `FileTreeActions`, rendered after its button.
 - Folders can be disabled.
+- A folder's chevron follows its own state, so a closed folder inside an open one stays closed.
 
 ## Accessibility
 
