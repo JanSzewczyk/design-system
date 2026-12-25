@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "~/utils";
 
-export type CardTitleProps = React.DetailedHTMLProps<React.HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>;
+export type CardTitleProps = React.ComponentProps<"div">;
 
 export function CardTitle({ className, ...props }: CardTitleProps) {
   return (
