@@ -11,7 +11,6 @@ function dirent(name: string, isDir: boolean) {
 // Mock fs module
 vi.mock("fs/promises", () => ({
   default: {
-    copyFile: vi.fn().mockResolvedValue(undefined),
     readdir: vi.fn().mockResolvedValue([]),
     readFile: vi.fn(),
     writeFile: vi.fn()

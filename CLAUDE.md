@@ -19,7 +19,7 @@ and modular exports for optimal tree-shaking.
 - Knip for unused files/exports/dependencies
 - Vitest + Playwright for testing
 - Storybook 11+ (CSF Next format) for documentation
-- tsup for bundling (ESM + CJS)
+- tsdown for bundling (ESM + CJS)
 
 ## Essential Commands
 
@@ -38,7 +38,7 @@ npm run type-check       # TypeScript type checking
 npm run biome:check      # Same checks as CI: lint, format and assist (sorted keys, JSX attributes, imports)
 npm run knip             # Unused files, exports, and dependencies
 npm run test:ci          # All tests, single run (`npm test` watches in a terminal)
-npm run build            # Build library (tsup + CSS copy + post-build)
+npm run build            # Build library (tsdown + CSS copy + post-build)
 ```
 
 ### Testing
@@ -309,11 +309,11 @@ OutlineVariant.test("Clicking item selects it", async ({ canvas, userEvent, step
 
 ## Build Process
 
-1. **tsup** bundles the components barrel, each component, utils, hooks and icons
-2. **tsup** (`tsup.cli.config.ts`) bundles the `szum-ds` CLI (`src/cli/`) to `dist/cli/index.js`
+1. **tsdown** (`tsdown.config.ts`) bundles the components barrel, each component, utils, hooks and icons
+2. **tsdown** (`tsdown.cli.config.ts`) bundles the `szum-ds` CLI (`src/cli/`) to `dist/cli/index.js`
 3. CSS files copied from `src/tailwind/` to `tailwind/` (root level)
-4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files and copies `.d.ts` to `.d.cts`
-5. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`)
+4. Post-build script (`src/scripts/post-build.ts`) adds `"use client"` to component entry files
+5. Outputs: ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts`, `.d.cts`)
 
 ## Agent Docs and CLI
 

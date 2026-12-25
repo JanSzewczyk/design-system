@@ -6,7 +6,7 @@ Working notes for syncing this repo to claude.ai/design. Read before each re-syn
 
 - Shape: **storybook** (`.storybook/main.ts`, `@storybook/react-vite`). 56 storied components, 696 stories.
 - Package manager: **npm** (`package-lock.json`), Node >=24.
-- Build: `npm run build` (tsup, needs `NODE_OPTIONS=--max-old-space-size=8192` for dts — see memory). Barrel entry →
+- Build: `npm run build` (tsdown). Barrel entry →
   `dist/components/index.js` + `dist/components/index.d.ts`.
 - Bundle entry passed to converter: `--entry dist/components/index.js`, `--node-modules node_modules` (DS's own source
   repo — no `node_modules/<pkg>`).
@@ -18,7 +18,7 @@ Working notes for syncing this repo to claude.ai/design. Read before each re-syn
 
 ## Discoveries / fixes
 
-- `[GENERAL]` **package.json `main`/`module`/`types` pointed at nonexistent `./dist/index.*`** (tsup emits no root
+- `[GENERAL]` **package.json `main`/`module`/`types` pointed at nonexistent `./dist/index.*`** (the build emits no root
   index; barrel is `dist/components/index.*`). The converter reads legacy `types` for the d.ts export surface → got 0
   exports → all 56 titles dropped (`[TITLE_UNMAPPED]`, `components: 0`). **Fix:** corrected those three fields to
   `./dist/components/index.*` in package.json (real packaging bug, also helps legacy consumers). Committed separately.
