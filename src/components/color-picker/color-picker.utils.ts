@@ -252,19 +252,19 @@ export function parseColorString(value: string): ColorValue | null {
   const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (rgbMatch) {
     return {
-      a: rgbMatch[4] ? Number.parseFloat(rgbMatch[4]) : 1,
-      b: Number.parseInt(rgbMatch[3] ?? "0", 10),
-      g: Number.parseInt(rgbMatch[2] ?? "0", 10),
-      r: Number.parseInt(rgbMatch[1] ?? "0", 10)
+      a: rgbMatch[4] ? Math.min(Number.parseFloat(rgbMatch[4]), 1) : 1,
+      b: Math.min(Number.parseInt(rgbMatch[3] ?? "0", 10), 255),
+      g: Math.min(Number.parseInt(rgbMatch[2] ?? "0", 10), 255),
+      r: Math.min(Number.parseInt(rgbMatch[1] ?? "0", 10), 255)
     };
   }
 
   const hslMatch = trimmed.match(/^hsla?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (hslMatch) {
     const h = Number.parseInt(hslMatch[1] ?? "0", 10);
-    const s = Number.parseInt(hslMatch[2] ?? "0", 10) / 100;
-    const l = Number.parseInt(hslMatch[3] ?? "0", 10) / 100;
-    const a = hslMatch[4] ? Number.parseFloat(hslMatch[4]) : 1;
+    const s = Math.min(Number.parseInt(hslMatch[2] ?? "0", 10), 100) / 100;
+    const l = Math.min(Number.parseInt(hslMatch[3] ?? "0", 10), 100) / 100;
+    const a = hslMatch[4] ? Math.min(Number.parseFloat(hslMatch[4]), 1) : 1;
 
     const c = (1 - Math.abs(2 * l - 1)) * s;
     const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
@@ -311,9 +311,9 @@ export function parseColorString(value: string): ColorValue | null {
   const hsbMatch = trimmed.match(/^hsba?\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*(?:,\s*([\d.]+)\s*)?\)$/);
   if (hsbMatch) {
     const h = Number.parseInt(hsbMatch[1] ?? "0", 10);
-    const s = Number.parseInt(hsbMatch[2] ?? "0", 10);
-    const v = Number.parseInt(hsbMatch[3] ?? "0", 10);
-    const a = hsbMatch[4] ? Number.parseFloat(hsbMatch[4]) : 1;
+    const s = Math.min(Number.parseInt(hsbMatch[2] ?? "0", 10), 100);
+    const v = Math.min(Number.parseInt(hsbMatch[3] ?? "0", 10), 100);
+    const a = hsbMatch[4] ? Math.min(Number.parseFloat(hsbMatch[4]), 1) : 1;
 
     return hsvToRgb({ a, h, s, v });
   }

@@ -101,7 +101,7 @@ export function createColorPickerStore(state: ColorPickerState) {
   });
 
   let controlledValue: string | undefined;
-  let pendingHsv: HSVColorValue | null = null;
+  let pending: { color: ColorValue; hsv: HSVColorValue } | null = null;
 
   function setContext(context: Partial<ColorPickerStoreCallbacks>) {
     Object.assign(store.context, context);
@@ -109,10 +109,16 @@ export function createColorPickerStore(state: ColorPickerState) {
 
   function syncValue(value: string) {
     controlledValue = value;
+    const edit = pending;
+    pending = null;
+    // HEX carries no alpha, so an accepted edit is recognised with its own alpha.
+    if (edit && isSameColor(parseColorValue(value, edit.color.a), edit.color)) {
+      store.update(edit);
+      return;
+    }
     const color = parseColorValue(value, store.state.color.a);
     if (isSameColor(color, store.state.color)) return;
-    const hsv = pendingHsv && isSameColor(hsvToRgb(pendingHsv), color) ? pendingHsv : rgbToHsv(color);
-    pendingHsv = null;
+    const hsv = edit && isSameColor(hsvToRgb(edit.hsv), color) ? edit.hsv : rgbToHsv(color);
     store.update({ color, hsv });
   }
 
@@ -127,9 +133,10 @@ export function createColorPickerStore(state: ColorPickerState) {
       controlledValue !== undefined &&
       !isSameColor(parseColorValue(controlledValue, color.a), color)
     ) {
-      pendingHsv = hsv;
+      pending = { color, hsv };
       return;
     }
+    pending = null;
     store.update({ color, hsv });
   }
 
