@@ -1,4 +1,4 @@
-import { ArgTypes, Canvas, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
 
 import * as TooltipStories from "./tooltip.stories";
 
@@ -7,7 +7,9 @@ import * as TooltipStories from "./tooltip.stories";
 <Title>Tooltip</Title>
 <Subtitle>A short text label that appears next to an element on hover or keyboard focus.</Subtitle>
 
-<Canvas of={TooltipStories.Example} />
+<Canvas of={TooltipStories.Hover} />
+
+<Controls of={TooltipStories.Hover} />
 
 ## When to use it
 
@@ -37,6 +39,9 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@szum-tech/desi
 </Tooltip>
 ```
 
+No provider is required. The content is a row, at most `max-w-xs` wide, and longer text wraps. To stack several
+lines, wrap them in one element, and keep a sentence that has inline markup in one `p`.
+
 ## Anatomy
 
 ```text
@@ -55,10 +60,18 @@ Tooltip
 
 ### Delay
 
-`delayDuration` on `Tooltip` sets how long the pointer must rest on the trigger before the tooltip opens. Each
-`Tooltip` has its own provider with no delay.
+`delayDuration` on `Tooltip` sets how long the pointer must rest on the trigger before the tooltip opens. Outside a
+`TooltipProvider`, each `Tooltip` has its own provider with no delay.
 
 <Canvas of={TooltipStories.WithDelay} />
+
+### Shared provider
+
+Wrap several tooltips, or the whole app, in `TooltipProvider` to share `delayDuration`. After one tooltip closes, the
+next one opens without a delay for `skipDelayDuration` milliseconds. Tooltips inside a provider use it instead of their
+own, including the ones in the `Sidebar`.
+
+<Canvas of={TooltipStories.SharedProvider} />
 
 ### Controlled
 
@@ -66,12 +79,103 @@ Control the open state with `open` and `onOpenChange`.
 
 <Canvas of={TooltipStories.Controlled} />
 
+### Keyboard shortcut
+
+Add a `Kbd` after the label to show the shortcut of the action.
+
+<Canvas of={TooltipStories.WithKeyboardShortcut} />
+
+### Disabled button
+
+A disabled button does not receive pointer events, so put the trigger on a `span` around it. The `span` is not
+focusable, so keyboard users do not get this tooltip; add `tabIndex={0}` to the `span` when they need it.
+
+<Canvas of={TooltipStories.DisabledButton} />
+
+### Right to Left
+
+The content is rendered in a portal, so set `dir="rtl"` on `TooltipContent` too. `left` and `right` stay physical sides.
+
+<Canvas of={TooltipStories.Rtl} />
+
 ## API Reference
 
+Pick a part's tab for its props.
+
 <ArgTypes of={TooltipStories} />
+
+### Tooltip
+
+Holds the open state of one tooltip. Renders no element.
+
+### TooltipContent
+
+The bubble and its arrow. Renders a `div` in a portal.
+
+### TooltipProvider
+
+Optional. Shares the delays between the tooltips inside it. Renders no element.
+
+### TooltipTrigger
+
+The element the tooltip describes. Renders a `button`, or its child with `asChild`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td><code>"tooltip-trigger"</code>, <code>"tooltip-content"</code></td>
+    </tr>
+    <tr>
+      <td><code>data-state</code></td>
+      <td><code>"closed" | "delayed-open" | "instant-open"</code> on the trigger and the content</td>
+    </tr>
+    <tr>
+      <td><code>data-side</code></td>
+      <td><code>"top" | "right" | "bottom" | "left"</code> on the content</td>
+    </tr>
+    <tr>
+      <td><code>data-align</code></td>
+      <td><code>"start" | "center" | "end"</code> on the content</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Accessibility
 
 Built on the Radix UI Tooltip primitive. The tooltip opens on hover and on keyboard focus, closes on
 <kbd>Esc</kbd>, and its content describes the trigger. It is not reachable on touch screens, so never put the only
 copy of important information in it.
+
+### Keyboard Interactions
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd></td>
+      <td>Moves focus to the trigger and opens the tooltip without a delay; moving focus away closes it.</td>
+    </tr>
+    <tr>
+      <td><kbd>Space</kbd> / <kbd>Enter</kbd></td>
+      <td>Activates the trigger and closes the tooltip.</td>
+    </tr>
+    <tr>
+      <td><kbd>Esc</kbd></td>
+      <td>Closes the tooltip.</td>
+    </tr>
+  </tbody>
+</table>
