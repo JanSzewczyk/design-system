@@ -120,7 +120,7 @@ Set `dir="rtl"` on the `Field`, or on any parent.
 ## Accessibility
 
 `Textarea` renders a native `textarea`, which screen readers announce as a multi-line text field. `invalid` sets
-`aria-invalid`.
+`aria-invalid`. If you set `aria-invalid` yourself, your value is used instead; `undefined` leaves `invalid` in charge.
 
 - A placeholder does not replace a label: it disappears when the user types.
 - Link helper text, a character count or an error message with `aria-describedby`, so it is read with the field.
