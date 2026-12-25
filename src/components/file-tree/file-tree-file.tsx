@@ -1,6 +1,5 @@
 import { FileIcon } from "lucide-react";
 import * as React from "react";
-import { Button } from "~/components/button";
 import { cn } from "~/utils";
 import { useFileTreeContext } from "./file-tree.context";
 import { FileTreeIcon } from "./file-tree-icon";
@@ -28,21 +27,27 @@ export function FileTreeFile({ path, name, icon, className, children, ...props }
 
   return (
     <div
-      className={cn("flex items-center gap-1", className)}
+      className={cn(
+        "hover:bg-muted/50 flex items-center gap-1 rounded transition-colors",
+        children ? "pr-2" : null,
+        isSelected && "bg-muted",
+        className
+      )}
       data-selected={isSelected || undefined}
       data-slot="file-tree-file"
       {...props}
     >
-      <Button
+      <button
         aria-current={isSelected ? "true" : undefined}
-        className={cn("min-w-0 flex-1 justify-start font-normal", isSelected && "bg-accent text-accent-foreground")}
+        className="focus-visible:ring-ring/50 flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded px-2 py-1 text-left outline-none focus-visible:ring-3 [&_svg:not([class*='size-'])]:size-4"
         onClick={() => onSelect?.(path)}
-        size="sm"
-        variant="ghost"
+        type="button"
       >
-        <FileTreeIcon>{icon ?? <FileIcon className="text-muted-foreground" />}</FileTreeIcon>
+        {/* Spacer for alignment */}
+        <span className="size-4 shrink-0" />
+        <FileTreeIcon>{icon ?? <FileIcon className="text-muted-foreground size-4" />}</FileTreeIcon>
         <FileTreeName>{name}</FileTreeName>
-      </Button>
+      </button>
       {children}
     </div>
   );

@@ -83,6 +83,19 @@ export const CollapsedFolders = meta.story({
   }
 });
 
+export const DisabledFolder = meta.story({
+  render() {
+    return (
+      <FileTree className="max-w-xs">
+        <FileTreeFolder disabled name="node_modules" path="node_modules">
+          <FileTreeFile name="react.js" path="node_modules/react.js" />
+        </FileTreeFolder>
+        <FileTreeFile name="package.json" path="package.json" />
+      </FileTree>
+    );
+  }
+});
+
 export const ControlledExpansion = meta.story({
   render() {
     const [expanded, setExpanded] = React.useState(() => new Set(["src"]));
@@ -149,7 +162,7 @@ export const CustomFileIcons = meta.story({
     return (
       <FileTree className="max-w-xs" defaultExpanded={new Set(["app"])}>
         <FileTreeFolder name="app" path="app">
-          <FileTreeFile icon={<FileCodeIcon className="text-primary" />} name="page.tsx" path="app/page.tsx" />
+          <FileTreeFile icon={<FileCodeIcon className="text-primary-text" />} name="page.tsx" path="app/page.tsx" />
           <FileTreeFile
             icon={<FileJsonIcon className="text-warning" />}
             name="manifest.json"
@@ -225,6 +238,24 @@ CollapsedFolders.test("Clicking a folder does not select it", async ({ canvas, u
   await userEvent.click(folder);
 
   await expect(folder).not.toHaveAttribute("aria-current");
+});
+
+CollapsedFolders.test("A closed folder inside an open one keeps its chevron closed", async ({ canvas, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "src" }));
+  const nested = canvas.getByRole("button", { name: "features" });
+
+  await expect(nested).toHaveAttribute("aria-expanded", "false");
+  await expect(getComputedStyle(nested.querySelector("svg") as SVGElement).rotate).toBe("none");
+});
+
+DisabledFolder.test("A disabled folder does not open", async ({ canvas }) => {
+  const folder = canvas.getByRole("button", { name: "node_modules" });
+
+  await expect(folder).toBeDisabled();
+  folder.click();
+
+  await expect(folder).toHaveAttribute("aria-expanded", "false");
+  await expect(canvas.queryByRole("button", { name: "react.js" })).not.toBeInTheDocument();
 });
 
 ControlledExpansion.test("Expand all opens every folder and reports them", async ({ canvas, userEvent }) => {

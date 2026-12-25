@@ -40,6 +40,7 @@ export function FileTree({
   onSelect,
   onExpandedChange,
   className,
+  children,
   ...props
 }: FileTreeProps) {
   const [internalExpanded, setInternalExpanded] = React.useState(() => defaultExpanded ?? new Set<string>());
@@ -70,7 +71,9 @@ export function FileTree({
 
   return (
     <FileTreeContext.Provider value={contextValue}>
-      <div className={cn("flex w-full flex-col text-sm", className)} data-slot="file-tree" {...props} />
+      <div className={cn("bg-background rounded border font-mono text-sm", className)} data-slot="file-tree" {...props}>
+        <div className="p-2">{children}</div>
+      </div>
     </FileTreeContext.Provider>
   );
 }
