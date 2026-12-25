@@ -247,7 +247,7 @@ every new component needs both:
 
 This project uses **Storybook 11+ with CSF Next** — `preview.meta()` / `meta.story()` factory functions. Do **not** use the CSF 3.0 pattern (`satisfies Meta<>`, `export default meta`, `type Story = StoryObj<>`).
 
-**No autodocs** — a component's docs page is its `component-name.mdx`; do not add `"autodocs"` or `"!autodocs"` tags. Add a meta-level `tags: ["new"]` or `["beta"]` only while a component is new or in beta; `storybook-addon-tag-badges` shows the badge.
+**No autodocs** — a component's docs page is its `component-name.mdx`; do not add `"autodocs"` or `"!autodocs"` tags. The one exception is `src/stories/Typography.stories.tsx`, which has no MDX page and keeps `"autodocs"`. Add a meta-level `tags: ["new"]` or `["beta"]` only while a component is new or in beta; `storybook-addon-tag-badges` shows the badge.
 
 ```typescript
 import { expect } from "storybook/test";   // import expect here
