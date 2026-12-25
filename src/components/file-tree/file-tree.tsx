@@ -56,12 +56,10 @@ export function FileTree({
         next.add(path);
       }
 
-      if (controlledExpanded === undefined) {
-        setInternalExpanded(next);
-      }
+      setInternalExpanded(next);
       onExpandedChange?.(next);
     },
-    [controlledExpanded, expandedPaths, onExpandedChange]
+    [expandedPaths, onExpandedChange]
   );
 
   const contextValue = React.useMemo<FileTreeContextValue>(
