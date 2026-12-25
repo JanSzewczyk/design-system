@@ -203,6 +203,7 @@ Set `dir="rtl"` on a parent and flip directional icons with `rtl:rotate-180`.
 - A `loading` or `disabled` button is skipped by the keyboard.
 - A disabled `asChild` link gets `aria-disabled`, leaves the tab order, is dimmed and ignores the pointer. It keeps
   its `href`, so remove it or render a disabled `Button` instead when the link must never navigate.
+  An `aria-disabled` or `tabIndex` you pass wins over these.
 
 ### Keyboard Interactions
 

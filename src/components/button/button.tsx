@@ -79,6 +79,8 @@ export function Button({
   endIcon,
   startIcon,
   className,
+  tabIndex,
+  "aria-disabled": ariaDisabled,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
@@ -95,14 +97,14 @@ export function Button({
 
   return (
     <Comp
-      aria-disabled={isDisabled || undefined}
+      aria-disabled={ariaDisabled ?? (isDisabled || undefined)}
       className={cn(buttonVariants({ fullWidth, size, variant }), className)}
       data-size={size}
       data-slot="button"
       data-state={loading ? "loading" : undefined}
       data-variant={variant}
       disabled={!asChild ? isDisabled : undefined}
-      tabIndex={isDisabled && asChild ? -1 : undefined}
+      tabIndex={tabIndex ?? (isDisabled && asChild ? -1 : undefined)}
       type={Comp === "button" ? type : undefined}
       {...props}
     >
