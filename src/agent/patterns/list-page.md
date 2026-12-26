@@ -12,6 +12,7 @@ for state, `Pagination`, `Skeleton`, `Empty`, `Alert`.
 4. Row actions: an icon `Button variant="ghost"` with an `aria-label`, opening a `DropdownMenu`; destructive items
    use `variant="error"` and open an `AlertDialog`.
 5. `Pagination` under the content when the list is paged.
+6. Sorting, column visibility or row selection: build the table as in [data-table.md](data-table.md).
 
 ## States
 
