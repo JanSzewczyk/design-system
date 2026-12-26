@@ -9,7 +9,7 @@ app and change it there. The logic comes from [TanStack Table](https://tanstack.
 shadcn/ui data table guide.
 
 ```bash
-npm install @tanstack/react-table
+npm install @tanstack/react-table@9
 ```
 
 Use v9. The v8 API (`useReactTable`, `get*RowModel`) does not work with this code.
@@ -29,7 +29,11 @@ components/payments/
 ## Features
 
 A feature you do not register is left out of the bundle, and its table and column methods do not exist. Register the
-filter and sort functions your columns use under `filterFns` and `sortFns`.
+filter and sort functions your columns use under `filterFns` and `sortFns`:
+
+- Sorting: text needs `text` and `alphanumeric`, numbers need nothing, dates need `datetime: sortFn_datetime`.
+- Filtering: text needs `includesString`. A number column needs `inNumberRange: filterFn_inNumberRange`, a date column
+  `inDateRange: filterFn_inDateRange`, a boolean column `equals: filterFn_equals`; without it the filter does nothing.
 
 ```tsx
 // components/payments/data-table-features.ts
@@ -408,6 +412,9 @@ export function DataTableViewOptions<TData extends RowData>({
 
 ## Table
 
+The filter above the table searches the `email` column. Change the column id and the placeholder in `getColumn` and
+`Input` to a column of your data.
+
 ```tsx
 // components/payments/data-table.tsx
 "use client";
@@ -518,12 +525,13 @@ Render it from the page that loads the data:
 
 ## Leaving a feature out
 
-Remove its entry in `data-table-features.ts` together with the UI and the state that use it. Without selection, for
-example: `rowSelectionFeature`, the `select` column, `rowSelection` state and the selected count in the pagination.
+Remove its entry in `data-table-features.ts` together with all the UI and state that use it. Without selection, for
+example: `rowSelectionFeature`, the `select` column, the `rowSelection` state with `onRowSelectionChange`, `data-state`
+on the body `TableRow` and the selected count in the pagination.
 
 ## States
 
 - Loading: `Skeleton` rows in the shape of the table, not a page-wide spinner.
 - Empty (no records at all): `Empty` with an icon, a title, one sentence and the primary action, instead of the table.
-- Empty after filtering: keep the table and its "No results." row, and add a `Button variant="outline"` there that
-  calls `table.resetColumnFilters()`.
+- Empty after filtering: keep the filter and the table, and replace the "No results." text in the empty row with
+  `Empty` and a "Clear filters" `Button variant="outline"` that calls `table.resetColumnFilters()`.
