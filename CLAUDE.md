@@ -326,8 +326,7 @@ The package ships documentation and tooling for AI agents in consumer repositori
   in the MDX page reach the agent as written.
 - `szum-ds check [paths]` — design-system rules for consumer code (native controls, palette and raw colors, radius
   sizes, raw font sizes, inline styles, restricted imports). `szum-ds init` — adds the `AGENTS.md` block,
-  `@AGENTS.md` in `CLAUDE.md`, the `design@szum-tech` Claude Code plugin in `.claude/settings.json` and the
-  `ds:check` script.
+  `@AGENTS.md` in `CLAUDE.md` and the `ds:check` script; it leaves `.claude/settings.json` alone.
 
 When a design rule changes, update `src/agent/foundations.md` and, if it can be checked, `src/cli/check.ts`.
 
