@@ -419,7 +419,7 @@ Text.test("Text element has correct data-slot", async ({ canvas }) => {
 
 Text.test("Text content and input are visible", async ({ canvas }) => {
   await expect(canvas.getByText("https://")).toBeVisible();
-  await expect(canvas.getByPlaceholderText(/example.com/i)).toBeVisible();
+  await expect(canvas.getByPlaceholderText(/^example\.com$/i)).toBeVisible();
 });
 
 export const TextAsLabel = meta.story({
