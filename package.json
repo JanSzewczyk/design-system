@@ -148,6 +148,7 @@
     "@storybook/react-vite": "^11.1.0",
     "@szum-tech/semantic-release-config": "^3.0.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-table": "^9.3.8",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",

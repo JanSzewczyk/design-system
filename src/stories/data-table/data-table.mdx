@@ -1,0 +1,12 @@
+import { Canvas, Markdown, Meta, Title } from "@storybook/addon-docs/blocks";
+
+import Recipe from "../../agent/patterns/data-table.md?raw";
+import * as DataTableStories from "./data-table.stories";
+
+<Meta of={DataTableStories} />
+
+<Title>Data Table</Title>
+
+<Canvas of={DataTableStories.Playground} />
+
+<Markdown>{Recipe}</Markdown>
