@@ -44,25 +44,6 @@ export function ensureAgentsImport(content: string | undefined) {
   return `@AGENTS.md\n\n${content}`;
 }
 
-type Settings = {
-  extraKnownMarketplaces?: Record<string, unknown>;
-  enabledPlugins?: Record<string, boolean>;
-  [key: string]: unknown;
-};
-
-export function mergeSettings(settings: Settings): Settings {
-  return {
-    ...settings,
-    enabledPlugins: { ...settings.enabledPlugins, [PLUGIN]: true },
-    extraKnownMarketplaces: {
-      ...settings.extraKnownMarketplaces,
-      [MARKETPLACE]: settings.extraKnownMarketplaces?.[MARKETPLACE] ?? {
-        source: { repo: MARKETPLACE_REPO, source: "github" }
-      }
-    }
-  };
-}
-
 type PackageJson = { scripts?: Record<string, string>; [key: string]: unknown };
 
 export function addCheckScript(pkg: PackageJson): PackageJson {
@@ -89,12 +70,11 @@ async function runScriptFor(cwd: string) {
 
 async function write(file: string, next: string, previous: string | undefined, changes: string[]) {
   if (next === previous) return;
-  await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, next, "utf8");
-  changes.push(path.basename(path.dirname(file)) === ".claude" ? ".claude/settings.json" : path.basename(file));
+  changes.push(path.basename(file));
 }
 
-export async function runInit(cwd: string, options: { claudeSettings: boolean }): Promise<number> {
+export async function runInit(cwd: string): Promise<number> {
   const changes: string[] = [];
   const runScript = await runScriptFor(cwd);
 
@@ -106,13 +86,6 @@ export async function runInit(cwd: string, options: { claudeSettings: boolean })
   const claude = await readOptional(claudeFile);
   await write(claudeFile, ensureAgentsImport(claude), claude, changes);
 
-  if (options.claudeSettings) {
-    const settingsFile = path.join(cwd, ".claude", "settings.json");
-    const settings = await readOptional(settingsFile);
-    const next = `${JSON.stringify(mergeSettings(settings ? JSON.parse(settings) : {}), null, 2)}\n`;
-    await write(settingsFile, next, settings, changes);
-  }
-
   const packageFile = path.join(cwd, "package.json");
   const pkg = await readOptional(packageFile);
   if (pkg) {
@@ -121,14 +94,13 @@ export async function runInit(cwd: string, options: { claudeSettings: boolean })
     if (next !== parsed) await write(packageFile, `${JSON.stringify(next, null, 2)}\n`, pkg, changes);
   }
 
-  const lines = [changes.length ? `Updated: ${changes.join(", ")}.` : "Everything is already set up."];
-  if (options.claudeSettings) {
-    lines.push(
-      "",
-      "Each person installs the Claude Code plugin once per clone:",
-      `  claude plugin install ${PLUGIN} --scope project`
-    );
-  }
+  const lines = [
+    changes.length ? `Updated: ${changes.join(", ")}.` : "Everything is already set up.",
+    "",
+    "Each person installs the Claude Code plugin once:",
+    `  claude plugin marketplace add ${MARKETPLACE_REPO}`,
+    `  claude plugin install ${PLUGIN}`
+  ];
   process.stdout.write(`${lines.join("\n")}\n`);
   return 0;
 }

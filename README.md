@@ -24,7 +24,7 @@
 [Radix UI](https://www.radix-ui.com/) and [Base UI](https://base-ui.com/), styled with
 [Tailwind CSS 4](https://tailwindcss.com/) and OKLCH color tokens, with light and dark themes. The package also ships
 Markdown docs for AI coding agents and the `szum-ds` CLI, which checks consumer code against the design rules and
-wires the docs into a project's `AGENTS.md` and Claude Code settings.
+wires the docs into a project's `AGENTS.md` and `CLAUDE.md`.
 
 ## ✨ Features
 
@@ -53,8 +53,8 @@ wires the docs into a project's `AGENTS.md` and Claude Code settings.
   foundations and page patterns (dashboard, detail page, form, list page)
 - **🔍 `szum-ds check`** — flags native controls, palette and raw colors, radius sizes, raw font sizes, inline styles
   and imports of primitives or private paths
-- **⚡ `szum-ds init`** — adds the design-system block to `AGENTS.md`, imports it in `CLAUDE.md`, enables the
-  `design@szum-tech` Claude Code plugin and adds a `ds:check` script
+- **⚡ `szum-ds init`** — adds the design-system block to `AGENTS.md`, imports it in `CLAUDE.md` and adds a
+  `ds:check` script
 
 ### 📦 Packaging
 
@@ -268,14 +268,14 @@ npx szum-ds init
 
 - Adds (or refreshes) the design-system block between markers in `AGENTS.md`
 - Adds `@AGENTS.md` to `CLAUDE.md`
-- Enables the `design@szum-tech` plugin from the `JanSzewczyk/claude-plugins` marketplace in `.claude/settings.json`
-  (skip with `--skip-claude-settings`)
 - Adds a `ds:check` script (`szum-ds check`) to `package.json`
 
-Each person then installs the Claude Code plugin once per clone:
+`init` does not change `.claude/settings.json`. The `AGENTS.md` block uses the `design@szum-tech` Claude Code plugin,
+which each person installs once:
 
 ```bash
-claude plugin install design@szum-tech --scope project
+claude plugin marketplace add JanSzewczyk/claude-plugins
+claude plugin install design@szum-tech
 ```
 
 ---

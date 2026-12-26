@@ -1,4 +1,8 @@
-import { addCheckScript, agentsBlock, ensureAgentsImport, mergeSettings, upsertBlock } from "./init";
+import fs from "fs/promises";
+import os from "os";
+import path from "path";
+
+import { addCheckScript, agentsBlock, ensureAgentsImport, runInit, upsertBlock } from "./init";
 
 describe("szum-ds init", () => {
   const block = agentsBlock("npm run ds:check");
@@ -31,23 +35,6 @@ describe("szum-ds init", () => {
     expect(ensureAgentsImport("@AGENTS.md\n\n# Rules\n")).toBe("@AGENTS.md\n\n# Rules\n");
   });
 
-  test("mergeSettings enables the plugin and keeps existing settings", () => {
-    const merged = mergeSettings({
-      enabledPlugins: { "other@x": true },
-      extraKnownMarketplaces: { x: { source: { repo: "a/b", source: "github" } } },
-      permissions: { allow: ["Bash(ls)"] }
-    });
-    expect(merged).toEqual({
-      enabledPlugins: { "design@szum-tech": true, "other@x": true },
-      extraKnownMarketplaces: {
-        "szum-tech": { source: { repo: "JanSzewczyk/claude-plugins", source: "github" } },
-        x: { source: { repo: "a/b", source: "github" } }
-      },
-      permissions: { allow: ["Bash(ls)"] }
-    });
-    expect(mergeSettings(merged)).toEqual(merged);
-  });
-
   test("addCheckScript adds ds:check once and keeps a custom one", () => {
     expect(addCheckScript({ scripts: { dev: "next dev" } }).scripts).toEqual({
       dev: "next dev",
@@ -55,5 +42,38 @@ describe("szum-ds init", () => {
     });
     const custom = { scripts: { "ds:check": "szum-ds check app" } };
     expect(addCheckScript(custom)).toBe(custom);
+  });
+
+  describe("runInit", () => {
+    let cwd: string;
+    const read = (file: string) => fs.readFile(path.join(cwd, file), "utf8");
+
+    beforeEach(async () => {
+      cwd = await fs.mkdtemp(path.join(os.tmpdir(), "szum-ds-init-"));
+      await fs.writeFile(path.join(cwd, "package.json"), "{}");
+      vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    });
+
+    afterEach(async () => {
+      vi.restoreAllMocks();
+      await fs.rm(cwd, { force: true, recursive: true });
+    });
+
+    test("writes the project files and creates no .claude directory", async () => {
+      await runInit(cwd);
+
+      expect((await fs.readdir(cwd)).sort()).toEqual(["AGENTS.md", "CLAUDE.md", "package.json"]);
+      expect(await read("package.json")).toContain('"ds:check": "szum-ds check"');
+    });
+
+    test("leaves an existing .claude/settings.json untouched", async () => {
+      const settings = '{"permissions":{"allow":["Bash(ls)"]}}';
+      await fs.mkdir(path.join(cwd, ".claude"));
+      await fs.writeFile(path.join(cwd, ".claude", "settings.json"), settings);
+
+      await runInit(cwd);
+
+      expect(await read(".claude/settings.json")).toBe(settings);
+    });
   });
 });
