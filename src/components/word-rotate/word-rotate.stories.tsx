@@ -29,6 +29,10 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Tests override the timings of the demos, so they do not wait for them. A word changes every
+// `duration + pauseDuration`; the fixed waits below are picked against that interval
+const FAST_ROTATION = { args: { duration: 300, pauseDuration: 100 } };
+
 export const Playground = meta.story({
   args: {
     animationStyle: "fade",
@@ -43,11 +47,15 @@ export const Playground = meta.story({
   }
 });
 
-Playground.test("Shows the words one after another", async ({ canvas }) => {
-  await expect(canvas.getByText(words[0])).toBeInTheDocument();
-  await expect(await canvas.findByText(words[1], undefined, { timeout: 4000 })).toBeInTheDocument();
-  await expect(canvas.queryByText(words[0])).not.toBeInTheDocument();
-});
+Playground.test(
+  "Shows the words one after another",
+  { args: { duration: 500, pauseDuration: 100 } },
+  async ({ canvas }) => {
+    await expect(canvas.getByText(words[0])).toBeInTheDocument();
+    await expect(await canvas.findByText(words[1], undefined, { timeout: 4000 })).toBeInTheDocument();
+    await expect(canvas.queryByText(words[0])).not.toBeInTheDocument();
+  }
+);
 
 Playground.test("Sets the data attributes on the container", async ({ canvas }) => {
   const container = canvas.getByText(words[0]).parentElement;
@@ -129,7 +137,8 @@ export const InHeading = meta.story({
 });
 
 export const WithScreenReaderText = meta.story({
-  render() {
+  args: { words: ["fast", "accessible", "modern"] },
+  render({ duration, pauseDuration, words }) {
     return (
       <h2 className="text-center text-4xl font-bold">
         Build <span className="sr-only">fast, accessible and modern</span>
@@ -137,7 +146,9 @@ export const WithScreenReaderText = meta.story({
           animationStyle="slide-up"
           aria-hidden="true"
           className="text-primary"
-          words={["fast", "accessible", "modern"]}
+          duration={duration}
+          pauseDuration={pauseDuration}
+          words={words}
         />{" "}
         apps
       </h2>
@@ -145,12 +156,16 @@ export const WithScreenReaderText = meta.story({
   }
 });
 
-WithScreenReaderText.test("The heading keeps the same name when the word changes", async ({ canvas }) => {
-  const name = "Build fast, accessible and modern apps";
-  await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
-  await canvas.findByText("accessible", undefined, { timeout: 4000 });
-  await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
-});
+WithScreenReaderText.test(
+  "The heading keeps the same name when the word changes",
+  FAST_ROTATION,
+  async ({ canvas }) => {
+    const name = "Build fast, accessible and modern apps";
+    await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
+    await canvas.findByText("accessible", undefined, { timeout: 4000 });
+    await expect(canvas.getByRole("heading", { name })).toBeInTheDocument();
+  }
+);
 
 export const Durations = meta.story({
   render() {
@@ -186,10 +201,11 @@ export const WithoutLoop = meta.story({
   }
 });
 
-WithoutLoop.test("Stops at the last word", async ({ args, canvas }) => {
+WithoutLoop.test("Stops at the last word", FAST_ROTATION, async ({ args, canvas }) => {
   const lastWord = args.words[args.words.length - 1];
   await canvas.findByText(lastWord, undefined, { timeout: 5000 });
-  await wait(2500);
+  // 2.5 intervals: a rotation that did not stop would have moved on
+  await wait(1000);
   await waitFor(() => expect(canvas.getByText(lastWord)).toHaveStyle({ opacity: "1" }));
 });
 
@@ -213,8 +229,9 @@ export const StartsInView = meta.story({
   }
 });
 
-StartsInView.test("Waits until it is in the viewport", async ({ args, canvas }) => {
-  await wait(2000);
+StartsInView.test("Waits until it is in the viewport", FAST_ROTATION, async ({ args, canvas }) => {
+  // 1.5 intervals: long enough for one change, too short to come back round to the first word
+  await wait(600);
   await expect(canvas.getByText(args.words[0])).toBeInTheDocument();
 
   const region = canvas.getByRole("region", { name: "Release notes" });
@@ -222,18 +239,23 @@ StartsInView.test("Waits until it is in the viewport", async ({ args, canvas }) 
   await expect(await canvas.findByText(args.words[1], undefined, { timeout: 5000 })).toBeInTheDocument();
 });
 
-StartsInView.test("Shows the word again after leaving the viewport during a transition", async ({ args, canvas }) => {
-  const region = canvas.getByRole("region", { name: "Release notes" });
-  const word = canvas.getByText(args.words[0]);
-  await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
+// Keeps the long pause of the demo: the test has to scroll back before it ends
+StartsInView.test(
+  "Shows the word again after leaving the viewport during a transition",
+  { args: { duration: 200 } },
+  async ({ args, canvas }) => {
+    const region = canvas.getByRole("region", { name: "Release notes" });
+    const word = canvas.getByText(args.words[0]);
+    await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
 
-  region.scrollTop = region.scrollHeight;
-  await waitFor(() => expect(word).toHaveStyle({ opacity: "0" }), { interval: 20, timeout: 3000 });
-  region.scrollTop = 0;
+    region.scrollTop = region.scrollHeight;
+    await waitFor(() => expect(word).toHaveStyle({ opacity: "0" }), { interval: 20, timeout: 3000 });
+    region.scrollTop = 0;
 
-  await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
-  await expect(word).toBeInTheDocument();
-});
+    await waitFor(() => expect(word).toHaveStyle({ opacity: "1" }), { timeout: 3000 });
+    await expect(word).toBeInTheDocument();
+  }
+);
 
 export const ChangesOnce = meta.story({
   args: {
@@ -248,9 +270,10 @@ export const ChangesOnce = meta.story({
   }
 });
 
-ChangesOnce.test("Changes the word one time and stops", async ({ args, canvas }) => {
+ChangesOnce.test("Changes the word one time and stops", FAST_ROTATION, async ({ args, canvas }) => {
   await canvas.findByText(args.words[1], undefined, { timeout: 4000 });
-  await wait(2500);
+  // 2.5 intervals: a second change would show by now
+  await wait(1000);
   await expect(canvas.getByText(args.words[1])).toBeInTheDocument();
 });
 

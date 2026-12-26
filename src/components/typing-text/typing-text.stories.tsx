@@ -62,15 +62,19 @@ Playground.test("The whole text is available to screen readers while it is being
   await expect(fullText.nextElementSibling).toHaveAttribute("aria-hidden", "true");
 });
 
-Playground.test("The typed text is in the page once and not hidden", async ({ canvas, canvasElement, args }) => {
-  await waitFor(
-    () => expect(getRoot(canvasElement)?.querySelector(".sr-only")).not.toBeInTheDocument(),
-    TYPING_TIMEOUT
-  );
-  const typed = canvas.getByText(args.text as string);
-  await expect(typed).toBeVisible();
-  await expect(typed).not.toHaveAttribute("aria-hidden");
-});
+Playground.test(
+  "The typed text is in the page once and not hidden",
+  { args: { speed: 15 } },
+  async ({ canvas, canvasElement, args }) => {
+    await waitFor(
+      () => expect(getRoot(canvasElement)?.querySelector(".sr-only")).not.toBeInTheDocument(),
+      TYPING_TIMEOUT
+    );
+    const typed = canvas.getByText(args.text as string);
+    await expect(typed).toBeVisible();
+    await expect(typed).not.toHaveAttribute("aria-hidden");
+  }
+);
 
 Playground.test("The cursor is hidden from screen readers", async ({ canvas }) => {
   await expect(canvas.getByText("|")).toHaveAttribute("aria-hidden", "true");
@@ -130,12 +134,16 @@ export const LoopingTexts = meta.story({
   }
 });
 
-LoopingTexts.test("The next text follows the first one", async ({ canvas, args }) => {
-  const [first, second] = args.texts as string[];
-  await expect(canvas.getByText(first as string)).toBeInTheDocument();
-  await expect(await canvas.findByText(second as string, undefined, TYPING_TIMEOUT)).toBeInTheDocument();
-  await expect(canvas.queryByText(first as string)).not.toBeInTheDocument();
-});
+LoopingTexts.test(
+  "The next text follows the first one",
+  { args: { pauseDuration: 300, speed: 20 } },
+  async ({ canvas, args }) => {
+    const [first, second] = args.texts as string[];
+    await expect(canvas.getByText(first as string)).toBeInTheDocument();
+    await expect(await canvas.findByText(second as string, undefined, TYPING_TIMEOUT)).toBeInTheDocument();
+    await expect(canvas.queryByText(first as string)).not.toBeInTheDocument();
+  }
+);
 
 export const WithoutCursor = meta.story({
   args: {
@@ -213,7 +221,7 @@ export const Delayed = meta.story({
   }
 });
 
-Delayed.test("Nothing is typed until the delay ends", async ({ canvas, args }) => {
+Delayed.test("Nothing is typed until the delay ends", { args: { delay: 500, speed: 20 } }, async ({ canvas, args }) => {
   const typed = canvas.getByText(args.text as string).nextElementSibling;
   await expect(typed).toHaveTextContent(/^\|$/);
   await waitFor(() => expect(typed).toHaveTextContent(/^This text/), TYPING_TIMEOUT);
@@ -237,12 +245,16 @@ export const StartsInView = meta.story({
   }
 });
 
-StartsInView.test("Typing starts when the text is scrolled into view", async ({ canvas, args }) => {
-  const typed = canvas.getByText(args.text as string).nextElementSibling;
-  await expect(typed).toHaveTextContent(/^\|$/);
-  typed?.scrollIntoView();
-  await waitFor(() => expect(typed).toHaveTextContent(/^You scrolled/), TYPING_TIMEOUT);
-});
+StartsInView.test(
+  "Typing starts when the text is scrolled into view",
+  { args: { speed: 20 } },
+  async ({ canvas, args }) => {
+    const typed = canvas.getByText(args.text as string).nextElementSibling;
+    await expect(typed).toHaveTextContent(/^\|$/);
+    typed?.scrollIntoView();
+    await waitFor(() => expect(typed).toHaveTextContent(/^You scrolled/), TYPING_TIMEOUT);
+  }
+);
 
 export const CompletionCallback = meta.story({
   args: {
