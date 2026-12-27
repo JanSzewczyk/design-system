@@ -1,0 +1,16 @@
+import { Canvas, Markdown, Meta, Title } from "@storybook/addon-docs/blocks";
+
+import Recipe from "../../agent/patterns/react-hook-form.md?raw";
+import * as ReactHookFormStories from "./react-hook-form.stories";
+
+<Meta of={ReactHookFormStories} />
+
+<Title>React Hook Form</Title>
+
+<Canvas of={ReactHookFormStories.Playground} />
+
+<Canvas of={ReactHookFormStories.ChoiceControls} />
+
+<Canvas of={ReactHookFormStories.ArrayFields} />
+
+<Markdown>{Recipe}</Markdown>

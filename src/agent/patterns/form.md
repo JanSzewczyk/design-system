@@ -16,10 +16,14 @@ Use for create/edit screens, settings and sign-in. Components: `Card`, `Field` p
 
 ## States
 
-- Invalid field: `invalid` on `Input` and a `FieldError` with the message under it.
+- Invalid field: `data-invalid` on `Field`, `invalid` on `Input` and a `FieldError` with the message under it.
 - Submitting: `loading` on the submit `Button`.
 - Form-level error (request failed): an `Alert variant="destructive"` above the actions.
 - Success: `toast.success(...)` or navigate away.
+
+## Form library
+
+With React Hook Form and Zod, connect the controls as in [react-hook-form.md](react-hook-form.md).
 
 ## Example
 
@@ -50,12 +54,12 @@ export function SignInCard({ errors, isSubmitting, onSubmit }: SignInCardProps) 
       <CardContent>
         <form id="sign-in" onSubmit={onSubmit}>
           <FieldGroup>
-            <Field>
+            <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input id="email" invalid={!!errors.email} type="email" />
               <FieldError errors={[errors.email]} />
             </Field>
-            <Field>
+            <Field data-invalid={!!errors.password}>
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input id="password" invalid={!!errors.password} type="password" />
               <FieldError errors={[errors.password]} />

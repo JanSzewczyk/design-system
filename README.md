@@ -50,7 +50,7 @@ wires the docs into a project's `AGENTS.md` and `CLAUDE.md`.
 ### 🤖 AI agent support
 
 - **📚 Shipped agent docs** — `agent/` in the package holds a component index, one file per component, design
-  foundations and page patterns (dashboard, detail page, form, list page)
+  foundations and page patterns (dashboard, data table, detail page, form, list page, React Hook Form)
 - **🔍 `szum-ds check`** — flags native controls, palette and raw colors, radius sizes, raw font sizes, inline styles
   and imports of primitives or private paths
 - **⚡ `szum-ds init`** — adds the design-system block to `AGENTS.md`, imports it in `CLAUDE.md` and adds a
@@ -330,7 +330,7 @@ AI agents read the Markdown docs shipped in the package at `node_modules/@szum-t
 - **`index.md`** — component index with one-line summaries
 - **`components/*.md`** — one file per component: usage guidance, props, examples
 - **`foundations.md`** — color, typography, radius and layout rules
-- **`patterns/*.md`** — dashboard, detail page, form and list page
+- **`patterns/*.md`** — dashboard, data table, detail page, form, list page and React Hook Form
 
 ---
 
