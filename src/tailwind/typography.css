@@ -93,7 +93,7 @@
   /*letter-spacing: var(--letter-spacing-tight);*/
 }
 
-.text-heading-h3 {
+@utility text-heading-h3 {
   @apply text-[1.125rem] leading-(--line-height-normal) font-semibold tracking-[-0.005em] md:text-(length:--font-size-heading-h3);
   /*font-size: var(--font-size-heading-h3);*/
   /*line-height: var(--line-height-normal);*/
