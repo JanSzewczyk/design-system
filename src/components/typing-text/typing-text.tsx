@@ -120,7 +120,7 @@ export type TypingTextProps = Omit<MotionProps, "children"> & {
   /** Classes for the root element. */
   className?: string;
   /** Called each time a text is fully typed. Pass a stable function: a new one after typing is called again. */
-  onComplete?: () => void;
+  onComplete?(): void;
   /**
    * Waits until the text is in the viewport. Set `false` to start on mount.
    * @default true
@@ -241,10 +241,10 @@ export function TypingText({
       {...(shouldReduceMotion && { transition: { duration: 0 } })}
     >
       {/* Screen readers get the whole text while it is being typed */}
-      {!isTyped && <span className="sr-only">{currentText}</span>}
+      {!isTyped ? <span className="sr-only">{currentText}</span> : null}
       <span aria-hidden={!isTyped || undefined} style={{ alignItems: "center", display: "inline-flex" }}>
         {displayText}
-        {showCursor && (
+        {showCursor ? (
           <motion.span
             animate={shouldReduceMotion ? undefined : "blinking"}
             aria-hidden="true"
@@ -254,7 +254,7 @@ export function TypingText({
           >
             {cursor}
           </motion.span>
-        )}
+        ) : null}
       </span>
     </MotionComponent>
   );

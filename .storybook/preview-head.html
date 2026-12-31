@@ -9,7 +9,9 @@
     if (!parent || !/\/iframe(\.html)?$/.test(parent.location.pathname)) return;
 
     const source = parent.documentElement;
-    const sync = () => document.documentElement.classList.toggle("dark", source.classList.contains("dark"));
+    function sync() {
+      document.documentElement.classList.toggle("dark", source.classList.contains("dark"));
+    }
     new MutationObserver(sync).observe(source, { attributeFilter: ["class"] });
     sync();
   })();

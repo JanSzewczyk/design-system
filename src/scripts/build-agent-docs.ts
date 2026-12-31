@@ -43,7 +43,9 @@ export type ComponentSource = {
   inBarrel: boolean;
 };
 
-const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
 
 export function importPath(source: Pick<ComponentSource, "dir" | "inBarrel">) {
   return source.inBarrel ? PACKAGE_NAME : `${PACKAGE_NAME}/components/${source.dir}`;
@@ -68,12 +70,13 @@ export function summaryOf(source: Pick<ComponentSource, "docgen" | "mdx">) {
   return description?.split("\n")[0]?.trim() ?? "";
 }
 
-const escapeCell = (value: string) =>
-  value
+function escapeCell(value: string) {
+  return value
     .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .replace(/\s*\n\s*/g, " ")
     .trim();
+}
 
 function typeOf(prop: DocgenProp) {
   const type = prop.type;
@@ -302,10 +305,10 @@ export async function collectExports(componentDir: string) {
   const index = await fs.readFile(path.join(componentDir, "index.tsx"), "utf8");
   const components = new Set<string>();
   const hooks = new Set<string>();
-  const add = (name: string) => {
+  function add(name: string) {
     if (/^use[A-Z]/.test(name)) hooks.add(name);
     else if (/^[A-Z]/.test(name)) components.add(name);
-  };
+  }
 
   for (const match of index.matchAll(/export\s*\{([^}]+)\}\s*from/g)) {
     for (const part of match[1].split(",")) {

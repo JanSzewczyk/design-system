@@ -6,7 +6,7 @@ export type MasonryContextValue = {
   positioner: MasonryPositioner;
   resizeObserver?: ResizeObserver;
   columnWidth: number;
-  onItemRegister: (index: number) => (node: HTMLDivElement | null) => void;
+  onItemRegister(index: number): (node: HTMLDivElement | null) => void;
   scrollTop: number;
   windowHeight: number;
   itemHeight: number;

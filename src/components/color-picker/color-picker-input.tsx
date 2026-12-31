@@ -78,7 +78,7 @@ function InputGroupItem({ className, position, value, onChange, onBlur, ...props
 
 interface FormatInputProps extends ColorPickerInputProps {
   color: ColorValue;
-  onColorChange: (color: ColorValue, hsv?: HSVColorValue) => void;
+  onColorChange(color: ColorValue, hsv?: HSVColorValue): void;
   context: ColorPickerContextValue;
 }
 
@@ -214,7 +214,7 @@ function RgbInput({ color, onColorChange, context, withoutAlpha, className, ...p
         placeholder="0"
         value={bValue}
       />
-      {!withoutAlpha && (
+      {!withoutAlpha ? (
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
@@ -229,7 +229,7 @@ function RgbInput({ color, onColorChange, context, withoutAlpha, className, ...p
           placeholder="100"
           value={alphaValue}
         />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -304,7 +304,7 @@ function HslInput({ color, onColorChange, context, withoutAlpha, className, ...p
         placeholder="0"
         value={hsl.l}
       />
-      {!withoutAlpha && (
+      {!withoutAlpha ? (
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
@@ -319,7 +319,7 @@ function HslInput({ color, onColorChange, context, withoutAlpha, className, ...p
           placeholder="100"
           value={alphaValue}
         />
-      )}
+      ) : null}
     </div>
   );
 }
@@ -397,7 +397,7 @@ function HsbInput({ hsv, onColorChange, context, withoutAlpha, className, ...pro
         placeholder="0"
         value={hsv?.v ?? 0}
       />
-      {!withoutAlpha && (
+      {!withoutAlpha ? (
         <InputGroupItem
           aria-label="Alpha transparency percentage"
           position="last"
@@ -412,7 +412,7 @@ function HsbInput({ hsv, onColorChange, context, withoutAlpha, className, ...pro
           placeholder="100"
           value={alphaValue}
         />
-      )}
+      ) : null}
     </div>
   );
 }

@@ -520,13 +520,15 @@ function useThrottle<State>(
   const throttledSetState = React.useCallback(
     (action: React.SetStateAction<State>) => {
       const perf = typeof performance !== "undefined" ? performance : Date;
-      const now = () => perf.now();
+      function now() {
+        return perf.now();
+      }
       const rightNow = now();
-      const call = () => {
+      function call() {
         prevCountRef.current = rightNow;
         trailingTimeout.clear();
         setState(action);
-      };
+      }
       const current = prevCountRef.current;
 
       if (leading && current === 0) {

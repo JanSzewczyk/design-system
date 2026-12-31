@@ -39,16 +39,16 @@ export type SortableProps<T> = Omit<React.ComponentProps<"div">, "onDragStart" |
   /** Items in their current order. */
   value: Array<T>;
   /** Called with the reordered items after a drop. Not called when `onMove` is set. */
-  onValueChange: (value: Array<T>) => void;
+  onValueChange(value: Array<T>): void;
   /** Returns the unique id of an item. It must match the `value` of its `SortableItem`. */
-  getItemValue: (item: T) => string;
+  getItemValue(item: T): string;
   /**
    * A `SortableContent` with the items and an optional `SortableOverlay`, or the `SortableItem` elements directly.
    * Without a `SortableContent` the dragged item's copy is rendered for you.
    */
   children: React.ReactNode;
   /** Handles a drop yourself, given the drag event and the old and new index. Replaces `onValueChange`. */
-  onMove?: (event: { event: DragEndEvent; activeIndex: number; overIndex: number }) => void;
+  onMove?(event: { event: DragEndEvent; activeIndex: number; overIndex: number }): void;
   /**
    * Layout of the items, which sets how they move while dragging. With a `SortableContent` use `orientation`, unless
    * the strategy must differ from it.
@@ -70,15 +70,15 @@ export type SortableProps<T> = Omit<React.ComponentProps<"div">, "onDragStart" |
    * Returns the name screen readers announce for an item while it is dragged. Without it they announce the item's id.
    * Works with a `SortableContent`.
    */
-  getItemLabel?: (item: T) => string;
+  getItemLabel?(item: T): string;
   /** Called when the user starts dragging an item. */
-  onDragStart?: (event: DragStartEvent) => void;
+  onDragStart?(event: DragStartEvent): void;
   /** Called when the user drops an item. */
-  onDragEnd?: (event: DragEndEvent) => void;
+  onDragEnd?(event: DragEndEvent): void;
   /** Called when the dragged item moves. */
   onDragMove?: DndContextProps["onDragMove"];
   /** Called when a drag is cancelled, such as with Escape. */
-  onDragCancel?: (event: DragCancelEvent) => void;
+  onDragCancel?(event: DragCancelEvent): void;
   /** Called when a press ends before it becomes a drag. */
   onDragAbort?: DndContextProps["onDragAbort"];
   /** Called while a press waits for the distance or delay that starts a drag. */
@@ -267,7 +267,7 @@ export function Sortable<T>({
     [orientation]
   );
 
-  const getStrategy = () => {
+  function getStrategy() {
     if (hasContent && !strategy) return config.strategy;
 
     switch (strategy) {
@@ -278,7 +278,7 @@ export function Sortable<T>({
       default:
         return verticalListSortingStrategy;
     }
-  };
+  }
 
   const sortingStrategy = getStrategy();
 

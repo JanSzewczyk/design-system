@@ -38,21 +38,21 @@ export type MasonryCacheKey = string | number | symbol;
 export type MasonryCacheConstructor = (new () => MasonryCache) | Record<MasonryCacheKey, unknown>;
 
 export type MasonryCache<K = MasonryCacheKey, V = unknown> = {
-  set: (k: K, v: V) => V;
-  get: (k: K) => V | undefined;
+  set(k: K, v: V): V;
+  get(k: K): V | undefined;
 };
 
 export type MasonryPositioner = {
   columnCount: number;
   columnWidth: number;
-  set: (index: number, height: number) => void;
-  get: (index: number) => MasonryPositionerItem | undefined;
-  update: (updates: Array<number>) => void;
-  range: (low: number, high: number, onItemRender: (index: number, left: number, top: number) => void) => void;
-  size: () => number;
-  estimateHeight: (itemCount: number, defaultItemHeight: number) => number;
-  shortestColumn: () => number;
-  all: () => Array<MasonryPositionerItem>;
+  set(index: number, height: number): void;
+  get(index: number): MasonryPositionerItem | undefined;
+  update(updates: Array<number>): void;
+  range(low: number, high: number, onItemRender: (index: number, left: number, top: number) => void): void;
+  size(): number;
+  estimateHeight(itemCount: number, defaultItemHeight: number): number;
+  shortestColumn(): number;
+  all(): Array<MasonryPositionerItem>;
 };
 
 export type MasonryPositionerItem = {

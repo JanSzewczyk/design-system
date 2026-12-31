@@ -220,7 +220,7 @@ export const InForm = meta.story({
             <Switch id="form-processing" name="processing" required />
           </Field>
           <Button type="submit">Save preferences</Button>
-          {saved && <FieldDescription role="status">Preferences saved {saved}.</FieldDescription>}
+          {saved ? <FieldDescription role="status">Preferences saved {saved}.</FieldDescription> : null}
         </FieldGroup>
       </form>
     );

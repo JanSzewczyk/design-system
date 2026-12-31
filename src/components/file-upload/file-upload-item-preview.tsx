@@ -53,7 +53,7 @@ function getFileIcon(file: File) {
 
 export type FileUploadItemPreviewProps = React.ComponentProps<"div"> & {
   /** Renders a custom preview. Call `fallback` to render the default image or file icon. */
-  render?: (file: File, fallback: () => React.ReactNode) => React.ReactNode;
+  render?(file: File, fallback: () => React.ReactNode): React.ReactNode;
   /**
    * Renders the single child element with this part's props instead of a `div`.
    * @default false

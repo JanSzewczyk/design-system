@@ -32,7 +32,7 @@ export type ColorPickerProps = Omit<React.ComponentProps<"div">, "onValueChange"
      */
     defaultValue?: string;
     /** Called with the new colour, written in the current format, when the user changes it. HEX leaves out alpha. */
-    onValueChange?: (value: string) => void;
+    onValueChange?(value: string): void;
     /** Reading direction. The parts do not use it: they follow the nearest Radix `Direction` provider. */
     dir?: Direction;
     /** Format the inputs show, when the format is controlled: `hex`, `rgb`, `hsl` or `hsb`. Use it with `onFormatChange`. */
@@ -43,7 +43,7 @@ export type ColorPickerProps = Omit<React.ComponentProps<"div">, "onValueChange"
      */
     defaultFormat?: ColorFormat;
     /** Called with the new format when the user changes it. */
-    onFormatChange?: (format: ColorFormat) => void;
+    onFormatChange?(format: ColorFormat): void;
     /**
      * Name of the hidden input rendered inside a form. The input holds the colour as HEX once it has changed; until then
      * it is empty.
@@ -200,7 +200,7 @@ function ColorPickerImpl({
     return (
       <ColorPickerContext.Provider value={contextValue}>
         <RootPrimitive data-slot="color-picker" {...props} ref={composedRef} />
-        {isFormControl && (
+        {isFormControl ? (
           <VisuallyHiddenInput
             control={formTrigger}
             disabled={disabled}
@@ -210,7 +210,7 @@ function ColorPickerImpl({
             type="hidden"
             value={value}
           />
-        )}
+        ) : null}
       </ColorPickerContext.Provider>
     );
   }
@@ -219,7 +219,7 @@ function ColorPickerImpl({
     <ColorPickerContext.Provider value={contextValue}>
       <Popover defaultOpen={defaultOpen} modal={modal} onOpenChange={(open) => store.setOpen(open)} open={open}>
         <RootPrimitive data-slot="color-picker" {...props} ref={composedRef} />
-        {isFormControl && (
+        {isFormControl ? (
           <VisuallyHiddenInput
             control={formTrigger}
             disabled={disabled}
@@ -229,7 +229,7 @@ function ColorPickerImpl({
             type="hidden"
             value={value}
           />
-        )}
+        ) : null}
       </Popover>
     </ColorPickerContext.Provider>
   );

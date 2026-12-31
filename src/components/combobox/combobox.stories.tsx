@@ -320,7 +320,7 @@ export const Groups = meta.story({
                     </ComboboxItem>
                   )}
                 </ComboboxCollection>
-                {index < timezones.length - 1 && <ComboboxSeparator />}
+                {index < timezones.length - 1 ? <ComboboxSeparator /> : null}
               </ComboboxGroup>
             )}
           </ComboboxList>

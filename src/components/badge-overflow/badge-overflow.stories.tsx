@@ -272,7 +272,9 @@ InteractiveTags.test("Removing a badge shows the remaining tags", async ({ canva
 InteractiveTags.test(
   "Adding a tag that does not fit raises the hidden count",
   async ({ canvas, canvasElement, userEvent }) => {
-    const count = () => Number.parseInt(readBadges(getRoots(canvasElement)[0]).overflow?.textContent ?? "", 10);
+    function count() {
+      return Number.parseInt(readBadges(getRoots(canvasElement)[0]).overflow?.textContent ?? "", 10);
+    }
     const before = count();
     await userEvent.type(canvas.getByRole("textbox", { name: "New tag" }), "Redis{Enter}");
     await waitFor(() => expect(count()).toBe(before + 1));

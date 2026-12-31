@@ -535,7 +535,7 @@ export const InForm = meta.story({
             <FieldDescription>The team you will join.</FieldDescription>
           </Field>
           <Button type="submit">Continue</Button>
-          {submitted && <FieldDescription role="status">Selected department: {submitted}</FieldDescription>}
+          {submitted ? <FieldDescription role="status">Selected department: {submitted}</FieldDescription> : null}
         </FieldGroup>
       </form>
     );
@@ -581,10 +581,10 @@ export const RightToLeft = meta.story({
 
 RightToLeft.test("The arrow and the check mark are on the left", async ({ canvas, userEvent }) => {
   const trigger = canvas.getByRole("combobox");
-  const middleOf = (element: Element) => {
+  function middleOf(element: Element) {
     const { left, right } = element.getBoundingClientRect();
     return (left + right) / 2;
-  };
+  }
   await expect(middleOf(trigger.querySelector("svg") as Element)).toBeLessThan(middleOf(trigger));
 
   await userEvent.click(trigger);

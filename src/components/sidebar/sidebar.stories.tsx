@@ -448,12 +448,12 @@ function renderApp(args: SidebarProps) {
         <SidebarFooter>
           <NavUser />
         </SidebarFooter>
-        {args.collapsible !== "none" && <SidebarRail />}
+        {args.collapsible !== "none" ? <SidebarRail /> : null}
       </Sidebar>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
-            {args.collapsible !== "none" && <SidebarTrigger className="-ml-1" />}
+            {args.collapsible !== "none" ? <SidebarTrigger className="-ml-1" /> : null}
           </div>
         </header>
       </SidebarInset>
@@ -1144,7 +1144,7 @@ export const Controlled = meta.story({
         </Sidebar>
         <SidebarInset>
           <header className="flex h-12 items-center justify-between px-4">
-            {args.collapsible !== "none" && <SidebarTrigger className="md:hidden" />}
+            {args.collapsible !== "none" ? <SidebarTrigger className="md:hidden" /> : null}
             <Button className="max-md:hidden" onClick={() => setOpen((open) => !open)} size="sm" variant="ghost">
               {open ? <PanelLeftCloseIcon /> : <PanelLeftOpenIcon />}
               <span>{open ? "Close" : "Open"} Sidebar</span>

@@ -16,7 +16,7 @@ export type CarouselProps = React.ComponentProps<"div"> & {
    */
   orientation?: "horizontal" | "vertical";
   /** Receives the Embla Carousel API, to control the carousel or listen to its events. */
-  setApi?: (api: CarouselApi) => void;
+  setApi?(api: CarouselApi): void;
 };
 
 /**

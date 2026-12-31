@@ -36,7 +36,7 @@ export type EmailListValues = z.infer<typeof formSchema>;
 
 export interface EmailListFormProps {
   /** Receives the validated values. */
-  onSubmit: (values: EmailListValues) => void | Promise<void>;
+  onSubmit(values: EmailListValues): void | Promise<void>;
 }
 
 export function EmailListForm({ onSubmit }: EmailListFormProps) {

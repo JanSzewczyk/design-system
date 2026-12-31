@@ -37,7 +37,7 @@ export type AvatarGroupProps = Omit<React.ComponentProps<"div">, "dir"> & {
    * Renders a custom overflow item. Receives the number of hidden items. An element is used as the item,
    * any other content (text, a number) is wrapped in the default overflow item.
    */
-  renderOverflow?: (count: number) => React.ReactNode;
+  renderOverflow?(count: number): React.ReactNode;
   /**
    * Renders the group as its child element, merging props onto it. Pass a single element whose
    * children are the avatars.
@@ -98,7 +98,7 @@ export function AvatarGroup({
           size={size}
         />
       ))}
-      {shouldTruncate && (
+      {shouldTruncate ? (
         <AvatarGroupItem
           child={
             // The slot needs an element: elements keep their props, anything else gets the default overflow item.
@@ -118,9 +118,11 @@ export function AvatarGroup({
           reverse={reverse}
           size={size}
         />
-      )}
+      ) : null}
     </>
   );
+
+  const content = rootElement ? React.cloneElement(rootElement, undefined, items) : items;
 
   return (
     <RootPrimitive
@@ -129,7 +131,7 @@ export function AvatarGroup({
       {...props}
       className={cn(avatarGroupVariants({ dir, orientation }), className)}
     >
-      {rootElement ? React.cloneElement(rootElement, undefined, items) : items}
+      {content}
     </RootPrimitive>
   );
 }

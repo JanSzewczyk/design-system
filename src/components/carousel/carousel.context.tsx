@@ -13,14 +13,14 @@ export type CarouselPlugin = UseCarouselParameters[1];
 export type CarouselContextProps = {
   carouselRef: ReturnType<typeof useEmblaCarousel>[0];
   api: ReturnType<typeof useEmblaCarousel>[1];
-  scrollPrev: () => void;
-  scrollNext: () => void;
+  scrollPrev(): void;
+  scrollNext(): void;
   canScrollPrev: boolean;
   canScrollNext: boolean;
   opts?: CarouselOptions;
   plugins?: CarouselPlugin;
   orientation?: "horizontal" | "vertical";
-  setApi?: (api: CarouselApi) => void;
+  setApi?(api: CarouselApi): void;
 };
 
 export const CarouselContext = React.createContext<CarouselContextProps | null>(null);

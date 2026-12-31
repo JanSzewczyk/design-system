@@ -39,7 +39,7 @@ export type BugReportValues = z.infer<typeof formSchema>;
 
 export interface BugReportFormProps {
   /** Receives the validated values. A rejected promise shows the error above the buttons. */
-  onSubmit: (values: BugReportValues) => void | Promise<void>;
+  onSubmit(values: BugReportValues): void | Promise<void>;
 }
 
 export function BugReportForm({ onSubmit }: BugReportFormProps) {

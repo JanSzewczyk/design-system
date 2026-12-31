@@ -476,7 +476,7 @@ export function onDeepMemo<T extends Array<unknown>, U>(
 
 export type OnRafScheduleReturn<T extends Array<unknown>> = {
   (...args: T): void;
-  cancel: () => void;
+  cancel(): void;
 };
 
 export function onRafSchedule<T extends Array<unknown>>(callback: (...args: T) => void): OnRafScheduleReturn<T> {

@@ -88,6 +88,11 @@ export function Button({
   const isDisabled = disabled || loading;
   const loadingPosition = size?.startsWith("icon") ? "center" : loadingPositionProp;
 
+  const startSlot =
+    loading && loadingPosition === "start" ? <Spinner aria-label="Loading" data-icon="inline-start" /> : startIcon;
+  const endSlot =
+    loading && loadingPosition === "end" ? <Spinner aria-label="Loading" data-icon="inline-end" /> : endIcon;
+
   let content = children;
   if (loading && loadingPosition === "center") {
     const spinner = <Spinner aria-label="Loading" />;
@@ -108,9 +113,9 @@ export function Button({
       type={Comp === "button" ? type : undefined}
       {...props}
     >
-      {loading && loadingPosition === "start" ? <Spinner aria-label="Loading" data-icon="inline-start" /> : startIcon}
+      {startSlot}
       <Slot.Slottable>{content}</Slot.Slottable>
-      {loading && loadingPosition === "end" ? <Spinner aria-label="Loading" data-icon="inline-end" /> : endIcon}
+      {endSlot}
     </Comp>
   );
 }

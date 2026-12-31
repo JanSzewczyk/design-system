@@ -139,8 +139,9 @@ const SKIPPED_KEYS = new Set([
   "innerComments"
 ]);
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === "object" && value !== null && typeof (value as Node).type === "string";
+function isNode(value: unknown): value is Node {
+  return typeof value === "object" && value !== null && typeof (value as Node).type === "string";
+}
 
 function nameOf(node: unknown): string | undefined {
   if (!isNode(node)) return undefined;
@@ -244,11 +245,11 @@ export function checkSource(file: string, text: string): Array<Violation> {
   const lines = text.split("\n");
   const lineStarts = [0];
   for (let index = 0; index < text.length; index++) if (text[index] === "\n") lineStarts.push(index + 1);
-  const positionOf = (index: number) => {
+  function positionOf(index: number) {
     let line = lineStarts.length - 1;
     while (lineStarts[line] > index) line--;
     return { column: index - lineStarts[line] + 1, line: line + 1 };
-  };
+  }
 
   let ast: Node;
   try {
@@ -268,13 +269,13 @@ export function checkSource(file: string, text: string): Array<Violation> {
   }
 
   const violations: Array<Violation> = [];
-  const report = (node: Node, found: Omit<Violation, "file" | "line" | "column">, offset = 0) => {
+  function report(node: Node, found: Omit<Violation, "file" | "line" | "column">, offset = 0) {
     const position = positionOf((node.start ?? 0) + offset);
     if (isIgnored(lines, position.line, found.rule)) return;
     violations.push({ ...position, file, ...found });
-  };
+  }
 
-  const checkString = (node: Node, value: string, ancestors: Array<Node>, offset: number) => {
+  function checkString(node: Node, value: string, ancestors: Array<Node>, offset: number) {
     const parent = ancestors[ancestors.length - 1];
     const attribute = parent?.type === "JSXExpressionContainer" ? ancestors[ancestors.length - 2] : parent;
     if (attribute?.type === "JSXAttribute" && NON_CLASS_ATTRIBUTES.has(nameOf(attribute.name) ?? "")) return;
@@ -299,9 +300,9 @@ export function checkSource(file: string, text: string): Array<Violation> {
       if (found) report(node, found, position);
       position += token.length;
     }
-  };
+  }
 
-  const visit = (node: Node, ancestors: Array<Node>) => {
+  function visit(node: Node, ancestors: Array<Node>) {
     const source = node.source;
     if (
       (node.type === "ImportDeclaration" ||
@@ -366,7 +367,7 @@ export function checkSource(file: string, text: string): Array<Violation> {
         visit(value, nextAncestors);
       }
     }
-  };
+  }
 
   visit(ast, []);
   return violations;
@@ -392,7 +393,7 @@ const DEFAULT_PATHS = ["src", "app", "components", "pages"];
 /** Expands files and folders into the source files to check. */
 async function collectFiles(paths: Array<string>): Promise<Array<string>> {
   const files: Array<string> = [];
-  const walk = async (target: string) => {
+  async function walk(target: string) {
     const stat = await fs.stat(target).catch(() => undefined);
     if (!stat) return;
     if (stat.isFile()) {
@@ -403,7 +404,7 @@ async function collectFiles(paths: Array<string>): Promise<Array<string>> {
       if (entry.isDirectory() && SKIPPED_DIRS.has(entry.name)) continue;
       await walk(path.join(target, entry.name));
     }
-  };
+  }
   for (const target of paths) await walk(target);
   return files.sort();
 }

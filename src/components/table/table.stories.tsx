@@ -575,11 +575,11 @@ export const RightToLeft = meta.story({
 });
 
 RightToLeft.test("Headers and cells of a column line up on the right", async ({ canvas }) => {
-  const textRight = (element: HTMLElement) => {
+  function textRight(element: HTMLElement) {
     const range = document.createRange();
     range.selectNodeContents(element);
     return Math.round(range.getBoundingClientRect().right);
-  };
+  }
   await expect(textRight(canvas.getByRole("columnheader", { name: "الطريقة" }))).toBe(
     textRight(canvas.getByRole("cell", { name: "بطاقة ائتمانية" }))
   );

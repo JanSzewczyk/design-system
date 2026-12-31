@@ -8,7 +8,7 @@ export type SidebarContextValue = {
   /** Whether the desktop sidebar is expanded. */
   open: boolean;
   /** Expands or collapses the desktop sidebar. */
-  setOpen: (open: boolean | ((value: boolean) => boolean)) => void;
+  setOpen(open: boolean | ((value: boolean) => boolean)): void;
   /** Whether the mobile sheet is open. */
   openMobile: boolean;
   /** Opens or closes the mobile sheet. */
@@ -16,7 +16,7 @@ export type SidebarContextValue = {
   /** Whether the viewport is narrower than 768px. */
   isMobile: boolean;
   /** Toggles the mobile sheet on small screens, the desktop sidebar otherwise. */
-  toggleSidebar: () => void;
+  toggleSidebar(): void;
 };
 
 export const SidebarContext = React.createContext<SidebarContextValue | null>(null);

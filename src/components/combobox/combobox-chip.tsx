@@ -19,7 +19,7 @@ export function ComboboxChip({ className, children, showRemove = true, ...props 
       {...props}
     >
       {children}
-      {showRemove && (
+      {showRemove ? (
         <ComboboxPrimitive.ChipRemove
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
@@ -27,7 +27,7 @@ export function ComboboxChip({ className, children, showRemove = true, ...props 
         >
           <XIcon className="pointer-events-none" />
         </ComboboxPrimitive.ChipRemove>
-      )}
+      ) : null}
     </ComboboxPrimitive.Chip>
   );
 }

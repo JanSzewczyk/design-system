@@ -145,7 +145,9 @@ describe("build-agent-docs", () => {
   });
 
   test("renderComponentDoc leaves out examples the filter rejects, also on MDX pages", () => {
-    const acceptExample = (story: { id: string }) => !story.id.endsWith("with-icon");
+    function acceptExample(story: { id: string }) {
+      return !story.id.endsWith("with-icon");
+    }
     const generated = renderComponentDoc(source(), { acceptExample, knownNames: new Set(["Button"]) });
     expect(generated).not.toContain("### With Icon");
     const mdx = renderComponentDoc(source({ mdx: "<Canvas of={ButtonStories.WithIcon} />" }), { acceptExample });
