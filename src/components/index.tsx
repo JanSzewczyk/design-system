@@ -6,6 +6,7 @@ export * from "./avatar";
 export * from "./avatar-group";
 export * from "./badge";
 export * from "./badge-overflow";
+export * from "./branch-graph";
 export * from "./breadcrump";
 export * from "./button";
 export * from "./button-group";

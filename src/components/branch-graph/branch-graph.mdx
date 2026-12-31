@@ -1,0 +1,260 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as BranchGraphStories from "./branch-graph.stories";
+
+<Meta of={BranchGraphStories} />
+
+<Title>Branch Graph</Title>
+<Subtitle>A vertical list of entries with a graph of their branches and merges next to it, like the commit graph of git.</Subtitle>
+
+<Canvas of={BranchGraphStories.Playground} />
+
+<Controls of={BranchGraphStories.Playground} />
+
+## When to use it
+
+- You show the commit history of a git repository with its branches, merges and tags.
+- Another history splits and joins: versions of a document, branches of a database, alternative threads of a conversation.
+- The user has to see where an entry comes from, and optionally select it.
+
+Use something else when:
+
+- The events follow one another without branches — use a `Timeline`.
+- You show files and folders — use a `FileTree`.
+- The user compares or sorts the fields of the entries — use a `Table`.
+
+## Usage
+
+```tsx
+import {
+  BranchGraph,
+  BranchGraphContent,
+  BranchGraphDescription,
+  BranchGraphHeader,
+  BranchGraphItem,
+  BranchGraphLabel,
+  BranchGraphTitle
+} from "@szum-tech/design-system";
+```
+
+```tsx
+const commits = [
+  { id: "9f2c1ab", message: "Merge branch 'filters'", parents: ["4d8e0b7", "c37a915"] },
+  { id: "c37a915", message: "Add filters", parents: ["e5a6d03"] },
+  { id: "4d8e0b7", message: "Fix rounding", parents: ["e5a6d03"] },
+  { id: "e5a6d03", message: "Show the list", parents: [] }
+];
+
+<BranchGraph nodes={commits}>
+  {commits.map((commit) => (
+    <BranchGraphItem id={commit.id} key={commit.id}>
+      <BranchGraphContent>
+        <BranchGraphHeader>
+          <BranchGraphTitle>{commit.message}</BranchGraphTitle>
+        </BranchGraphHeader>
+        <BranchGraphDescription>{commit.id}</BranchGraphDescription>
+      </BranchGraphContent>
+    </BranchGraphItem>
+  ))}
+</BranchGraph>;
+```
+
+- List every entry above its parents, newest first. For git, use the order of `git log --topo-order`.
+- Render one `BranchGraphItem` per entry, in the order of `nodes`. The lines connect only when no row is missing.
+- Keep the `nodes` array stable between renders, for example with `useMemo`, so the graph is not computed again.
+- The first parent continues the branch. Every further parent is a branch merged into the entry.
+
+## Anatomy
+
+Use the following composition to build `BranchGraph`:
+
+```text
+BranchGraph
+├── BranchGraphItem
+│   ├── BranchGraphContent
+│   │   ├── BranchGraphHeader
+│   │   │   ├── BranchGraphTitle
+│   │   │   └── BranchGraphLabel
+│   │   └── BranchGraphDescription
+│   └── BranchGraphActions
+└── BranchGraphItem
+```
+
+`BranchGraphItem` draws the lines and the node of its row for you.
+
+## Examples
+
+### Linear history
+
+Without branches the graph is a single line.
+
+<Canvas of={BranchGraphStories.LinearHistory} />
+
+### Merged branch
+
+An entry with two parents is a merge and has a hollow node.
+
+<Canvas of={BranchGraphStories.MergedBranch} />
+
+### Parallel branches
+
+Every branch that is not merged yet starts its own line. The branch of the newest entry comes first.
+
+<Canvas of={BranchGraphStories.ParallelBranches} />
+
+### Trunk first
+
+Pass the newest entry of the main branch as `trunkId` to keep that branch on the first line, in the primary colour.
+
+<Canvas of={BranchGraphStories.TrunkFirst} />
+
+### Octopus merge
+
+An entry can have more than two parents.
+
+<Canvas of={BranchGraphStories.OctopusMerge} />
+
+### Truncated history
+
+A line whose parent is not in `nodes` runs to the end of the list. Add older entries at the end: the lines and colours of
+the existing rows stay the same.
+
+<Canvas of={BranchGraphStories.TruncatedHistory} />
+
+### Selectable items
+
+Pass `onSelect` and `selectedId` to let the user select an entry. The whole row is the click area.
+
+<Canvas of={BranchGraphStories.SelectableItems} />
+
+### Linked items
+
+Set `asChild` on `BranchGraphTitle` to make the row a link.
+
+<Canvas of={BranchGraphStories.LinkedItems} />
+
+### With actions
+
+Place buttons in `BranchGraphActions`. Clicking them does not select the entry.
+
+<Canvas of={BranchGraphStories.WithActions} />
+
+### Multiline content
+
+Rows can have any height. The node stays next to the first line of the title.
+
+<Canvas of={BranchGraphStories.MultilineContent} />
+
+### Document versions
+
+The entries do not have to be commits. Set `mergeLabel` to the word your history uses for a merge.
+
+<Canvas of={BranchGraphStories.DocumentVersions} />
+
+## API Reference
+
+Pick a part's tab for its props. `BranchGraphContent`, `BranchGraphHeader`, `BranchGraphDescription` and
+`BranchGraphActions` add no props of their own: apart from `className`, the rows on their tabs belong to `BranchGraph`.
+
+<ArgTypes of={BranchGraphStories} />
+
+### BranchGraph
+
+The list. Renders an `ol` and accepts all its props except the native `onSelect`.
+
+### BranchGraphItem
+
+A row with its part of the graph. Renders an `li` and accepts all its props. `id` names the entry and is not set on the
+element.
+
+### BranchGraphContent
+
+The column next to the graph. Renders a `div`.
+
+### BranchGraphHeader
+
+The first line of a row, with the title and the labels. Renders a `div`.
+
+### BranchGraphTitle
+
+The name of the entry. Renders a `button` when the graph has `onSelect`, a `span` otherwise, or your own element with
+`asChild`.
+
+### BranchGraphLabel
+
+A `Badge` for the name of a branch, a tag or a state. Accepts all the props of `Badge`.
+
+### BranchGraphDescription
+
+Secondary text, such as the author and the date. Renders a `div`. Links in it stay clickable in a selectable row.
+
+### BranchGraphActions
+
+Buttons at the end of the row. Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>data-slot</code></td>
+      <td>
+        <code>branch-graph</code>, <code>branch-graph-item</code>, <code>branch-graph-rail</code>,{" "}
+        <code>branch-graph-content</code>, <code>branch-graph-header</code>, <code>branch-graph-title</code>,{" "}
+        <code>branch-graph-label</code>, <code>branch-graph-description</code>, <code>branch-graph-actions</code>
+      </td>
+    </tr>
+    <tr>
+      <td><code>data-selected</code></td>
+      <td>Present on the selected <code>branch-graph-item</code></td>
+    </tr>
+    <tr>
+      <td><code>data-merge</code></td>
+      <td>Present on a <code>branch-graph-item</code> with more than one parent</td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+The graph is an ordered list. The drawn lines are hidden from assistive technology, so the text of a row has to carry
+the meaning.
+
+- A merge gets the visually hidden text of `mergeLabel` before its content. Translate it with the rest of the page.
+- Name the branches with `BranchGraphLabel`, because the lines are not read aloud.
+- The title of the selected entry sets `aria-current="true"`.
+- Give every icon button in `BranchGraphActions` an accessible name, for example with `aria-label`.
+- The list has no arrow-key navigation between rows.
+
+### Keyboard Interactions
+
+These keys work when the titles are buttons or links.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td>
+      <td>Moves focus to the next / previous title, link or action.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> / <kbd>Space</kbd> on a title button</td>
+      <td>Selects the entry and calls <code>onSelect</code> with its identifier.</td>
+    </tr>
+    <tr>
+      <td><kbd>Enter</kbd> on a title link</td>
+      <td>Follows the link.</td>
+    </tr>
+  </tbody>
+</table>
