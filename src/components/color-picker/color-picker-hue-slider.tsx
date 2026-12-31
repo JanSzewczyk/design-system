@@ -19,7 +19,7 @@ export type ColorPickerHueSliderProps = Omit<
    */
   "aria-label"?: string;
   /** Called with the new value, `[0-360]`, when the user moves the thumb. */
-  onValueChange?: (value: Array<number>) => void;
+  onValueChange?(value: Array<number>): void;
 };
 
 export function ColorPickerHueSlider({

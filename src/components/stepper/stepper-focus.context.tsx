@@ -10,13 +10,13 @@ export interface ItemData {
 
 export interface FocusContextValue {
   tabStopId: string | null;
-  onItemFocus: (tabStopId: string) => void;
-  onItemShiftTab: () => void;
-  onFocusableItemAdd: () => void;
-  onFocusableItemRemove: () => void;
-  onItemRegister: (item: ItemData) => void;
-  onItemUnregister: (id: string) => void;
-  getItems: () => Array<ItemData>;
+  onItemFocus(tabStopId: string): void;
+  onItemShiftTab(): void;
+  onFocusableItemAdd(): void;
+  onFocusableItemRemove(): void;
+  onItemRegister(item: ItemData): void;
+  onItemUnregister(id: string): void;
+  getItems(): Array<ItemData>;
 }
 
 export const FocusContext = React.createContext<FocusContextValue | null>(null);

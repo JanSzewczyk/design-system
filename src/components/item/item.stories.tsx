@@ -404,7 +404,7 @@ export const SeparatedGroup = meta.story({
               </Button>
             </ItemActions>
           </Item>
-          {index !== people.length - 1 && <ItemSeparator decorative />}
+          {index !== people.length - 1 ? <ItemSeparator decorative /> : null}
         </React.Fragment>
       ))}
     </ItemGroup>

@@ -92,10 +92,11 @@ Playground.test("Arrow keys, Home and End move focus between triggers", async ({
 
 Playground.test("The chevron points up on the open item and down on a closed one", async ({ canvas }) => {
   const [open, closed] = canvas.getAllByRole("button");
-  const visibleIcons = (trigger?: HTMLElement) =>
-    Array.from(trigger?.querySelectorAll("[data-slot=accordion-trigger-icon]") ?? [])
+  function visibleIcons(trigger?: HTMLElement) {
+    return Array.from(trigger?.querySelectorAll("[data-slot=accordion-trigger-icon]") ?? [])
       .filter((icon) => getComputedStyle(icon).display !== "none")
       .map((icon) => (icon.classList.contains("lucide-chevron-up") ? "up" : "down"));
+  }
   await expect(visibleIcons(open)).toEqual(["up"]);
   await expect(visibleIcons(closed)).toEqual(["down"]);
 });

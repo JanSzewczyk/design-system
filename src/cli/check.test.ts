@@ -1,7 +1,11 @@
 import { checkClassToken, checkSource, formatText, utilityOf } from "./check";
 
-const check = (code: string, file = "screen.tsx") => checkSource(file, code);
-const rules = (code: string) => check(code).map((violation) => `${violation.rule}:${violation.severity}`);
+function check(code: string, file = "screen.tsx") {
+  return checkSource(file, code);
+}
+function rules(code: string) {
+  return check(code).map((violation) => `${violation.rule}:${violation.severity}`);
+}
 
 describe("szum-ds check", () => {
   describe("utilityOf", () => {
@@ -143,7 +147,9 @@ describe("szum-ds check", () => {
   });
 
   test("recognises ColorSwatch by its import", () => {
-    const withImport = (statement: string, tag: string) => rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
+    function withImport(statement: string, tag: string) {
+      return rules(`${statement}\nconst a = <${tag} color="#fff" />;`);
+    }
     expect(withImport('import { ColorSwatch as Swatch } from "@szum-tech/design-system";', "Swatch")).toEqual([]);
     expect(withImport('import * as DS from "@szum-tech/design-system";', "DS.ColorSwatch")).toEqual([]);
     expect(

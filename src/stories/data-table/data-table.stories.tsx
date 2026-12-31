@@ -33,7 +33,9 @@ Playground.test("Renders a row for every record", async ({ canvas }) => {
 });
 
 Playground.test("Sorts from the column header menu", async ({ canvas, userEvent, step }) => {
-  const firstDataRow = () => canvas.getAllByRole("row")[1];
+  function firstDataRow() {
+    return canvas.getAllByRole("row")[1];
+  }
 
   await step("Sort ascending", async () => {
     await userEvent.click(canvas.getByRole("button", { name: "Email" }));

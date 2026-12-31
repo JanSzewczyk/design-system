@@ -61,7 +61,9 @@ function useStore<State extends object, Value, Args extends Array<unknown>>(
   selector: (state: State, ...args: Args) => Value,
   ...args: Args
 ): Value {
-  const getSnapshot = () => selector(store.getSnapshot(), ...args);
+  function getSnapshot() {
+    return selector(store.getSnapshot(), ...args);
+  }
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
@@ -73,7 +75,7 @@ export type FileUploadStoreState = {
 
 interface FileUploadStoreContext {
   isValueControlled: boolean;
-  onValueChange: (files: Array<File>) => void;
+  onValueChange(files: Array<File>): void;
 }
 
 export const selectors = {

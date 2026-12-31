@@ -332,7 +332,9 @@ Playground.test("Exposes state, size and orientation as data attributes", async 
 });
 
 UploadStates.test("Each attachment reflects its upload state", async ({ canvas }) => {
-  const stateOf = (name: string) => canvas.getByText(name).closest("[data-slot=attachment]");
+  function stateOf(name: string) {
+    return canvas.getByText(name).closest("[data-slot=attachment]");
+  }
   await expect(stateOf("selected-file.pdf")).toHaveAttribute("data-state", "idle");
   await expect(stateOf("design-system.zip")).toHaveAttribute("data-state", "uploading");
   await expect(stateOf("market-research.pdf")).toHaveAttribute("data-state", "processing");

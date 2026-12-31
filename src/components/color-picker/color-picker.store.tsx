@@ -60,7 +60,9 @@ export function useStore<State extends object, Value>(
   store: ReactStore<State, object>,
   selector: (state: State) => Value
 ): Value {
-  const getSnapshot = () => selector(store.getSnapshot());
+  function getSnapshot() {
+    return selector(store.getSnapshot());
+  }
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
@@ -75,9 +77,9 @@ interface ColorPickerStoreCallbacks {
   isValueControlled: boolean;
   isOpenControlled: boolean;
   isFormatControlled: boolean;
-  onValueChange: (value: string) => void;
-  onOpenChange: (open: boolean) => void;
-  onFormatChange: (format: ColorFormat) => void;
+  onValueChange(value: string): void;
+  onOpenChange(open: boolean): void;
+  onFormatChange(format: ColorFormat): void;
 }
 
 export const selectors = {

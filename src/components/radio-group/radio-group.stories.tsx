@@ -351,7 +351,7 @@ export const InForm = meta.story({
             </RadioGroup>
           </FieldSet>
           <Button type="submit">Continue</Button>
-          {submitted && <FieldDescription role="status">Selected delivery: {submitted}</FieldDescription>}
+          {submitted ? <FieldDescription role="status">Selected delivery: {submitted}</FieldDescription> : null}
         </FieldGroup>
       </form>
     );

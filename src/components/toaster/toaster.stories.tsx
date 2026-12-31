@@ -248,8 +248,12 @@ WithActionAndCancel.test("Cancel closes the toast without running the action", a
 
 export const PromiseStates = meta.story({
   render() {
-    const saveProfile = () => new Promise<void>((resolve) => setTimeout(resolve, 1000));
-    const uploadPhoto = () => new Promise<void>((_, reject) => setTimeout(() => reject(new Error("too large")), 1000));
+    function saveProfile() {
+      return new Promise<void>((resolve) => setTimeout(resolve, 1000));
+    }
+    function uploadPhoto() {
+      return new Promise<void>((_, reject) => setTimeout(() => reject(new Error("too large")), 1000));
+    }
 
     return (
       <div className="flex flex-wrap gap-2">

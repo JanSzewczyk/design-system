@@ -149,7 +149,9 @@ export const LineVariant = meta.story({
 });
 
 LineVariant.test("Only the active tab shows the line", async ({ canvas }) => {
-  const lineOpacity = (name: string) => getComputedStyle(canvas.getByRole("tab", { name }), "::after").opacity;
+  function lineOpacity(name: string) {
+    return getComputedStyle(canvas.getByRole("tab", { name }), "::after").opacity;
+  }
   await expect(canvas.getByRole("tablist")).toHaveAttribute("data-variant", "line");
   await expect(lineOpacity("Overview")).toBe("1");
   await expect(lineOpacity("Analytics")).toBe("0");

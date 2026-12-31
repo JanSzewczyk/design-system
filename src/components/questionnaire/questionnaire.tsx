@@ -27,7 +27,7 @@ export type QuestionnaireProps = Omit<
   /**
    * Called when navigation asks for another item.
    */
-  onItemChange?: (item: string) => void;
+  onItemChange?(item: string): void;
   /**
    * Assigns a letter or number key to each choice.
    */

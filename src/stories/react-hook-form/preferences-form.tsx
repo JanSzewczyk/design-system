@@ -51,7 +51,7 @@ export type PreferencesValues = z.infer<typeof formSchema>;
 
 export interface PreferencesFormProps {
   /** Receives the validated values. */
-  onSubmit: (values: PreferencesValues) => void | Promise<void>;
+  onSubmit(values: PreferencesValues): void | Promise<void>;
 }
 
 export function PreferencesForm({ onSubmit }: PreferencesFormProps) {

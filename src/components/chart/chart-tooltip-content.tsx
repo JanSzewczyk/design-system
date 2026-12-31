@@ -114,24 +114,22 @@ export function ChartTooltipContent({
                   <>
                     {itemConfig?.icon ? (
                       <itemConfig.icon />
-                    ) : (
-                      !hideIndicator && (
-                        <div
-                          className={cn("shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)", {
-                            "h-2.5 w-2.5": indicator === "dot",
-                            "my-0.5": nestLabel && indicator === "dashed",
-                            "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
-                            "w-1": indicator === "line"
-                          })}
-                          style={
-                            {
-                              "--color-bg": indicatorColor,
-                              "--color-border": indicatorColor
-                            } as React.CSSProperties
-                          }
-                        />
-                      )
-                    )}
+                    ) : !hideIndicator ? (
+                      <div
+                        className={cn("shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)", {
+                          "h-2.5 w-2.5": indicator === "dot",
+                          "my-0.5": nestLabel && indicator === "dashed",
+                          "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
+                          "w-1": indicator === "line"
+                        })}
+                        style={
+                          {
+                            "--color-bg": indicatorColor,
+                            "--color-border": indicatorColor
+                          } as React.CSSProperties
+                        }
+                      />
+                    ) : null}
                     <div
                       className={cn(
                         "flex flex-1 justify-between leading-none",
@@ -142,11 +140,11 @@ export function ChartTooltipContent({
                         {nestLabel ? tooltipLabel : null}
                         <span className="text-muted-foreground">{itemConfig?.label ?? item.name}</span>
                       </div>
-                      {item.value != null && (
+                      {item.value != null ? (
                         <span className="text-foreground font-mono font-medium tabular-nums">
                           {typeof item.value === "number" ? item.value.toLocaleString() : String(item.value)}
                         </span>
-                      )}
+                      ) : null}
                     </div>
                   </>
                 )}

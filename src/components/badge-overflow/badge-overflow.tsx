@@ -10,7 +10,7 @@ interface GetBadgeLabel<T> {
    * Optional for primitive arrays (strings, numbers), required for object arrays.
    * @example getBadgeLabel={(item) => item.name}
    */
-  getBadgeLabel: (item: T) => string;
+  getBadgeLabel(item: T): string;
 }
 
 export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
@@ -23,9 +23,9 @@ export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
      */
     lineCount?: number;
     /** Renders the badge for one item, given the item and its label. */
-    renderBadge: (item: T, label: string) => React.ReactNode;
+    renderBadge(item: T, label: string): React.ReactNode;
     /** Renders the overflow badge for the number of hidden items. Defaults to a `+N` badge. */
-    renderOverflow?: (count: number) => React.ReactNode;
+    renderOverflow?(count: number): React.ReactNode;
     /**
      * Meant to render a child element instead of the `div`. Do not set it: the badges are generated, so there is no
      * single child to render and the component throws.

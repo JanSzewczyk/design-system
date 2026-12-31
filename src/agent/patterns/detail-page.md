@@ -36,7 +36,7 @@ import {
   Button
 } from "@szum-tech/design-system";
 
-export function DeleteProjectButton({ onDelete }: { onDelete: () => void }) {
+export function DeleteProjectButton({ onDelete }: { onDelete(): void }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>

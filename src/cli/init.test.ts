@@ -46,7 +46,9 @@ describe("szum-ds init", () => {
 
   describe("runInit", () => {
     let cwd: string;
-    const read = (file: string) => fs.readFile(path.join(cwd, file), "utf8");
+    function read(file: string) {
+      return fs.readFile(path.join(cwd, file), "utf8");
+    }
 
     beforeEach(async () => {
       cwd = await fs.mkdtemp(path.join(os.tmpdir(), "szum-ds-init-"));

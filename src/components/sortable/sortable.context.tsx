@@ -18,7 +18,7 @@ export interface SortableItemContextValue {
   /** ARIA attributes for the element that starts the drag. Set inside `SortableContent`. */
   attributes?: DraggableAttributes;
   /** Registers the element that starts the drag. Set inside `SortableContent`. */
-  setActivatorNodeRef?: (node: HTMLElement | null) => void;
+  setActivatorNodeRef?(node: HTMLElement | null): void;
 }
 
 export const SortableItemContext = React.createContext<SortableItemContextValue | null>(null);
@@ -45,7 +45,7 @@ export interface SortableInternalContextValue {
   flatCursor: boolean;
   /** Whether the items sit in a `SortableContent`. */
   hasContent: boolean;
-  registerContent: () => () => void;
+  registerContent(): () => void;
 }
 
 export const SortableInternalContext = React.createContext<SortableInternalContextValue | null>(null);

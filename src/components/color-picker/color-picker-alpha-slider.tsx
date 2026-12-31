@@ -17,7 +17,7 @@ export type ColorPickerAlphaSliderProps = Omit<
    */
   "aria-label"?: string;
   /** Called with the new value, `[0-100]`, when the user moves the thumb. */
-  onValueChange?: (value: Array<number>) => void;
+  onValueChange?(value: Array<number>): void;
 };
 
 export function ColorPickerAlphaSlider({

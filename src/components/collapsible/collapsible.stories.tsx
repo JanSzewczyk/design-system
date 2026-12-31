@@ -328,7 +328,7 @@ export const FileTree = meta.story({
       { name: ".gitignore" }
     ];
 
-    const renderItem = (fileItem: FileTreeItem) => {
+    function renderItem(fileItem: FileTreeItem) {
       if ("items" in fileItem) {
         return (
           <Collapsible key={fileItem.name}>
@@ -355,7 +355,7 @@ export const FileTree = meta.story({
           <span>{fileItem.name}</span>
         </Button>
       );
-    };
+    }
 
     return (
       <Card className="mx-auto w-full max-w-[16rem] gap-2" size="sm">

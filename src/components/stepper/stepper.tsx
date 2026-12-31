@@ -25,23 +25,23 @@ export type StepperProps = React.ComponentProps<"div"> & {
   /**
    * Called when navigation asks for another step.
    */
-  onValueChange?: (value: string) => void;
+  onValueChange?(value: string): void;
   /**
    * Called when a step's `completed` prop changes.
    */
-  onValueComplete?: (value: string, completed: boolean) => void;
+  onValueComplete?(value: string, completed: boolean): void;
   /**
    * Called when a step registers.
    */
-  onValueAdd?: (value: string) => void;
+  onValueAdd?(value: string): void;
   /**
    * Called when a step unregisters.
    */
-  onValueRemove?: (value: string) => void;
+  onValueRemove?(value: string): void;
   /**
    * Checks whether navigation to `value` may happen. Return `false` (or a promise of it) to stay on the current step.
    */
-  onValidate?: (value: string, direction: StepperNavigationDirection) => boolean | Promise<boolean>;
+  onValidate?(value: string, direction: StepperNavigationDirection): boolean | Promise<boolean>;
   /**
    * `automatic` activates a step when its trigger receives keyboard focus; `manual` waits for Enter or Space.
    * @default "automatic"

@@ -21,11 +21,11 @@ export type FileTreeProps = Omit<React.ComponentProps<"div">, "onSelect"> & {
   /**
    * Called with the path of a file when the user selects it.
    */
-  onSelect?: (path: string) => void;
+  onSelect?(path: string): void;
   /**
    * Called with the new set of open folders when the user opens or closes a folder.
    */
-  onExpandedChange?: (expanded: Set<string>) => void;
+  onExpandedChange?(expanded: Set<string>): void;
 };
 
 /**

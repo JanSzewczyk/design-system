@@ -20,7 +20,9 @@ function ControlledPicker({ initialValue, accept = true }: { initialValue: strin
   );
 }
 
-const getAlpha = () => screen.getByLabelText<HTMLInputElement>("Alpha transparency percentage");
+function getAlpha() {
+  return screen.getByLabelText<HTMLInputElement>("Alpha transparency percentage");
+}
 
 describe("ColorPicker with a controlled value", () => {
   test.each(["rgba(255, 0, 0, 0.5)", "rgba(59, 130, 246, 0.5)"])(
