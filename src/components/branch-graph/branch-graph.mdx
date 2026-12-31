@@ -123,7 +123,8 @@ the existing rows stay the same.
 
 ### Selectable items
 
-Pass `onSelect` and `selectedId` to let the user select an entry. The whole row is the click area.
+Pass `onSelect` and `selectedId` to let the user select an entry. The whole row is the click area,
+so its text cannot be selected with the mouse: offer a copy button for a hash.
 
 <Canvas of={BranchGraphStories.SelectableItems} />
 
@@ -138,6 +139,12 @@ Set `asChild` on `BranchGraphTitle` to make the row a link.
 Place buttons in `BranchGraphActions`. Clicking them does not select the entry.
 
 <Canvas of={BranchGraphStories.WithActions} />
+
+### Controls in content
+
+Links and buttons in a `BranchGraphLabel` or a `BranchGraphDescription` work on their own in a selectable row.
+
+<Canvas of={BranchGraphStories.ControlsInContent} />
 
 ### Multiline content
 
@@ -186,7 +193,7 @@ A `Badge` for the name of a branch, a tag or a state. Accepts all the props of `
 
 ### BranchGraphDescription
 
-Secondary text, such as the author and the date. Renders a `div`. Links in it stay clickable in a selectable row.
+Secondary text, such as the author and the date. Renders a `div`. Links and buttons in it stay clickable in a selectable row.
 
 ### BranchGraphActions
 

@@ -463,6 +463,62 @@ WithActions.test("Clicking an action does not select the entry", async ({ args, 
   await expect(args.onSelect).not.toHaveBeenCalled();
 });
 
+export const ControlsInContent = meta.story({
+  args: { onSelect: fn() },
+  render(args) {
+    const [copiedId, setCopiedId] = React.useState<string>();
+
+    return (
+      <div className="flex max-w-2xl flex-col gap-2">
+        <BranchGraph {...args}>
+          {mergedHistory.map((commit) => (
+            <BranchGraphItem id={commit.id} key={commit.id}>
+              <BranchGraphContent>
+                <BranchGraphHeader>
+                  <BranchGraphTitle>{commit.message}</BranchGraphTitle>
+                  {commit.branch ? (
+                    <BranchGraphLabel asChild>
+                      <a href={`#${commit.branch}`}>{commit.branch}</a>
+                    </BranchGraphLabel>
+                  ) : null}
+                </BranchGraphHeader>
+                <BranchGraphDescription>
+                  {commit.author} ·{" "}
+                  <Button onClick={() => setCopiedId(commit.id)} size="xs" variant="link">
+                    Copy {commit.id}
+                  </Button>
+                </BranchGraphDescription>
+              </BranchGraphContent>
+            </BranchGraphItem>
+          ))}
+        </BranchGraph>
+        <p className="text-mute" role="status">
+          {copiedId ? `Copied ${copiedId}` : "Nothing copied yet"}
+        </p>
+      </div>
+    );
+  }
+});
+
+ControlsInContent.test("A button in the description does not select the entry", async (context) => {
+  const { args, canvas, userEvent } = context;
+  const [{ id }] = mergedHistory;
+  const button = canvas.getByRole("button", { name: `Copy ${id}` });
+  const { bottom, left, right, top } = button.getBoundingClientRect();
+
+  await expect(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)).toBe(button);
+  await userEvent.click(button);
+  await expect(canvas.getByRole("status")).toHaveTextContent(`Copied ${id}`);
+  await expect(args.onSelect).not.toHaveBeenCalled();
+});
+
+ControlsInContent.test("A linked label is above the click area of the row", async ({ canvas }) => {
+  const link = canvas.getByRole("link", { name: mergedHistory[0].branch });
+  const { bottom, left, right, top } = link.getBoundingClientRect();
+
+  await expect(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)).toBe(link);
+});
+
 export const MultilineContent = meta.story({
   render(args) {
     return (
