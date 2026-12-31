@@ -97,6 +97,14 @@ For components with shared state, also create `component-name.context.tsx` (and 
 
 ### Key Implementation Patterns
 
+**Code style enforced by Biome** (`biome.json`):
+
+- Named functions are `function` declarations; arrows only as inline callbacks.
+- Function members of a type are method signatures: `onSelect?(id: string): void`.
+- Conditional JSX is `condition ? <X /> : null`, never `&&` (Biome catches only part of these).
+- `import * as React from "react"`; array types are `Array<T>`; no `enum`.
+- No `../../` imports (use `~/`); in stories `userEvent` and `canvas` come from the test parameters.
+
 **Component props type** — defined inline in the `.tsx` file, not in `.types.ts`:
 
 ```typescript
