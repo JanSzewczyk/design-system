@@ -18,7 +18,7 @@ describe("Masonry item resize", () => {
   const originalClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
   const originalClientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
 
-  let observers: MockResizeObserverInstance[] = [];
+  let observers: Array<MockResizeObserverInstance> = [];
   let heights = new WeakMap<Element, number>();
   let rafQueue = new Map<number, FrameRequestCallback>();
   let nextRafId = 1;

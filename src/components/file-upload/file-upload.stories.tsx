@@ -92,7 +92,7 @@ const simulateUpload: NonNullable<FileUploadProps["onUpload"]> = async (files, {
 };
 
 /** Drops files without the filtering that a file picker applies through `accept`. */
-function dropFiles(dropzone: HTMLElement, files: File[]) {
+function dropFiles(dropzone: HTMLElement, files: Array<File>) {
   const dataTransfer = new DataTransfer();
   for (const file of files) {
     dataTransfer.items.add(file);
@@ -119,7 +119,7 @@ export const Playground = meta.story({
     multiple: true
   },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
 
     return (
       <FileUpload
@@ -253,7 +253,7 @@ Playground.test("Dragging over the drop zone highlights it until the pointer lea
 export const WithValidation = meta.story({
   args: { accept: "image/*", maxFiles: 2, multiple: true },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
 
     const onFileValidate = React.useCallback(
       (file: File): string | null => {
@@ -329,7 +329,7 @@ WithValidation.test("The message from onFileValidate replaces the default one", 
 export const DirectUpload = meta.story({
   args: { maxFiles: 2, multiple: true },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
 
     return (
       <FileUpload
@@ -389,7 +389,7 @@ DirectUpload.test("Progress is announced and disappears once the upload succeeds
 export const CircularProgress = meta.story({
   args: { maxFiles: 10, maxSize: 5 * 1024 * 1024, multiple: true },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
 
     return (
       <FileUpload
@@ -444,7 +444,7 @@ export const CircularProgress = meta.story({
 export const FillProgress = meta.story({
   args: { maxFiles: 10, maxSize: 5 * 1024 * 1024, multiple: true },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
 
     return (
       <FileUpload
@@ -505,7 +505,7 @@ export const WithChatInput = meta.story({
   args: { maxFiles: 10, maxSize: 5 * 1024 * 1024, multiple: true },
   render({ onValueChange, ...args }) {
     const [input, setInput] = React.useState("");
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
     const [isUploading, setIsUploading] = React.useState(false);
 
     const onUpload: NonNullable<FileUploadProps["onUpload"]> = React.useCallback(async (files, options) => {
@@ -897,7 +897,7 @@ Invalid.test("The drop zone is exposed as invalid", async ({ canvas }) => {
 export const LogoUpload = meta.story({
   args: { accept: "image/*", "aria-label": "Company logo" },
   render({ onValueChange, ...args }) {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = React.useState<Array<File>>([]);
     const [logo] = files;
 
     return (

@@ -40,7 +40,7 @@ export function getFocusIntent(
   return MAP_KEY_TO_FOCUS_INTENT[key];
 }
 
-export function focusFirst(candidates: React.RefObject<TriggerElement | null>[], preventScroll = false) {
+export function focusFirst(candidates: Array<React.RefObject<TriggerElement | null>>, preventScroll = false) {
   const doc = ownerDocument(candidates[0]?.current ?? null);
   const PREVIOUSLY_FOCUSED_ELEMENT = activeElement(doc);
   for (const candidateRef of candidates) {
@@ -52,7 +52,7 @@ export function focusFirst(candidates: React.RefObject<TriggerElement | null>[],
   }
 }
 
-export function wrapArray<T>(array: T[], startIndex: number) {
+export function wrapArray<T>(array: Array<T>, startIndex: number) {
   return array.map<T>((_, index) => array[(startIndex + index) % array.length] as T);
 }
 

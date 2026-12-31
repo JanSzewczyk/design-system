@@ -7,7 +7,7 @@ import preview from "~/.storybook/preview";
 const HeadingText = "Lorem ipsum dolor sit amet.";
 const SampleText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
 
-function TypographyStories({ classes, text = SampleText }: { classes: string[]; text?: string }) {
+function TypographyStories({ classes, text = SampleText }: { classes: Array<string>; text?: string }) {
   return (
     <div className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-4">
       {classes.map((className) => (

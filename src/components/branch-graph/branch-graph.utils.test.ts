@@ -2,14 +2,14 @@ import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils
 import { BranchGraphTone } from "./branch-graph-rail.types";
 
 /** `"m: a b"` is the entry `m` with the parents `a` and `b`. */
-function createNodes(...lines: string[]): BranchGraphNode[] {
+function createNodes(...lines: Array<string>): Array<BranchGraphNode> {
   return lines.map((line) => {
     const [id, parents] = line.split(":");
     return { id, parents: parents.trim().split(" ").filter(Boolean) };
   });
 }
 
-function getLanes(nodes: BranchGraphNode[], trunkId?: string) {
+function getLanes(nodes: Array<BranchGraphNode>, trunkId?: string) {
   const { rows } = getBranchGraphLayout(nodes, trunkId);
   return Object.fromEntries([...rows].map(([id, row]) => [id, row.lane]));
 }

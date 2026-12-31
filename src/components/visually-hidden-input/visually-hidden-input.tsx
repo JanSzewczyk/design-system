@@ -14,7 +14,7 @@ const visuallyHiddenInput: React.CSSProperties = {
   width: 1
 };
 
-type InputValue = string[] | string;
+type InputValue = Array<string> | string;
 
 export interface VisuallyHiddenInputProps<T = InputValue>
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "checked" | "onReset"> {

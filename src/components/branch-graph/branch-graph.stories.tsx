@@ -17,7 +17,7 @@ import {
 
 type Commit = {
   id: string;
-  parents: string[];
+  parents: Array<string>;
   message: string;
   author: string;
   date: string;
@@ -25,7 +25,7 @@ type Commit = {
   tag?: string;
 };
 
-const mergedHistory: Commit[] = [
+const mergedHistory: Array<Commit> = [
   {
     author: "Anna Nowak",
     branch: "main",
@@ -68,7 +68,7 @@ const mergedHistory: Commit[] = [
   { author: "Maria Lis", date: "3 days ago", id: "1c94f8e", message: "Set up the project", parents: [] }
 ];
 
-const linearHistory: Commit[] = [
+const linearHistory: Array<Commit> = [
   {
     author: "Maria Lis",
     branch: "main",
@@ -87,7 +87,7 @@ const linearHistory: Commit[] = [
   { author: "Maria Lis", date: "2 days ago", id: "06fa2d1", message: "Create an invoice", parents: [] }
 ];
 
-const parallelHistory: Commit[] = [
+const parallelHistory: Array<Commit> = [
   {
     author: "Jan Kowalski",
     branch: "feature/export",
@@ -122,7 +122,7 @@ const parallelHistory: Commit[] = [
   { author: "Anna Nowak", date: "2 days ago", id: "f05d6c3", message: "Show the invoice details", parents: [] }
 ];
 
-const octopusHistory: Commit[] = [
+const octopusHistory: Array<Commit> = [
   {
     author: "Anna Nowak",
     branch: "main",
@@ -187,7 +187,7 @@ export const Playground = meta.story({
   argTypes: { nodes: { control: "object" } },
   render(args) {
     // The entries of the control are commits, not only the `id` and `parents` the graph reads.
-    const commits = args.nodes as Commit[];
+    const commits = args.nodes as Array<Commit>;
     const [selectedId, setSelectedId] = React.useState(args.selectedId);
 
     React.useEffect(() => {

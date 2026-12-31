@@ -85,7 +85,7 @@ export function useMasonryPositioner(
   deps: React.DependencyList = []
 ): MasonryPositioner {
   const initPositioner = React.useCallback((): MasonryPositioner => {
-    function binarySearch(a: number[], y: number): number {
+    function binarySearch(a: Array<number>, y: number): number {
       let l = 0;
       let h = a.length - 1;
 
@@ -110,9 +110,9 @@ export function useMasonryPositioner(
     const computedColumnWidth = Math.floor((width - columnGap * (computedColumnCount - 1)) / computedColumnCount);
 
     const intervalTree = createIntervalTree();
-    const columnHeights: number[] = Array.from({ length: computedColumnCount }, () => 0);
-    const items: (MasonryPositionerItem | undefined)[] = [];
-    const columnItems: number[][] = Array.from({ length: computedColumnCount }, () => []);
+    const columnHeights: Array<number> = Array.from({ length: computedColumnCount }, () => 0);
+    const items: Array<MasonryPositionerItem | undefined> = [];
+    const columnItems: Array<Array<number>> = Array.from({ length: computedColumnCount }, () => []);
 
     for (let i = 0; i < computedColumnCount; i++) {
       columnHeights[i] = 0;
@@ -120,8 +120,8 @@ export function useMasonryPositioner(
     }
 
     return {
-      all(): MasonryPositionerItem[] {
-        return items.filter(Boolean) as MasonryPositionerItem[];
+      all(): Array<MasonryPositionerItem> {
+        return items.filter(Boolean) as Array<MasonryPositionerItem>;
       },
       columnCount: computedColumnCount,
       columnWidth: computedColumnWidth,
@@ -199,8 +199,8 @@ export function useMasonryPositioner(
       size(): number {
         return intervalTree.size;
       },
-      update: (updates: number[]) => {
-        const columns: (number | undefined)[] = Array.from({
+      update: (updates: Array<number>) => {
+        const columns: Array<number | undefined> = Array.from({
           length: computedColumnCount
         });
         let i = 0;
@@ -357,7 +357,7 @@ function createItemResizeObserver(
   itemMapRef: React.RefObject<WeakMap<Element, number>>,
   onUpdate: () => void
 ) {
-  const updates: number[] = [];
+  const updates: Array<number> = [];
 
   const update = onRafSchedule(() => {
     if (updates.length > 0) {
@@ -382,7 +382,7 @@ function createItemResizeObserver(
   }
 
   const scheduledItemMap = new Map<number, OnRafScheduleReturn<[ItemElement]>>();
-  function onResizeObserver(entries: ResizeObserverEntry[]) {
+  function onResizeObserver(entries: Array<ResizeObserverEntry>) {
     for (const entry of entries) {
       if (!entry) continue;
       const index = itemMapRef.current.get(entry.target);

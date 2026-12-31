@@ -17,8 +17,8 @@ export async function updateFilesWithText(filePaths, text) {
 // Collect every component entry file (barrel + per-component `index.js`/`index.cjs`).
 // The sources carry no "use client" directive, so it is added to each client boundary after
 // bundling: one per component, not just the barrel.
-export async function collectComponentEntries(dir: string): Promise<string[]> {
-  const result: string[] = [];
+export async function collectComponentEntries(dir: string): Promise<Array<string>> {
+  const result: Array<string> = [];
   const entries = await fs.readdir(dir, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);

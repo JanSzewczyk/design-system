@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { Timeline, TimelineItem } from "./index";
 import { createStore, selectors } from "./timeline.store";
 
-function createItems(...ids: string[]) {
+function createItems(...ids: Array<string>) {
   const parent = document.createElement("div");
   return ids.map((id) => ({ id, ref: { current: parent.appendChild(document.createElement("div")) } }));
 }

@@ -3,7 +3,7 @@ import { getFileStates } from "./file-upload.utils";
 
 const file = new File(["content"], "report.txt", { type: "text/plain" });
 
-function createStore(files: File[], isValueControlled: boolean) {
+function createStore(files: Array<File>, isValueControlled: boolean) {
   const onValueChange = vi.fn();
   const urlCache = new WeakMap<File, string>();
   const store = createFileUploadStore(

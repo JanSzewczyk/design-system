@@ -81,7 +81,7 @@ export type TypingTextProps = Omit<MotionProps, "children"> & {
   /** Text to type. Ignored when `texts` has items. */
   text?: string;
   /** Texts to type one after another. Set `loop` as well: without it, only the first text is typed. */
-  texts?: string[];
+  texts?: Array<string>;
   /**
    * Time between two characters, in milliseconds.
    * @default 100

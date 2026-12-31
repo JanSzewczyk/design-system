@@ -27,7 +27,11 @@ export function formatBytes(bytes: number) {
   return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${sizes[i]}`;
 }
 
-export function getFileStates(files: File[], previousFiles: Map<File, FileState>, urlCache: WeakMap<File, string>) {
+export function getFileStates(
+  files: Array<File>,
+  previousFiles: Map<File, FileState>,
+  urlCache: WeakMap<File, string>
+) {
   const nextFiles = new Map<File, FileState>();
   for (const file of files) {
     nextFiles.set(file, previousFiles.get(file) ?? { file, progress: 0, status: "idle" });
@@ -45,7 +49,7 @@ export function getFileStates(files: File[], previousFiles: Map<File, FileState>
   return nextFiles;
 }
 
-export function setInputFiles(input: HTMLInputElement, files: File[]) {
+export function setInputFiles(input: HTMLInputElement, files: Array<File>) {
   const dataTransfer = new DataTransfer();
   for (const file of files) {
     dataTransfer.items.add(file);

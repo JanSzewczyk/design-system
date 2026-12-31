@@ -5,7 +5,7 @@ import { StepperList, StepperNav } from "./stepper-list";
 import { StepperNext, StepperNextTrigger } from "./stepper-next";
 import { StepperPrev, StepperPrevTrigger } from "./stepper-prev";
 
-function createSteps(...values: string[]) {
+function createSteps(...values: Array<string>) {
   return new Map<string, StepState>(values.map((value) => [value, { completed: false, disabled: false, value }]));
 }
 

@@ -9,7 +9,7 @@ export type BranchGraphNode = {
    * Identifiers of the entries this one was made from. The first one continues the branch, every further one is
    * merged into it. Empty for the first entry of a history.
    */
-  parents: readonly string[];
+  parents: ReadonlyArray<string>;
 };
 
 /** A line between a row's node and a lane at the top or the bottom edge of the row. */
@@ -20,19 +20,19 @@ export type BranchGraphRow = {
   tone: BranchGraphTone;
   isMerge: boolean;
   /** Lines that come from the row above and end in the node. */
-  incoming: BranchGraphLink[];
+  incoming: Array<BranchGraphLink>;
   /** Lines that cross the row without touching the node. */
-  passing: BranchGraphLink[];
+  passing: Array<BranchGraphLink>;
   /** Lines that leave the node towards its parents. */
-  outgoing: BranchGraphLink[];
+  outgoing: Array<BranchGraphLink>;
 };
 
 export type BranchGraphLayout = {
   rows: Map<string, BranchGraphRow>;
   laneCount: number;
-  duplicateIds: string[];
+  duplicateIds: Array<string>;
   /** Entries listed below one of their parents. */
-  misplacedIds: string[];
+  misplacedIds: Array<string>;
 };
 
 type OpenLane = {
@@ -47,11 +47,11 @@ type OpenLane = {
  * Places every entry on a lane, in one pass from the newest entry to the oldest. A row depends only on the rows above
  * it, so adding older entries at the end leaves the existing rows as they are.
  */
-export function getBranchGraphLayout(nodes: readonly BranchGraphNode[], trunkId?: string): BranchGraphLayout {
+export function getBranchGraphLayout(nodes: ReadonlyArray<BranchGraphNode>, trunkId?: string): BranchGraphLayout {
   const rows = new Map<string, BranchGraphRow>();
-  const lanes: (OpenLane | undefined)[] = [];
-  const duplicateIds: string[] = [];
-  const misplacedIds: string[] = [];
+  const lanes: Array<OpenLane | undefined> = [];
+  const duplicateIds: Array<string> = [];
+  const misplacedIds: Array<string> = [];
   let openedLanes = 0;
   let laneCount = 0;
 
@@ -76,8 +76,8 @@ export function getBranchGraphLayout(nodes: readonly BranchGraphNode[], trunkId?
       continue;
     }
 
-    const incoming: BranchGraphLink[] = [];
-    const passing: BranchGraphLink[] = [];
+    const incoming: Array<BranchGraphLink> = [];
+    const passing: Array<BranchGraphLink> = [];
     let ownLane: number | undefined;
     let ownTone: BranchGraphTone | undefined;
 

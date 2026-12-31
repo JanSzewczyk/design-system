@@ -129,7 +129,7 @@
         "useConsistentArrayType": {
           "level": "error",
           "options": {
-            "syntax": "shorthand"
+            "syntax": "generic"
           }
         },
         "useConsistentBuiltinInstantiation": "error",

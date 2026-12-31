@@ -14,8 +14,8 @@ import { DataTablePagination } from "./data-table-pagination";
 import { DataTableViewOptions } from "./data-table-view-options";
 
 export interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<DataTableFeatures, TData>[];
-  data: TData[];
+  columns: Array<ColumnDef<DataTableFeatures, TData>>;
+  data: Array<TData>;
 }
 
 export function DataTable<TData extends RowData>({ columns, data }: DataTableProps<TData>) {

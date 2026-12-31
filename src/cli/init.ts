@@ -68,14 +68,14 @@ async function runScriptFor(cwd: string) {
   return "npm run ds:check";
 }
 
-async function write(file: string, next: string, previous: string | undefined, changes: string[]) {
+async function write(file: string, next: string, previous: string | undefined, changes: Array<string>) {
   if (next === previous) return;
   await fs.writeFile(file, next, "utf8");
   changes.push(path.basename(file));
 }
 
 export async function runInit(cwd: string): Promise<number> {
-  const changes: string[] = [];
+  const changes: Array<string> = [];
   const runScript = await runScriptFor(cwd);
 
   const agentsFile = path.join(cwd, "AGENTS.md");

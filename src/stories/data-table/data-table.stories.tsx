@@ -4,7 +4,7 @@ import preview from "~/.storybook/preview";
 import { columns, type Payment } from "./columns";
 import { DataTable } from "./data-table";
 
-const payments: Payment[] = [
+const payments: Array<Payment> = [
   { amount: 316, email: "ken99@example.com", id: "m5gr84i9", status: "success" },
   { amount: 242, email: "Abe45@example.com", id: "3u1reuv4", status: "success" },
   { amount: 837, email: "Monserrat44@example.com", id: "derv1ws0", status: "processing" },
@@ -12,7 +12,7 @@ const payments: Payment[] = [
   { amount: 721, email: "carmella@example.com", id: "bhqecj4p", status: "failed" }
 ];
 
-const manyPayments: Payment[] = Array.from({ length: 25 }, (_, index) => ({
+const manyPayments: Array<Payment> = Array.from({ length: 25 }, (_, index) => ({
   amount: 100 + index,
   email: `user${index + 1}@example.com`,
   id: `payment-${index + 1}`,

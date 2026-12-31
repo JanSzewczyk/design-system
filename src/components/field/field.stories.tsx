@@ -610,7 +610,7 @@ ErrorDeduplication.test("Lists each distinct message once", async ({ canvas }) =
 });
 
 function UsernameForm() {
-  const [errors, setErrors] = React.useState<{ message: string }[]>([]);
+  const [errors, setErrors] = React.useState<Array<{ message: string }>>([]);
   const isInvalid = errors.length > 0;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

@@ -39,7 +39,7 @@ export function MasonryViewport({ children, style, ref, ...props }: MasonryViewp
   const rangeEnd = context.scrollTop + overscanPixels;
   const layoutOutdated = shortestColumnSize < rangeEnd && measuredCount < itemCount;
 
-  const positionedChildren: React.ReactElement[] = [];
+  const positionedChildren: Array<React.ReactElement> = [];
 
   const visibleItemStyle = React.useMemo(
     (): React.CSSProperties => ({

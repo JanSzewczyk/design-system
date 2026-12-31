@@ -40,7 +40,7 @@ export const SortableContentContext = React.createContext(false);
 export interface SortableInternalContextValue {
   activeId: UniqueIdentifier | null;
   modifiers?: Modifiers;
-  items: UniqueIdentifier[];
+  items: Array<UniqueIdentifier>;
   strategy: SortableContextProps["strategy"];
   flatCursor: boolean;
   /** Whether the items sit in a `SortableContent`. */

@@ -19,13 +19,13 @@ export type FileUploadUploadOptions = {
 
 export type FileUploadProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
   /** Selected files, when the upload is controlled. */
-  value?: File[];
+  value?: Array<File>;
   /** Files selected on the first render, when the upload is uncontrolled. */
-  defaultValue?: File[];
+  defaultValue?: Array<File>;
   /** Called with the new list of files when files are added or removed. */
-  onValueChange?: (files: File[]) => void;
+  onValueChange?: (files: Array<File>) => void;
   /** Called with the files that passed validation after the user drops or picks files. */
-  onAccept?: (files: File[]) => void;
+  onAccept?: (files: Array<File>) => void;
   /** Called for each file that passed validation. */
   onFileAccept?: (file: File) => void;
   /** Called for each rejected file, with the reason. */
@@ -33,7 +33,7 @@ export type FileUploadProps = Omit<React.ComponentProps<"div">, "defaultValue" |
   /** Custom validation: return an error message to reject the file, or nothing to accept it. */
   onFileValidate?: (file: File) => string | null | undefined;
   /** Uploads the accepted files. Report each file's progress, success or error through `options`. */
-  onUpload?: (files: File[], options: FileUploadUploadOptions) => Promise<void> | void;
+  onUpload?: (files: Array<File>, options: FileUploadUploadOptions) => Promise<void> | void;
   /** Accepted file types, as in the `accept` attribute of a file input, such as `"image/*,.pdf"`. */
   accept?: string;
   /** Maximum number of files. Files over the limit are rejected. */
@@ -181,7 +181,7 @@ export function FileUpload({
   }, [store, urlCache]);
 
   const onFilesUpload = React.useCallback(
-    async (files: File[]) => {
+    async (files: Array<File>) => {
       try {
         for (const file of files) {
           store.updateFileState(file, { progress: 0, status: "uploading" });
@@ -222,7 +222,7 @@ export function FileUpload({
   );
 
   const onFilesChange = React.useCallback(
-    (originalFiles: File[]) => {
+    (originalFiles: Array<File>) => {
       if (disabled) return;
 
       let filesToProcess = [...originalFiles];
@@ -253,8 +253,8 @@ export function FileUpload({
         }
       }
 
-      const acceptedFiles: File[] = [];
-      const rejectedFiles: { file: File; message: string }[] = [];
+      const acceptedFiles: Array<File> = [];
+      const rejectedFiles: Array<{ file: File; message: string }> = [];
 
       for (const file of filesToProcess) {
         let rejected = false;

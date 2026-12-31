@@ -11,7 +11,7 @@ export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
    * Entries of the history with the identifiers of their parents, newest first. List every entry above its parents,
    * as `git log --topo-order` does. Render one `BranchGraphItem` per entry, in the same order.
    */
-  nodes: readonly BranchGraphNode[];
+  nodes: ReadonlyArray<BranchGraphNode>;
   /**
    * Identifier of the newest entry of the main branch. Keeps that branch on the first line, also when another branch
    * has newer entries.

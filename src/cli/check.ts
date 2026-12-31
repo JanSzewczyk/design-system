@@ -27,7 +27,7 @@ const NATIVE_ELEMENTS: Record<string, { severity: Severity; use: string }> = {
   textarea: { severity: "error", use: "`Textarea`" }
 };
 
-const RESTRICTED_IMPORTS: { pattern: RegExp; message: string }[] = [
+const RESTRICTED_IMPORTS: Array<{ pattern: RegExp; message: string }> = [
   {
     message:
       "Import the design-system component instead of the primitive. No component fits? Describe what is missing.",
@@ -109,7 +109,7 @@ export function checkClassToken(token: string): Omit<Violation, "file" | "line" 
   return undefined;
 }
 
-function isIgnored(lines: string[], line: number, rule: string) {
+function isIgnored(lines: Array<string>, line: number, rule: string) {
   for (const text of [lines[line - 1], lines[line - 2]]) {
     const index = text?.indexOf(IGNORE_COMMENT) ?? -1;
     if (index === -1) continue;
@@ -159,7 +159,7 @@ function stringValue(node: unknown): string | undefined {
 }
 
 /** The JSX attribute whose value the node is, directly or as a branch of a conditional, `??`/`||`/`&&` or template. */
-function attributeOfValue(node: Node, ancestors: Node[]): { attribute: Node; element: Node } | undefined {
+function attributeOfValue(node: Node, ancestors: Array<Node>): { attribute: Node; element: Node } | undefined {
   let child = node;
   for (let index = ancestors.length - 1; index > 0; index--) {
     const ancestor = ancestors[index];
@@ -176,21 +176,22 @@ function attributeOfValue(node: Node, ancestors: Node[]): { attribute: Node; ele
 }
 
 /** The names a declaration or parameter introduces, also through destructuring. */
-function declaredNames(pattern: unknown): string[] {
+function declaredNames(pattern: unknown): Array<string> {
   if (!isNode(pattern)) return [];
   if (pattern.type === "Identifier") return [pattern.name as string];
   if (pattern.type === "AssignmentPattern") return declaredNames(pattern.left);
   if (pattern.type === "RestElement") return declaredNames(pattern.argument);
   if (pattern.type === "ObjectProperty") return declaredNames(pattern.value);
-  if (pattern.type === "ObjectPattern") return (pattern.properties as Node[]).flatMap(declaredNames);
-  if (pattern.type === "ArrayPattern") return (pattern.elements as unknown[]).flatMap(declaredNames);
+  if (pattern.type === "ObjectPattern") return (pattern.properties as Array<Node>).flatMap(declaredNames);
+  if (pattern.type === "ArrayPattern") return (pattern.elements as Array<unknown>).flatMap(declaredNames);
   return [];
 }
 
 /** The statements that declare names directly in a scope: a file, a block, a `switch` or the head of a `for` loop. */
-function statementsOf(scope: Node): Node[] {
-  if (scope.type === "Program" || scope.type === "BlockStatement") return scope.body as Node[];
-  if (scope.type === "SwitchStatement") return (scope.cases as Node[]).flatMap((branch) => branch.consequent as Node[]);
+function statementsOf(scope: Node): Array<Node> {
+  if (scope.type === "Program" || scope.type === "BlockStatement") return scope.body as Array<Node>;
+  if (scope.type === "SwitchStatement")
+    return (scope.cases as Array<Node>).flatMap((branch) => branch.consequent as Array<Node>);
   if (scope.type === "ForStatement") return [scope.init].filter(isNode);
   if (scope.type === "ForOfStatement" || scope.type === "ForInStatement") return [scope.left].filter(isNode);
   return [];
@@ -204,19 +205,19 @@ function scopeBindings(scope: Node): Map<string, string | undefined> {
   const names = new Map<string, string | undefined>();
   const ownName = scope.type === "FunctionExpression" || scope.type === "ClassExpression" ? scope.id : undefined;
   const catchParameter = scope.type === "CatchClause" ? scope.param : undefined;
-  const parameters = [ownName, catchParameter, ...((scope.params as Node[] | undefined) ?? [])];
+  const parameters = [ownName, catchParameter, ...((scope.params as Array<Node> | undefined) ?? [])];
   for (const name of parameters.flatMap(declaredNames)) names.set(name, undefined);
   for (const statement of statementsOf(scope)) {
     if (statement.type === "ImportDeclaration") {
       const fromDesignSystem = DESIGN_SYSTEM_IMPORT.test(stringValue(statement.source) ?? "");
-      for (const specifier of statement.specifiers as Node[]) {
+      for (const specifier of statement.specifiers as Array<Node>) {
         const exported = specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(specifier.imported);
         names.set(nameOf(specifier.local) ?? "", fromDesignSystem ? exported : undefined);
       }
       continue;
     }
     const declaration = isNode(statement.declaration) ? statement.declaration : statement;
-    const declared = (declaration.declarations as Node[] | undefined) ?? [declaration];
+    const declared = (declaration.declarations as Array<Node> | undefined) ?? [declaration];
     for (const name of declared.flatMap(({ id }) => declaredNames(id))) names.set(name, undefined);
   }
   return names;
@@ -226,7 +227,7 @@ function scopeBindings(scope: Node): Map<string, string | undefined> {
  * The design-system component a JSX tag stands for, resolved from the innermost scope outwards. A name that is not
  * bound in the file counts as the design-system component, so documentation snippets work.
  */
-function componentOf(tag: string, ancestors: Node[]): string | undefined {
+function componentOf(tag: string, ancestors: Array<Node>): string | undefined {
   const [local, member] = tag.split(".");
   for (const scope of [...ancestors].reverse()) {
     const bindings = scopeBindings(scope);
@@ -239,7 +240,7 @@ function componentOf(tag: string, ancestors: Node[]): string | undefined {
 }
 
 /** Checks the source text of one file. */
-export function checkSource(file: string, text: string): Violation[] {
+export function checkSource(file: string, text: string): Array<Violation> {
   const lines = text.split("\n");
   const lineStarts = [0];
   for (let index = 0; index < text.length; index++) if (text[index] === "\n") lineStarts.push(index + 1);
@@ -266,14 +267,14 @@ export function checkSource(file: string, text: string): Violation[] {
     ];
   }
 
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   const report = (node: Node, found: Omit<Violation, "file" | "line" | "column">, offset = 0) => {
     const position = positionOf((node.start ?? 0) + offset);
     if (isIgnored(lines, position.line, found.rule)) return;
     violations.push({ ...position, file, ...found });
   };
 
-  const checkString = (node: Node, value: string, ancestors: Node[], offset: number) => {
+  const checkString = (node: Node, value: string, ancestors: Array<Node>, offset: number) => {
     const parent = ancestors[ancestors.length - 1];
     const attribute = parent?.type === "JSXExpressionContainer" ? ancestors[ancestors.length - 2] : parent;
     if (attribute?.type === "JSXAttribute" && NON_CLASS_ATTRIBUTES.has(nameOf(attribute.name) ?? "")) return;
@@ -300,7 +301,7 @@ export function checkSource(file: string, text: string): Violation[] {
     }
   };
 
-  const visit = (node: Node, ancestors: Node[]) => {
+  const visit = (node: Node, ancestors: Array<Node>) => {
     const source = node.source;
     if (
       (node.type === "ImportDeclaration" ||
@@ -323,7 +324,7 @@ export function checkSource(file: string, text: string): Violation[] {
     if (node.type === "JSXOpeningElement") {
       const tag = nameOf(node.name) ?? "";
       const native = NATIVE_ELEMENTS[tag];
-      const attributes = (node.attributes as Node[]) ?? [];
+      const attributes = (node.attributes as Array<Node>) ?? [];
       const isHiddenInput =
         tag === "input" &&
         attributes.some(
@@ -389,8 +390,8 @@ const SKIPPED_DIRS = new Set([
 const DEFAULT_PATHS = ["src", "app", "components", "pages"];
 
 /** Expands files and folders into the source files to check. */
-async function collectFiles(paths: string[]): Promise<string[]> {
-  const files: string[] = [];
+async function collectFiles(paths: Array<string>): Promise<Array<string>> {
+  const files: Array<string> = [];
   const walk = async (target: string) => {
     const stat = await fs.stat(target).catch(() => undefined);
     if (!stat) return;
@@ -415,7 +416,7 @@ async function defaultPaths() {
   return existing.length ? existing : ["."];
 }
 
-export function formatText(violations: Violation[]) {
+export function formatText(violations: Array<Violation>) {
   const errors = violations.filter((violation) => violation.severity === "error").length;
   const warnings = violations.length - errors;
   const lines = violations.map(
@@ -430,9 +431,9 @@ export function formatText(violations: Violation[]) {
   return lines.join("\n");
 }
 
-export async function runCheck(paths: string[], format: "text" | "json"): Promise<number> {
+export async function runCheck(paths: Array<string>, format: "text" | "json"): Promise<number> {
   const files = await collectFiles(paths.length ? paths : await defaultPaths());
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   for (const file of files) {
     violations.push(...checkSource(file, await fs.readFile(file, "utf8")));
   }

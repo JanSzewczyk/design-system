@@ -47,12 +47,12 @@ export type MasonryPositioner = {
   columnWidth: number;
   set: (index: number, height: number) => void;
   get: (index: number) => MasonryPositionerItem | undefined;
-  update: (updates: number[]) => void;
+  update: (updates: Array<number>) => void;
   range: (low: number, high: number, onItemRender: (index: number, left: number, top: number) => void) => void;
   size: () => number;
   estimateHeight: (itemCount: number, defaultItemHeight: number) => number;
   shortestColumn: () => number;
-  all: () => MasonryPositionerItem[];
+  all: () => Array<MasonryPositionerItem>;
 };
 
 export type MasonryPositionerItem = {

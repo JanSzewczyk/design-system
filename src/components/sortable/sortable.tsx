@@ -37,9 +37,9 @@ import { getPrefersReducedMotion } from "./sortable.utils";
 
 export type SortableProps<T> = Omit<React.ComponentProps<"div">, "onDragStart" | "onDragEnd"> & {
   /** Items in their current order. */
-  value: T[];
+  value: Array<T>;
   /** Called with the reordered items after a drop. Not called when `onMove` is set. */
-  onValueChange: (value: T[]) => void;
+  onValueChange: (value: Array<T>) => void;
   /** Returns the unique id of an item. It must match the `value` of its `SortableItem`. */
   getItemValue: (item: T) => string;
   /**
