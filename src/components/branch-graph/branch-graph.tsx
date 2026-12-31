@@ -3,7 +3,7 @@ import { useValidationLog } from "~/hooks";
 import { cn } from "~/utils";
 
 import { BRANCH_GRAPH_NAME } from "./branch-graph.constants";
-import { BranchGraphContext, type BranchGraphContextValue } from "./branch-graph.context";
+import { BranchGraphProvider } from "./branch-graph.context";
 import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils";
 
 export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
@@ -25,7 +25,7 @@ export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
   /**
    * Called with the identifier of an entry when the user selects it. Turns every `BranchGraphTitle` into a button.
    */
-  onSelect?: (id: string) => void;
+  onSelect?(id: string): void;
   /**
    * Text that tells screen reader users that an entry joins several branches.
    * @default "Merge"
@@ -47,6 +47,7 @@ export function BranchGraph({
   className,
   ...props
 }: BranchGraphProps) {
+  /** Part of the context value: a new layout would re-render every row. */
   const layout = React.useMemo(() => getBranchGraphLayout(nodes, trunkId), [nodes, trunkId]);
 
   useValidationLog({
@@ -60,15 +61,10 @@ export function BranchGraph({
     scope: BRANCH_GRAPH_NAME
   });
 
-  const contextValue = React.useMemo<BranchGraphContextValue>(
-    () => ({ layout, mergeLabel, onSelect, selectedId }),
-    [layout, mergeLabel, onSelect, selectedId]
-  );
-
   return (
-    <BranchGraphContext.Provider value={contextValue}>
+    <BranchGraphProvider layout={layout} mergeLabel={mergeLabel} onSelect={onSelect} selectedId={selectedId}>
       {/* Safari drops the list semantics of a list without markers unless the role is set. */}
       <ol className={cn("flex w-full flex-col text-sm", className)} data-slot="branch-graph" role="list" {...props} />
-    </BranchGraphContext.Provider>
+    </BranchGraphProvider>
   );
 }

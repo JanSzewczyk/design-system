@@ -1,4 +1,5 @@
 import { CURVE_HEIGHT, LANE_WIDTH, NODE_OFFSET } from "./branch-graph.constants";
+import { BranchGraphTone } from "./branch-graph-rail.types";
 
 /** One entry of a branching history: a commit, a document version, a database branch point. */
 export type BranchGraphNode = {
@@ -10,8 +11,6 @@ export type BranchGraphNode = {
    */
   parents: readonly string[];
 };
-
-type BranchGraphTone = "primary" | "foreground" | "muted";
 
 /** A line between a row's node and a lane at the top or the bottom edge of the row. */
 type BranchGraphLink = { lane: number; tone: BranchGraphTone };
@@ -58,8 +57,8 @@ export function getBranchGraphLayout(nodes: readonly BranchGraphNode[], trunkId?
 
   function getNextTone(): BranchGraphTone {
     const index = openedLanes++;
-    if (index === 0) return "primary";
-    return index % 2 === 1 ? "foreground" : "muted";
+    if (index === 0) return BranchGraphTone.PRIMARY;
+    return index % 2 === 1 ? BranchGraphTone.FOREGROUND : BranchGraphTone.MUTED;
   }
 
   function getFreeLane() {

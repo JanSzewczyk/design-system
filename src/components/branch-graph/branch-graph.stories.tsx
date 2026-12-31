@@ -309,7 +309,7 @@ const PAGE_SIZE = 3;
 export const TruncatedHistory = meta.story({
   render() {
     const [count, setCount] = React.useState(PAGE_SIZE);
-    const commits = React.useMemo(() => mergedHistory.slice(0, count), [count]);
+    const commits = mergedHistory.slice(0, count);
 
     return (
       <div className="flex max-w-2xl flex-col items-start gap-2">

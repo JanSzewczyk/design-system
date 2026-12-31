@@ -1,10 +1,10 @@
-import * as React from "react";
+import type * as React from "react";
 import { useValidationLog } from "~/hooks";
 import { cn } from "~/utils";
 
 import { BRANCH_GRAPH_ITEM_NAME } from "./branch-graph.constants";
 import { useBranchGraphContext } from "./branch-graph.context";
-import { BranchGraphItemContext, type BranchGraphItemContextValue } from "./branch-graph-item.context";
+import { BranchGraphItemProvider } from "./branch-graph-item.context";
 import { BranchGraphRail } from "./branch-graph-rail";
 
 export type BranchGraphItemProps = Omit<React.ComponentProps<"li">, "id"> & {
@@ -25,10 +25,8 @@ export function BranchGraphItem({ id, className, children, ...props }: BranchGra
     scope: BRANCH_GRAPH_ITEM_NAME
   });
 
-  const contextValue = React.useMemo<BranchGraphItemContextValue>(() => ({ id, isSelected }), [id, isSelected]);
-
   return (
-    <BranchGraphItemContext.Provider value={contextValue}>
+    <BranchGraphItemProvider id={id} isSelected={isSelected}>
       <li
         className={cn(
           "relative flex min-h-9 gap-2 rounded pe-2 transition-colors",
@@ -45,6 +43,6 @@ export function BranchGraphItem({ id, className, children, ...props }: BranchGra
         {row?.isMerge ? <span className="sr-only">{mergeLabel}</span> : null}
         {children}
       </li>
-    </BranchGraphItemContext.Provider>
+    </BranchGraphItemProvider>
   );
 }
