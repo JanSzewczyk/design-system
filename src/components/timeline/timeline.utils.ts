@@ -9,7 +9,7 @@ export function getItemStatus(itemIndex: number, activeIndex?: number): Timeline
   return "pending";
 }
 
-export function getSortedEntries(entries: [string, React.RefObject<TimelineItemElement | null>][]) {
+export function getSortedEntries(entries: Array<[string, React.RefObject<TimelineItemElement | null>]>) {
   return entries.sort((a, b) => {
     const elementA = a[1].current;
     const elementB = b[1].current;

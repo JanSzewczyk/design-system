@@ -13,7 +13,7 @@ import { type WordRotateAnimationStyle } from "./word-rotate.types";
 
 export type WordRotateProps = Omit<MotionProps, "children"> & {
   /** Words to show, one at a time, in order. Pass at least two. */
-  words: string[];
+  words: Array<string>;
   /**
    * Time in milliseconds each word stays visible.
    * @default 1500

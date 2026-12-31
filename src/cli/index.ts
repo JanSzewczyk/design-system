@@ -12,7 +12,7 @@ Commands:
                      script
 `;
 
-async function main(argv: string[]) {
+async function main(argv: Array<string>) {
   const [command, ...rest] = argv;
   if (command === "check") {
     const { values, positionals } = parseArgs({

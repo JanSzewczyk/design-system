@@ -416,7 +416,7 @@ export const WithInput = meta.story({
 
 export const SelectableRows = meta.story({
   render: function SelectableInvoices() {
-    const [selected, setSelected] = React.useState<string[]>(["INV002"]);
+    const [selected, setSelected] = React.useState<Array<string>>(["INV002"]);
     const rows = invoices.slice(0, 4);
     const allSelected = selected.length === rows.length;
 
@@ -524,7 +524,7 @@ HorizontalScroll.test("A wide table scrolls inside its container", async ({ canv
 
 export const RightToLeft = meta.story({
   render: function ArabicInvoices() {
-    const [selected, setSelected] = React.useState<string[]>([]);
+    const [selected, setSelected] = React.useState<Array<string>>([]);
 
     return (
       <div dir="rtl" lang="ar">

@@ -69,7 +69,7 @@ interface Trick {
   title: string;
   description: string;
 }
-const defaultTricks: Trick[] = [
+const defaultTricks: Array<Trick> = [
   { description: "The 900 is a trick where you spin 900 degrees in the air.", id: "1", title: "The 900" },
   { description: "The Indy Backflip is a trick where you backflip in the air.", id: "2", title: "Indy Backflip" },
   { description: "The Pizza Guy is a trick where you flip the pizza guy.", id: "3", title: "Pizza Guy" },
@@ -171,7 +171,7 @@ interface SortableItem {
   type: "image" | "document" | "audio" | "video";
   size: string;
 }
-const defaultItems: SortableItem[] = [
+const defaultItems: Array<SortableItem> = [
   {
     description: "Main product image",
     id: "1",
@@ -239,9 +239,9 @@ const getTypeColor = (type: SortableItem["type"]): BadgeVariant => {
 
 export const List = meta.story({
   render() {
-    const [items, setItems] = React.useState<SortableItem[]>(defaultItems);
+    const [items, setItems] = React.useState<Array<SortableItem>>(defaultItems);
 
-    const handleValueChange = (newItems: SortableItem[]) => {
+    const handleValueChange = (newItems: Array<SortableItem>) => {
       setItems(newItems);
       // Show toast with new order
       toast.success("Items reordered successfully!", {
@@ -370,7 +370,7 @@ interface GridItem {
   size: string;
   priority: "high" | "medium" | "low";
 }
-const defaultGridItems: GridItem[] = [
+const defaultGridItems: Array<GridItem> = [
   {
     description: "Main banner image",
     id: "1",
@@ -459,8 +459,8 @@ const getItemSize = (type: GridItem["type"]) => {
 
 export const Grid = meta.story({
   render() {
-    const [items, setItems] = React.useState<GridItem[]>(defaultGridItems);
-    const handleValueChange = (newItems: GridItem[]) => {
+    const [items, setItems] = React.useState<Array<GridItem>>(defaultGridItems);
+    const handleValueChange = (newItems: Array<GridItem>) => {
       setItems(newItems);
       // Show toast with new order
       toast.success("Grid items reordered successfully!", {
@@ -547,9 +547,9 @@ interface OptionValue {
 interface OptionGroup {
   id: string;
   name: string;
-  values: OptionValue[];
+  values: Array<OptionValue>;
 }
-const defaultOptionGroups: OptionGroup[] = [
+const defaultOptionGroups: Array<OptionGroup> = [
   {
     id: "1",
     name: "Colors",
@@ -582,9 +582,9 @@ const defaultOptionGroups: OptionGroup[] = [
 
 export const Nested = meta.story({
   render() {
-    const [optionGroups, setOptionGroups] = React.useState<OptionGroup[]>(defaultOptionGroups);
+    const [optionGroups, setOptionGroups] = React.useState<Array<OptionGroup>>(defaultOptionGroups);
 
-    const handleParentReorder = (newGroups: OptionGroup[]) => {
+    const handleParentReorder = (newGroups: Array<OptionGroup>) => {
       setOptionGroups(newGroups);
       toast.success("Option groups reordered successfully!", {
         description: `${newGroups.map((group, index) => `${index + 1}. ${group.name}`).join(", ")}`
@@ -592,7 +592,7 @@ export const Nested = meta.story({
     };
     const getParentValue = (group: OptionGroup) => group.id;
     const getChildValue = (value: OptionValue) => value.id;
-    const handleChildReorder = (groupId: string, newValues: OptionValue[]) => {
+    const handleChildReorder = (groupId: string, newValues: Array<OptionValue>) => {
       setOptionGroups((prev) => prev.map((group) => (group.id === groupId ? { ...group, values: newValues } : group)));
       toast.success("Values reordered successfully!", {
         description: newValues.map((value, index) => `${index + 1}. ${value.value}`).join(", ")
@@ -693,7 +693,7 @@ Nested.test("dragging a value reorders only its own group", async ({ canvasEleme
 
 export const CustomMove = meta.story({
   render() {
-    const [items, setItems] = React.useState<SortableItem[]>(defaultItems);
+    const [items, setItems] = React.useState<Array<SortableItem>>(defaultItems);
     const [lastMove, setLastMove] = React.useState("Nothing moved yet.");
 
     return (

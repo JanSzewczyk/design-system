@@ -40,7 +40,7 @@ import {
 ```
 
 ```tsx
-const [files, setFiles] = React.useState<File[]>([]);
+const [files, setFiles] = React.useState<Array<File>>([]);
 
 <FileUpload maxFiles={2} multiple onValueChange={setFiles} value={files}>
   <FileUploadDropzone aria-label="Drop files here">

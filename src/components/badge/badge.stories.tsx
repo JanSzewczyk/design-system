@@ -169,7 +169,7 @@ const technologies = [
 
 export const RemoveButton = meta.story({
   render() {
-    const [tags, setTags] = React.useState<readonly (typeof technologies)[number][]>(technologies);
+    const [tags, setTags] = React.useState<ReadonlyArray<(typeof technologies)[number]>>(technologies);
 
     return (
       <div className="flex flex-wrap items-center gap-2">

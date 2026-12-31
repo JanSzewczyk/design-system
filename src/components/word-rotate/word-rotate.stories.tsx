@@ -3,7 +3,7 @@ import preview from "~/.storybook/preview";
 
 import { WordRotate, type WordRotateAnimationStyle } from "./index";
 
-const animationStyles: WordRotateAnimationStyle[] = ["fade", "slide-up", "slide-down", "scale", "flip"];
+const animationStyles: Array<WordRotateAnimationStyle> = ["fade", "slide-up", "slide-down", "scale", "flip"];
 
 const words = ["Beautiful", "Performant", "Animated", "Customizable", "Accessible"];
 

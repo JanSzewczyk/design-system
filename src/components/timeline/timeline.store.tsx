@@ -45,7 +45,7 @@ class ReactStore<State extends object> {
   }
 }
 
-export function useStore<State extends object, Value, Args extends unknown[]>(
+export function useStore<State extends object, Value, Args extends Array<unknown>>(
   store: ReactStore<State>,
   selector: (state: State, ...args: Args) => Value,
   ...args: Args

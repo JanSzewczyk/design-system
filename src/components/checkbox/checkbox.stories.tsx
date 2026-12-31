@@ -219,7 +219,7 @@ const channels = [
 
 export const Indeterminate = meta.story({
   render: function IndeterminateCheckbox() {
-    const [selected, setSelected] = React.useState<string[]>(["email"]);
+    const [selected, setSelected] = React.useState<Array<string>>(["email"]);
 
     const allSelected = selected.length === channels.length;
 

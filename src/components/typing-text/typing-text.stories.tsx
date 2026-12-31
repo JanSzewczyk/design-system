@@ -138,7 +138,7 @@ LoopingTexts.test(
   "The next text follows the first one",
   { args: { pauseDuration: 300, speed: 20 } },
   async ({ canvas, args }) => {
-    const [first, second] = args.texts as string[];
+    const [first, second] = args.texts as Array<string>;
     await expect(canvas.getByText(first as string)).toBeInTheDocument();
     await expect(await canvas.findByText(second as string, undefined, TYPING_TIMEOUT)).toBeInTheDocument();
     await expect(canvas.queryByText(first as string)).not.toBeInTheDocument();

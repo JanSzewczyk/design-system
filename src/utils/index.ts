@@ -23,6 +23,6 @@ const twMerge = extendTailwindMerge<(typeof typography)[number]>({
   }
 });
 
-export function cn(...inputs: ClassValue[]) {
+export function cn(...inputs: Array<ClassValue>) {
   return twMerge(clsx(inputs));
 }

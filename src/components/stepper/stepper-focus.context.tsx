@@ -16,7 +16,7 @@ export interface FocusContextValue {
   onFocusableItemRemove: () => void;
   onItemRegister: (item: ItemData) => void;
   onItemUnregister: (id: string) => void;
-  getItems: () => ItemData[];
+  getItems: () => Array<ItemData>;
 }
 
 export const FocusContext = React.createContext<FocusContextValue | null>(null);

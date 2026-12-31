@@ -16,7 +16,7 @@ interface GetBadgeLabel<T> {
 export type BadgeOverflowProps<T = string> = React.ComponentProps<"div"> &
   (T extends object ? GetBadgeLabel<T> : Partial<GetBadgeLabel<T>>) & {
     /** Items to show as badges, in order. */
-    items: T[];
+    items: Array<T>;
     /**
      * Number of lines the badges may fill before the rest are counted in the overflow badge.
      * @default 1
@@ -137,7 +137,7 @@ export function BadgeOverflow<T = string>({
 
     let currentLineWidth = 0;
     let currentLine = 1;
-    const visible: T[] = [];
+    const visible: Array<T> = [];
 
     for (let i = 0; i < items.length; i++) {
       const item = items[i];

@@ -280,11 +280,11 @@ SettingsPanel.test("The trigger adds the two remaining fields", async ({ canvas,
   await expect(canvas.getByRole("textbox", { name: "Bottom right" })).toBeVisible();
 });
 
-type FileTreeItem = { name: string } | { name: string; items: FileTreeItem[] };
+type FileTreeItem = { name: string } | { name: string; items: Array<FileTreeItem> };
 
 export const FileTree = meta.story({
   render() {
-    const fileTree: FileTreeItem[] = [
+    const fileTree: Array<FileTreeItem> = [
       {
         items: [
           {
