@@ -1,4 +1,5 @@
 import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils";
+import { BranchGraphTone } from "./branch-graph-rail.types";
 
 /** `"m: a b"` is the entry `m` with the parents `a` and `b`. */
 function createNodes(...lines: string[]): BranchGraphNode[] {
@@ -25,7 +26,7 @@ describe("getBranchGraphLayout", () => {
     const { laneCount, rows } = getBranchGraphLayout(createNodes("c: b", "b: a", "a:"));
 
     expect(laneCount).toBe(1);
-    expect(rows.get("c")).toMatchObject({ incoming: [], outgoing: [{ lane: 0, tone: "primary" }] });
+    expect(rows.get("c")).toMatchObject({ incoming: [], outgoing: [{ lane: 0, tone: BranchGraphTone.PRIMARY }] });
     expect(rows.get("b")).toMatchObject({ incoming: [{ lane: 0 }], outgoing: [{ lane: 0 }] });
     expect(rows.get("a")).toMatchObject({ incoming: [{ lane: 0 }], outgoing: [] });
   });
@@ -38,12 +39,16 @@ describe("getBranchGraphLayout", () => {
       isMerge: true,
       lane: 0,
       outgoing: [
-        { lane: 0, tone: "primary" },
-        { lane: 1, tone: "foreground" }
+        { lane: 0, tone: BranchGraphTone.PRIMARY },
+        { lane: 1, tone: BranchGraphTone.FOREGROUND }
       ]
     });
-    expect(rows.get("f")).toMatchObject({ isMerge: false, lane: 1, passing: [{ lane: 0, tone: "primary" }] });
-    expect(rows.get("b")).toMatchObject({ lane: 0, passing: [{ lane: 1, tone: "foreground" }] });
+    expect(rows.get("f")).toMatchObject({
+      isMerge: false,
+      lane: 1,
+      passing: [{ lane: 0, tone: BranchGraphTone.PRIMARY }]
+    });
+    expect(rows.get("b")).toMatchObject({ lane: 0, passing: [{ lane: 1, tone: BranchGraphTone.FOREGROUND }] });
     expect(rows.get("a")).toMatchObject({ incoming: [{ lane: 0 }, { lane: 1 }], lane: 0, passing: [] });
   });
 
@@ -61,8 +66,8 @@ describe("getBranchGraphLayout", () => {
     expect(laneCount).toBe(2);
     expect(rows.get("m")).toMatchObject({ lane: 1, passing: [{ lane: 0 }] });
     expect(rows.get("m")?.outgoing).toEqual([
-      { lane: 1, tone: "foreground" },
-      { lane: 0, tone: "primary" }
+      { lane: 1, tone: BranchGraphTone.FOREGROUND },
+      { lane: 0, tone: BranchGraphTone.PRIMARY }
     ]);
   });
 
@@ -81,14 +86,14 @@ describe("getBranchGraphLayout", () => {
     const { laneCount, rows } = getBranchGraphLayout(createNodes("m2: m1 g", "g: m1", "m1: b f", "f: b", "b: a", "a:"));
 
     expect(laneCount).toBe(2);
-    expect(rows.get("g")).toMatchObject({ lane: 1, tone: "foreground" });
-    expect(rows.get("f")).toMatchObject({ lane: 1, tone: "muted" });
+    expect(rows.get("g")).toMatchObject({ lane: 1, tone: BranchGraphTone.FOREGROUND });
+    expect(rows.get("f")).toMatchObject({ lane: 1, tone: BranchGraphTone.MUTED });
   });
 
   test("runs a line to the end when a parent is not in the list", () => {
     const { misplacedIds, rows } = getBranchGraphLayout(createNodes("c: b", "b: missing"));
 
-    expect(rows.get("b")?.outgoing).toEqual([{ lane: 0, tone: "primary" }]);
+    expect(rows.get("b")?.outgoing).toEqual([{ lane: 0, tone: BranchGraphTone.PRIMARY }]);
     expect(misplacedIds).toEqual([]);
   });
 
@@ -102,8 +107,8 @@ describe("getBranchGraphLayout", () => {
   test("draws no line on the trunk lane above the trunk", () => {
     const { rows } = getBranchGraphLayout(createNodes("f: b", "c: b", "b:"), "c");
 
-    expect(rows.get("f")).toMatchObject({ passing: [], tone: "foreground" });
-    expect(rows.get("c")).toMatchObject({ incoming: [], tone: "primary" });
+    expect(rows.get("f")).toMatchObject({ passing: [], tone: BranchGraphTone.FOREGROUND });
+    expect(rows.get("c")).toMatchObject({ incoming: [], tone: BranchGraphTone.PRIMARY });
   });
 
   test("leaves existing rows as they are when older entries are added", () => {
