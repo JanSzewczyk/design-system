@@ -4,8 +4,7 @@ import { cn } from "~/utils";
 
 import { BRANCH_GRAPH_NAME } from "./branch-graph.constants";
 import { BranchGraphContext, type BranchGraphContextValue } from "./branch-graph.context";
-import { type BranchGraphNode } from "./branch-graph.types";
-import { getBranchGraphLayout } from "./branch-graph.utils";
+import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils";
 
 export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
   /**
