@@ -1,5 +1,5 @@
 export * from "./branch-graph";
-export * from "./branch-graph.types";
+export { type BranchGraphNode } from "./branch-graph.utils";
 export * from "./branch-graph-actions";
 export * from "./branch-graph-content";
 export * from "./branch-graph-description";

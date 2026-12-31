@@ -164,7 +164,7 @@ function CommitContent({ commit }: { commit: Commit }) {
 const meta = preview.meta({
   args: { nodes: mergedHistory },
   argTypes: {
-    nodes: { control: "object" },
+    nodes: { control: false },
     selectedId: { control: "select", options: mergedHistory.map(({ id }) => id) },
     trunkId: { control: "text" }
   },
@@ -184,7 +184,10 @@ const meta = preview.meta({
 
 export const Playground = meta.story({
   args: { mergeLabel: "Merge", selectedId: "4d8e0b7" },
+  argTypes: { nodes: { control: "object" } },
   render(args) {
+    // The entries of the control are commits, not only the `id` and `parents` the graph reads.
+    const commits = args.nodes as Commit[];
     const [selectedId, setSelectedId] = React.useState(args.selectedId);
 
     React.useEffect(() => {
@@ -195,14 +198,14 @@ export const Playground = meta.story({
       <BranchGraph
         {...args}
         className="max-w-2xl"
-        nodes={mergedHistory}
+        nodes={commits}
         onSelect={(id) => {
           setSelectedId(id);
           args.onSelect?.(id);
         }}
         selectedId={selectedId}
       >
-        {mergedHistory.map((commit) => (
+        {commits.map((commit) => (
           <BranchGraphItem id={commit.id} key={commit.id}>
             <CommitContent commit={commit} />
           </BranchGraphItem>
@@ -481,6 +484,12 @@ export const ControlsInContent = meta.story({
                       <a href={`#${commit.branch}`}>{commit.branch}</a>
                     </BranchGraphLabel>
                   ) : null}
+                  {commit.tag ? (
+                    <BranchGraphLabel variant="outline">
+                      <TagIcon />
+                      <a href={`#${commit.tag}`}>{commit.tag}</a>
+                    </BranchGraphLabel>
+                  ) : null}
                 </BranchGraphHeader>
                 <BranchGraphDescription>
                   {commit.author} ·{" "}
@@ -512,11 +521,14 @@ ControlsInContent.test("A button in the description does not select the entry", 
   await expect(args.onSelect).not.toHaveBeenCalled();
 });
 
-ControlsInContent.test("A linked label is above the click area of the row", async ({ canvas }) => {
-  const link = canvas.getByRole("link", { name: mergedHistory[0].branch });
-  const { bottom, left, right, top } = link.getBoundingClientRect();
+ControlsInContent.test("Label links are above the click area of the row", async ({ canvas }) => {
+  const names = mergedHistory.flatMap(({ branch, tag }) => [branch, tag]).filter(Boolean);
 
-  await expect(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)).toBe(link);
+  for (const name of names) {
+    const link = canvas.getByRole("link", { name });
+    const { bottom, left, right, top } = link.getBoundingClientRect();
+    await expect(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)).toBe(link);
+  }
 });
 
 export const MultilineContent = meta.story({

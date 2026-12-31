@@ -1,5 +1,4 @@
-import { type BranchGraphNode } from "./branch-graph.types";
-import { getBranchGraphLayout } from "./branch-graph.utils";
+import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils";
 
 /** `"m: a b"` is the entry `m` with the parents `a` and `b`. */
 function createNodes(...lines: string[]): BranchGraphNode[] {
