@@ -5,6 +5,7 @@ import { cn } from "~/utils";
 import { BRANCH_GRAPH_NAME } from "./branch-graph.constants";
 import { BranchGraphProvider } from "./branch-graph.context";
 import { type BranchGraphNode, getBranchGraphLayout } from "./branch-graph.utils";
+import { type BranchGraphColor } from "./branch-graph-rail.types";
 
 export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
   /**
@@ -27,6 +28,25 @@ export type BranchGraphProps = Omit<React.ComponentProps<"ol">, "onSelect"> & {
    */
   onSelect?(id: string): void;
   /**
+   * Names of the long-lived branches, the most important first, such as `["main", "develop"]`. An entry that several
+   * branches lead to belongs to the first of them, or to the one with the newest entry when none is listed.
+   */
+  branchOrder?: ReadonlyArray<string>;
+  /**
+   * Colours of the branches, by the `branch` of their entries: a tone of the design system or a custom property, such as
+   * `var(--brand)`. Branches without a colour here take turns with `primary`, `foreground` and `muted`.
+   */
+  branchColors?: Readonly<Record<string, BranchGraphColor>>;
+  /**
+   * Name of the selected branch. The lines and entries of the other branches are dimmed.
+   */
+  selectedBranch?: string;
+  /**
+   * Called with the name of a branch when the user selects it, and with `undefined` when the user clears the selection.
+   * Turns every `BranchGraphBranch` into a toggle button.
+   */
+  onBranchSelect?(branch: string | undefined): void;
+  /**
    * Text that tells screen reader users that an entry joins several branches.
    * @default "Merge"
    */
@@ -43,13 +63,24 @@ export function BranchGraph({
   trunkId,
   selectedId,
   onSelect,
+  branchOrder,
+  branchColors,
+  selectedBranch,
+  onBranchSelect,
   mergeLabel = "Merge",
   className,
   ...props
 }: BranchGraphProps) {
   /** Part of the context value: a new layout would re-render every row. */
-  const layout = React.useMemo(() => getBranchGraphLayout(nodes, trunkId), [nodes, trunkId]);
+  const layout = React.useMemo(() => getBranchGraphLayout(nodes, trunkId, branchOrder), [nodes, trunkId, branchOrder]);
 
+  const isKnownBranch = selectedBranch === undefined || layout.branches.has(selectedBranch);
+
+  useValidationLog({
+    check: isKnownBranch,
+    message: `\`${selectedBranch}\` is not the \`branch\` of any node, so no branch is selected.`,
+    scope: BRANCH_GRAPH_NAME
+  });
   useValidationLog({
     check: layout.duplicateIds.length === 0,
     message: `Every node needs a unique \`id\`. Repeated: ${layout.duplicateIds.join(", ")}.`,
@@ -62,7 +93,15 @@ export function BranchGraph({
   });
 
   return (
-    <BranchGraphProvider layout={layout} mergeLabel={mergeLabel} onSelect={onSelect} selectedId={selectedId}>
+    <BranchGraphProvider
+      branchColors={branchColors}
+      layout={layout}
+      mergeLabel={mergeLabel}
+      onBranchSelect={onBranchSelect}
+      onSelect={onSelect}
+      selectedBranch={isKnownBranch ? selectedBranch : undefined}
+      selectedId={selectedId}
+    >
       {/* Safari drops the list semantics of a list without markers unless the role is set. */}
       <ol className={cn("flex w-full flex-col text-sm", className)} data-slot="branch-graph" role="list" {...props} />
     </BranchGraphProvider>

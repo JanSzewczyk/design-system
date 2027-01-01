@@ -1,4 +1,4 @@
-import { CopyIcon, GitBranchIcon, TagIcon } from "lucide-react";
+import { CopyIcon, TagIcon } from "lucide-react";
 import * as React from "react";
 import { expect, fn } from "storybook/test";
 import preview from "~/.storybook/preview";
@@ -7,8 +7,12 @@ import { Button } from "~/components/button";
 import {
   BranchGraph,
   BranchGraphActions,
+  BranchGraphBranch,
   BranchGraphContent,
   BranchGraphDescription,
+  BranchGraphGroup,
+  BranchGraphGroupContent,
+  BranchGraphGroupTrigger,
   BranchGraphHeader,
   BranchGraphItem,
   BranchGraphLabel,
@@ -136,19 +140,63 @@ const octopusHistory: Array<Commit> = [
   { author: "Anna Nowak", date: "Yesterday", id: "2b6e8f1", message: "Extract the texts", parents: [] }
 ];
 
+function createCommit(id: string, branch: string | undefined, message: string, parents: Array<string>, tag?: string) {
+  return { author: "Anna Nowak", branch, date: "This week", id, message, parents, tag } satisfies Commit;
+}
+
+const tangledHistory: Array<Commit> = [
+  createCommit("a1f09c3", "main", "Merge the login hotfix", ["c84d2e7", "b93e6a1"], "v2.0.1"),
+  createCommit("5d27b8e", "feature/search", "Highlight the matches", ["e06c9f4"]),
+  createCommit("b93e6a1", "hotfix/login", "Fix the redirect after login", ["c84d2e7"]),
+  createCommit("7fa1d30", "feature/billing", "Charge a saved card", ["19be5c8"]),
+  createCommit("d62f8b5", "develop", "Merge the release back", ["84c0e9a", "f3a7716"]),
+  createCommit("c84d2e7", undefined, "Merge the release", ["2e9b04d", "f3a7716"], "v2.0.0"),
+  createCommit("f3a7716", "release/2.0", "Update the changelog", ["60d8ac2"]),
+  createCommit("e06c9f4", undefined, "Rank the results", ["97b3f1e"]),
+  createCommit("38ce5d9", "feature/export", "Merge develop into the export", ["ad4170b", "84c0e9a"]),
+  createCommit("84c0e9a", undefined, "Merge the cache fix", ["0b6e2f8", "4c95a7d"]),
+  createCommit("19be5c8", undefined, "Store a payment method", ["0b6e2f8"]),
+  createCommit("4c95a7d", "fix/cache", "Clear the stale cache", ["0b6e2f8"]),
+  createCommit("60d8ac2", undefined, "Freeze the version", ["0b6e2f8"]),
+  createCommit("97b3f1e", undefined, "Index the documents", ["f81a3c6"]),
+  createCommit("ad4170b", undefined, "Export to CSV", ["f81a3c6"]),
+  createCommit("0b6e2f8", undefined, "Refresh the navigation", ["f81a3c6"]),
+  createCommit("f81a3c6", undefined, "Set up the API", ["753dbe0"]),
+  createCommit("2e9b04d", undefined, "Release the first version", ["ce20f94"], "v1.0.0"),
+  createCommit("753dbe0", undefined, "Start the next version", ["ce20f94"]),
+  createCommit("ce20f94", undefined, "Set up the project", [])
+];
+
+const LONG_LIVED_BRANCHES = ["main", "develop"];
+
+/** Commits that follow one another, newest first. The last one is made from `parent`. */
+function createRun(prefix: string, count: number, parent?: string): Array<Commit> {
+  return Array.from({ length: count }, (_, index) => {
+    const isLast = index === count - 1;
+    const parents = isLast ? [parent].filter((id) => id !== undefined) : [`${prefix}${index + 1}`];
+    return createCommit(`${prefix}${index}`, undefined, `Change ${count - index}`, parents);
+  });
+}
+
+const featureRun = createRun("f", 12, "b2");
+const olderRun = createRun("a", 36);
+const longHistory: Array<Commit> = [
+  createCommit("b4", "main", "Merge branch 'feature/reports'", ["b3", "f-head"]),
+  createCommit("f-head", "feature/reports", "Print a report", ["f0"]),
+  ...featureRun,
+  createCommit("b3", undefined, "Fix the page title", ["b2"]),
+  createCommit("b2", undefined, "Add a dashboard", ["a0"]),
+  ...olderRun
+];
+
 function CommitContent({ commit }: { commit: Commit }) {
   return (
     <BranchGraphContent>
       <BranchGraphHeader>
         <BranchGraphTitle>{commit.message}</BranchGraphTitle>
-        {commit.branch ? (
-          <BranchGraphLabel>
-            <GitBranchIcon />
-            {commit.branch}
-          </BranchGraphLabel>
-        ) : null}
+        {commit.branch ? <BranchGraphBranch name={commit.branch} /> : null}
         {commit.tag ? (
-          <BranchGraphLabel variant="outline">
+          <BranchGraphLabel>
             <TagIcon />
             {commit.tag}
           </BranchGraphLabel>
@@ -165,14 +213,22 @@ const meta = preview.meta({
   args: { nodes: mergedHistory },
   argTypes: {
     nodes: { control: false },
+    selectedBranch: {
+      control: "select",
+      options: mergedHistory.flatMap(({ branch }) => branch ?? [])
+    },
     selectedId: { control: "select", options: mergedHistory.map(({ id }) => id) },
     trunkId: { control: "text" }
   },
   component: BranchGraph,
   subcomponents: {
     BranchGraphActions,
+    BranchGraphBranch,
     BranchGraphContent,
     BranchGraphDescription,
+    BranchGraphGroup,
+    BranchGraphGroupContent,
+    BranchGraphGroupTrigger,
     BranchGraphHeader,
     BranchGraphItem,
     BranchGraphLabel,
@@ -547,6 +603,185 @@ export const MultilineContent = meta.story({
                 and the empty state before the change was released.
               </BranchGraphDescription>
             </BranchGraphContent>
+          </BranchGraphItem>
+        ))}
+      </BranchGraph>
+    );
+  }
+});
+
+export const BranchColors = meta.story({
+  args: {
+    branchColors: {
+      develop: "primary",
+      "feature/billing": "var(--chart-2)",
+      "feature/export": "foreground",
+      "feature/search": "muted",
+      "fix/cache": "error",
+      "hotfix/login": "error",
+      main: "success",
+      "release/2.0": "warning"
+    },
+    branchOrder: LONG_LIVED_BRANCHES,
+    trunkId: "a1f09c3"
+  },
+  render(args) {
+    return (
+      <BranchGraph {...args} className="max-w-2xl" nodes={tangledHistory}>
+        {tangledHistory.map((commit) => (
+          <BranchGraphItem id={commit.id} key={commit.id}>
+            <CommitContent commit={commit} />
+          </BranchGraphItem>
+        ))}
+      </BranchGraph>
+    );
+  }
+});
+
+export const SelectableBranches = meta.story({
+  args: {
+    branchOrder: LONG_LIVED_BRANCHES,
+    onBranchSelect: fn(),
+    onSelect: fn(),
+    trunkId: "a1f09c3"
+  },
+  render(args) {
+    const [selectedBranch, setSelectedBranch] = React.useState(args.selectedBranch);
+
+    return (
+      <BranchGraph
+        {...args}
+        className="max-w-2xl"
+        nodes={tangledHistory}
+        onBranchSelect={(branch) => {
+          setSelectedBranch(branch);
+          args.onBranchSelect?.(branch);
+        }}
+        selectedBranch={selectedBranch}
+      >
+        {tangledHistory.map((commit) => (
+          <BranchGraphItem id={commit.id} key={commit.id}>
+            <CommitContent commit={commit} />
+          </BranchGraphItem>
+        ))}
+      </BranchGraph>
+    );
+  }
+});
+
+SelectableBranches.test("Clicking a branch selects it and clicking it again clears it", async (context) => {
+  const { args, canvas, userEvent } = context;
+  const branch = canvas.getByRole("button", { name: "develop" });
+  await expect(branch).toHaveAttribute("aria-pressed", "false");
+
+  await userEvent.click(branch);
+  await expect(args.onBranchSelect).toHaveBeenLastCalledWith("develop");
+  await expect(branch).toHaveAttribute("aria-pressed", "true");
+
+  await userEvent.click(branch);
+  await expect(args.onBranchSelect).toHaveBeenLastCalledWith(undefined);
+  await expect(branch).toHaveAttribute("aria-pressed", "false");
+  await expect(args.onSelect).not.toHaveBeenCalled();
+});
+
+export const SelectedBranch = SelectableBranches.extend({ args: { selectedBranch: "develop" } });
+
+SelectedBranch.test("Only the entries of other branches are dimmed", async ({ canvas }) => {
+  const developMessages = ["Merge the release back", "Merge the cache fix", "Refresh the navigation", "Set up the API"];
+  const rows = canvas.getAllByRole("listitem");
+  const clearRows = rows.filter((row) => !row.hasAttribute("data-dimmed"));
+
+  await expect(clearRows).toHaveLength(developMessages.length + 1);
+  for (const [index, message] of [...developMessages, "Start the next version"].entries()) {
+    await expect(clearRows[index]).toHaveTextContent(message);
+  }
+});
+
+export const CollapsedGroups = meta.story({
+  args: { onSelect: fn() },
+  render(args) {
+    function renderCommit(commit: Commit) {
+      return (
+        <BranchGraphItem id={commit.id} key={commit.id}>
+          <CommitContent commit={commit} />
+        </BranchGraphItem>
+      );
+    }
+
+    return (
+      <BranchGraph {...args} className="max-w-2xl" nodes={longHistory}>
+        {longHistory.slice(0, 2).map(renderCommit)}
+        <BranchGraphGroup ids={featureRun.map(({ id }) => id)}>
+          <BranchGraphGroupTrigger>{featureRun.length} commits on feature/reports</BranchGraphGroupTrigger>
+          <BranchGraphGroupContent>{featureRun.map(renderCommit)}</BranchGraphGroupContent>
+        </BranchGraphGroup>
+        {longHistory.slice(2 + featureRun.length, -olderRun.length).map(renderCommit)}
+        <BranchGraphGroup ids={olderRun.map(({ id }) => id)}>
+          <BranchGraphGroupTrigger>{olderRun.length} older commits</BranchGraphGroupTrigger>
+          <BranchGraphGroupContent>{olderRun.map(renderCommit)}</BranchGraphGroupContent>
+        </BranchGraphGroup>
+      </BranchGraph>
+    );
+  }
+});
+
+CollapsedGroups.test("Opening a group shows its entries and keeps the focus", async ({ args, canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: `${olderRun.length} older commits` });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(canvas.queryByText(olderRun[0].message)).not.toBeInTheDocument();
+
+  await userEvent.click(trigger);
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(trigger).toHaveFocus();
+  await expect(canvas.getByText(olderRun[0].message)).toBeVisible();
+
+  await userEvent.keyboard("{Enter}");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(canvas.queryByText(olderRun[0].message)).not.toBeInTheDocument();
+  await expect(args.onSelect).not.toHaveBeenCalled();
+});
+
+CollapsedGroups.test("The trigger's click area covers the whole row", async ({ canvas }) => {
+  const trigger = canvas.getByRole("button", { name: `${featureRun.length} commits on feature/reports` });
+  const row = canvas.getAllByRole("listitem")[2].getBoundingClientRect();
+
+  await expect(document.elementFromPoint(row.left + 4, row.top + 4)).toBe(trigger);
+  await expect(document.elementFromPoint(row.right - 4, row.bottom - 4)).toBe(trigger);
+});
+
+export const SelectionInGroup = CollapsedGroups.extend({ args: { selectedId: featureRun[4].id } });
+
+SelectionInGroup.test("A closed group marks that it holds the selected entry", async ({ canvas, userEvent }) => {
+  const trigger = canvas.getByRole("button", { name: `${featureRun.length} commits on feature/reports` });
+  await expect(trigger).toHaveAttribute("aria-current", "true");
+
+  await userEvent.click(trigger);
+  await expect(trigger).not.toHaveAttribute("aria-current");
+  await expect(canvas.getByRole("button", { name: featureRun[4].message })).toHaveAttribute("aria-current", "true");
+});
+
+export const OpenGroup = meta.story({
+  render(args) {
+    return (
+      <BranchGraph {...args} className="max-w-2xl" nodes={longHistory}>
+        {longHistory.slice(0, 2).map((commit) => (
+          <BranchGraphItem id={commit.id} key={commit.id}>
+            <CommitContent commit={commit} />
+          </BranchGraphItem>
+        ))}
+        <BranchGraphGroup defaultOpen ids={featureRun.map(({ id }) => id)}>
+          <BranchGraphGroupTrigger>{featureRun.length} commits on feature/reports</BranchGraphGroupTrigger>
+          <BranchGraphGroupContent>
+            {featureRun.map((commit) => (
+              <BranchGraphItem id={commit.id} key={commit.id}>
+                <CommitContent commit={commit} />
+              </BranchGraphItem>
+            ))}
+          </BranchGraphGroupContent>
+        </BranchGraphGroup>
+        {longHistory.slice(2 + featureRun.length, 4 + featureRun.length).map((commit) => (
+          <BranchGraphItem id={commit.id} key={commit.id}>
+            <CommitContent commit={commit} />
           </BranchGraphItem>
         ))}
       </BranchGraph>
