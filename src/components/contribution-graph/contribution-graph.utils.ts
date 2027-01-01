@@ -18,6 +18,8 @@ export type Week = Array<ContributionGraphActivity | undefined>;
 export type MonthLabel = {
   weekIndex: number;
   label: string;
+  /** Month of the year from 0, since two months can share a label. */
+  monthIndex: number;
 };
 
 export function fillHoles(activities: Array<ContributionGraphActivity>): Array<ContributionGraphActivity> {
@@ -91,10 +93,12 @@ export function getMonthLabels(
         throw new Error(`Unexpected error: Week ${weekIndex + 1} is empty: [${week}].`);
       }
 
-      const month = monthNames[getMonth(parseISO(firstActivity.date))];
+      const firstDate = parseISO(firstActivity.date);
+      const monthIndex = getMonth(firstDate);
+      const month = monthNames[monthIndex];
 
       if (!month) {
-        const monthName = new Date(firstActivity.date).toLocaleString("en-US", {
+        const monthName = firstDate.toLocaleString("en-US", {
           month: "short"
         });
         throw new Error(`Unexpected error: undefined month label for ${monthName}.`);
@@ -102,8 +106,8 @@ export function getMonthLabels(
 
       const prevLabel = labels[labels.length - 1];
 
-      if (weekIndex === 0 || !prevLabel || prevLabel.label !== month) {
-        return labels.concat({ label: month, weekIndex });
+      if (weekIndex === 0 || !prevLabel || prevLabel.monthIndex !== monthIndex) {
+        return labels.concat({ label: month, monthIndex, weekIndex });
       }
 
       return labels;
@@ -112,7 +116,9 @@ export function getMonthLabels(
       const minWeeks = 3;
 
       if (index === 0) {
-        return labels[1] && labels[1].weekIndex - weekIndex >= minWeeks;
+        const nextWeekIndex = labels[1]?.weekIndex ?? weeks.length;
+
+        return nextWeekIndex - weekIndex >= minWeeks;
       }
 
       if (index === labels.length - 1) {

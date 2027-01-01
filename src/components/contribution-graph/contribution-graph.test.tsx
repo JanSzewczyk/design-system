@@ -34,6 +34,31 @@ describe("ContributionGraph", () => {
     expect(screen.getByText(/activities in/).textContent).toBe("99 activities in 2026");
   });
 
+  test("fills in every placeholder of the total", () => {
+    renderGraph({
+      data: [{ count: 2, date: "2026-01-01", level: 1 }],
+      labels: { totalCount: "{{year}}: {{count}} activities ({{count}} in {{year}})" }
+    });
+
+    expect(screen.getByText(/activities/).textContent).toBe("2026: 2 activities (2 in 2026)");
+  });
+
+  test("passes props to the total with a custom renderer", () => {
+    render(
+      <ContributionGraph data={[{ count: 2, date: "2026-01-01", level: 1 }]}>
+        <ContributionGraphTotalCount aria-live="polite" className="font-semibold" id="total">
+          {({ totalCount, year }) => `${totalCount} in ${year}`}
+        </ContributionGraphTotalCount>
+      </ContributionGraph>
+    );
+
+    const total = screen.getByText("2 in 2026");
+    expect(total.id).toBe("total");
+    expect(total.getAttribute("aria-live")).toBe("polite");
+    expect(total.getAttribute("data-slot")).toBe("contribution-graph-total-count");
+    expect(total.classList.contains("font-semibold")).toBe(true);
+  });
+
   test("throws for a level above maxLevel", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 

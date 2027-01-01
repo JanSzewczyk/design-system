@@ -14,15 +14,14 @@ export type ContributionGraphTotalCountProps = Omit<React.ComponentProps<"div">,
 export function ContributionGraphTotalCount({ className, children, ...props }: ContributionGraphTotalCountProps) {
   const { totalCount, year, labels } = useContributionGraphContext(CONTRIBUTION_GRAPH_TOTAL_COUNT_NAME);
 
-  if (children) {
-    return <>{children({ totalCount, year })}</>;
-  }
+  const text = labels.totalCount
+    ? labels.totalCount.replace(/\{\{count\}\}/g, String(totalCount)).replace(/\{\{year\}\}/g, String(year))
+    : `${totalCount} activities in ${year}`;
+  const content = children ? children({ totalCount, year }) : text;
 
   return (
     <div className={cn("text-muted-foreground", className)} data-slot="contribution-graph-total-count" {...props}>
-      {labels.totalCount
-        ? labels.totalCount.replace("{{count}}", String(totalCount)).replace("{{year}}", String(year))
-        : `${totalCount} activities in ${year}`}
+      {content}
     </div>
   );
 }
