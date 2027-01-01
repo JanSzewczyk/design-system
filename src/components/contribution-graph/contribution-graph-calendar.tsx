@@ -39,7 +39,7 @@ export function ContributionGraphCalendar({
       <svg className="block overflow-visible" height={height} viewBox={`0 0 ${width} ${height}`} width={width}>
         <title>Contribution Graph</title>
         {hideMonthLabels ? null : (
-          <g className="fill-current">
+          <g className="fill-muted-foreground">
             {monthLabels.map(({ label, weekIndex }) => (
               <text dominantBaseline="hanging" key={weekIndex} x={(blockSize + blockMargin) * weekIndex}>
                 {label}
