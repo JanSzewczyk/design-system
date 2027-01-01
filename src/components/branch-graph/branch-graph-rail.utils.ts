@@ -7,7 +7,7 @@ export function getBranchColor(
   branchColors: Readonly<Record<string, BranchGraphColor>> = {}
 ): BranchGraphColor {
   // Only own keys: a branch can be called `constructor`, which every object inherits.
-  if (branch === undefined || !Object.keys(branchColors).includes(branch)) return tone;
+  if (branch === undefined || !Reflect.ownKeys(branchColors).includes(branch)) return tone;
   return branchColors[branch];
 }
 
