@@ -1,0 +1,202 @@
+import { ArgTypes, Canvas, Controls, Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+
+import * as ContributionGraphStories from "./contribution-graph.stories";
+
+<Meta of={ContributionGraphStories} />
+
+<Title>Contribution Graph</Title>
+<Subtitle>A calendar of small blocks, one per day, where a stronger color means more activity.</Subtitle>
+
+<Canvas of={ContributionGraphStories.Playground} />
+
+<Controls of={ContributionGraphStories.Playground} />
+
+## When to use it
+
+- You show how much activity there was on each day over months or a year: commits, logins, workouts, published posts.
+- The reader looks for patterns, such as busy weeks, quiet weekends or long gaps, more than for exact numbers.
+
+Use something else when:
+
+- The reader needs to know what happened and when. Use a `Timeline` instead.
+- The exact values or the trend matter. Use a `Chart` instead.
+- The rows share several fields to compare or sort. Use a `Table` instead.
+
+## Usage
+
+```tsx
+import {
+  ContributionGraph,
+  ContributionGraphBlock,
+  ContributionGraphCalendar,
+  ContributionGraphFooter,
+  ContributionGraphLegend,
+  ContributionGraphTotalCount
+} from "@szum-tech/design-system";
+```
+
+```tsx
+const data = [
+  { date: "2026-01-01", count: 0, level: 0 },
+  { date: "2026-01-02", count: 3, level: 1 },
+  // …
+  { date: "2026-12-31", count: 12, level: 3 }
+];
+
+<ContributionGraph data={data}>
+  <ContributionGraphCalendar>
+    {({ activity, dayIndex, weekIndex }) => (
+      <ContributionGraphBlock activity={activity} dayIndex={dayIndex} weekIndex={weekIndex} />
+    )}
+  </ContributionGraphCalendar>
+  <ContributionGraphFooter>
+    <ContributionGraphTotalCount />
+    <ContributionGraphLegend />
+  </ContributionGraphFooter>
+</ContributionGraph>;
+```
+
+- You work out the `level` of each day yourself, from `0` to `maxLevel`. A level outside that range throws an error.
+- The graph runs from the earliest to the latest date in `data`. Days missing in between count as days without activity.
+  To show a whole year, add entries with `count: 0` and `level: 0` for its first and last day.
+- With empty `data` nothing renders. Show an `Empty` in its place.
+- `ContributionGraphCalendar` takes a function as its child, so in Next.js compose the graph in a client component. Load
+  the data on the server and pass it in as a prop.
+
+## Anatomy
+
+Use the following composition to build `ContributionGraph`:
+
+```text
+ContributionGraph
+├── ContributionGraphCalendar
+│   └── ContributionGraphBlock
+└── ContributionGraphFooter
+    ├── ContributionGraphTotalCount
+    └── ContributionGraphLegend
+```
+
+## Examples
+
+### With Tooltips
+
+Wrap the block in a `g` and make it the trigger of a `Tooltip` to show the date and the count on hover.
+
+<Canvas of={ContributionGraphStories.WithTooltips} />
+
+### Success Theme
+
+Set the color of each level with a `data-[level="1"]:` class on the block. Write the selector with the quotes, so it
+replaces the default color. The legend keeps the default colors, so give it swatches of your own or leave it out.
+
+<Canvas of={ContributionGraphStories.SuccessTheme} />
+
+### Without Month Labels
+
+`hideMonthLabels` removes the month names. Leave out the footer too for a compact graph.
+
+<Canvas of={ContributionGraphStories.WithoutMonthLabels} />
+
+### Large Blocks
+
+Change `blockSize`, `blockMargin` and `fontSize` together. A graph wider than its container scrolls sideways.
+
+<Canvas of={ContributionGraphStories.LargeBlocks} />
+
+### Highlighted Blocks
+
+Choose the classes of a block from its `activity`, for example to point out the busiest days.
+
+<Canvas of={ContributionGraphStories.HighlightedBlocks} />
+
+### Custom Footer
+
+`ContributionGraphTotalCount` and `ContributionGraphLegend` take a function that renders your own total and swatches.
+
+<Canvas of={ContributionGraphStories.CustomFooter} />
+
+### Translated Labels
+
+Pass `labels` with your own texts and set `aria-label` on each block. `weekStart={1}` starts the week on Monday.
+
+<Canvas of={ContributionGraphStories.TranslatedLabels} />
+
+## API Reference
+
+Every part also accepts the props of the element it renders. Pick a part's tab to see its props.
+
+<ArgTypes of={ContributionGraphStories} />
+
+### ContributionGraphCalendar
+
+The blocks in columns of one week, with the month names above. Renders a `div` with an `svg` inside.
+
+### ContributionGraphBlock
+
+One day. Its color follows the level of the day. Renders a `rect`.
+
+### ContributionGraphFooter
+
+Places the total and the legend below the calendar. Renders a `div`.
+
+### ContributionGraphTotalCount
+
+The sum of all activities and the year of the first entry in `data`. Renders a `div`, or only what your function returns.
+
+### ContributionGraphLegend
+
+A swatch for each level between the words "Less" and "More". Renders a `div`.
+
+### Data attributes
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>Attribute</th>
+      <th>Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>every part</td>
+      <td>
+        <code>data-slot</code>
+      </td>
+      <td>
+        <code>contribution-graph</code>, <code>contribution-graph-calendar</code>, <code>contribution-graph-block</code>, <code>contribution-graph-footer</code>, <code>contribution-graph-total-count</code>,{" "}
+        <code>contribution-graph-legend</code>
+      </td>
+    </tr>
+    <tr>
+      <td>ContributionGraphBlock</td>
+      <td>
+        <code>data-level</code>
+      </td>
+      <td>
+        from <code>0</code> to <code>maxLevel</code>; also on the swatches of the legend
+      </td>
+    </tr>
+    <tr>
+      <td>ContributionGraphBlock</td>
+      <td>
+        <code>data-count</code>
+      </td>
+      <td>number of activities on the day</td>
+    </tr>
+    <tr>
+      <td>ContributionGraphBlock</td>
+      <td>
+        <code>data-date</code>
+      </td>
+      <td>the day, such as <code>2026-01-15</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## Accessibility
+
+- Each block has `role="img"` and a name with the count and the date, such as "3 activities on 2026-01-15". Set
+  `aria-label` on the block to translate it.
+- The level is shown by color only. The name of the block carries the count, and a tooltip shows it to sighted users.
+- Blocks do not take focus, so a tooltip on them opens with the pointer only. Keep information that everyone needs

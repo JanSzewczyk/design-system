@@ -19,6 +19,7 @@ export * from "./color-picker";
 export * from "./color-swatch";
 export * from "./combobox";
 export * from "./command";
+export * from "./contribution-graph";
 export * from "./counting-number";
 export * from "./dialog";
 export * from "./dropdown-menu";
