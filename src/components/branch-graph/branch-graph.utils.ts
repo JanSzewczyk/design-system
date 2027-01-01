@@ -225,8 +225,12 @@ export function getGroupRow(rows: ReadonlyArray<BranchGraphRow>): BranchGraphRow
     return links.some((link) => link.lane === lane && link.tone === tone && link.branch === branch);
   }
 
+  /** Whether a line runs past the marker. Two lines can use one lane in turn, so every row has to continue it. */
   function isPassing(link: BranchGraphLink) {
-    return link.lane !== first.lane && isIn(top, link) && isIn(bottom, link);
+    return (
+      link.lane !== first.lane &&
+      rows.every((row) => isIn(row.passing, link) || (row.lane === link.lane && isIn(row.outgoing, link)))
+    );
   }
 
   return {

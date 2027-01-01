@@ -280,6 +280,26 @@ describe("getGroupRow", () => {
     });
   });
 
+  test("does not join two lines that use the same lane one after the other", () => {
+    const nodes = createNodes("n: m f1", "m: b", "f1: b", "b: c f2", "f2: c", "c: d f3", "f3: d", "d:");
+
+    expect(getGroupRow(getRows(nodes, "m", "f1", "b", "f2", "c"))).toMatchObject({
+      incoming: [{ lane: 0 }, { lane: 1 }],
+      outgoing: [{ lane: 0 }, { lane: 1 }],
+      passing: []
+    });
+  });
+
+  test("keeps a line beside the marker when its own entries are in the group", () => {
+    const nodes = createNodes("m: b f", "f: f2", "b: a", "f2: a", "a:");
+
+    expect(getGroupRow(getRows(nodes, "f", "b"))).toMatchObject({
+      incoming: [{ lane: 1 }],
+      outgoing: [{ lane: 1 }],
+      passing: [{ lane: 0 }]
+    });
+  });
+
   test("connects to the rows above and below any group of consecutive entries", () => {
     const nodes = createNodes("n: m x", "m: b f", "x: a", "f: e", "b: a", "e: a", "a: z y", "y: w", "z: w", "w:");
     const rows = [...getBranchGraphLayout(nodes).rows.values()];

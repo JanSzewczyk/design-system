@@ -4,9 +4,11 @@ import { type BranchGraphColor, type BranchGraphTone } from "./branch-graph-rail
 /** A branch is coloured by its name, or by the tone of its line when it has no name or no colour of its own. */
 export function getBranchColor(
   { branch, tone }: { branch?: string; tone: BranchGraphTone },
-  branchColors?: Readonly<Record<string, BranchGraphColor>>
+  branchColors: Readonly<Record<string, BranchGraphColor>> = {}
 ): BranchGraphColor {
-  return (branch === undefined ? undefined : branchColors?.[branch]) ?? tone;
+  // Only own keys: a branch can be called `constructor`, which every object inherits.
+  if (branch === undefined || !Object.keys(branchColors).includes(branch)) return tone;
+  return branchColors[branch];
 }
 
 /** Props that set the text colour of an element to the colour of a branch. */
