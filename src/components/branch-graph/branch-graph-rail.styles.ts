@@ -2,36 +2,44 @@ import { cva } from "class-variance-authority";
 
 import { BranchGraphTone } from "./branch-graph-rail.types";
 
-const STROKE_CLASSES: Record<BranchGraphTone, string> = {
-  [BranchGraphTone.FOREGROUND]: "stroke-foreground",
-  [BranchGraphTone.MUTED]: "stroke-muted-foreground",
-  [BranchGraphTone.PRIMARY]: "stroke-primary-text"
-};
-
-export const branchGraphLineVariants = cva(["fill-none stroke-2"], {
-  defaultVariants: {
-    tone: BranchGraphTone.PRIMARY
-  },
+/** Colour of a branch as the text colour, for elements that draw with `currentColor`. */
+export const branchGraphToneVariants = cva("", {
   variants: {
-    tone: STROKE_CLASSES
+    tone: {
+      [BranchGraphTone.ERROR]: "text-error",
+      [BranchGraphTone.FOREGROUND]: "text-foreground",
+      [BranchGraphTone.MUTED]: "text-muted-foreground",
+      [BranchGraphTone.PRIMARY]: "text-primary-text",
+      [BranchGraphTone.SUCCESS]: "text-success",
+      [BranchGraphTone.WARNING]: "text-warning-text"
+    }
   }
 });
 
-export const branchGraphDotVariants = cva(["stroke-2"], {
-  compoundVariants: [
-    { class: "fill-foreground", isMerge: false, tone: BranchGraphTone.FOREGROUND },
-    { class: "fill-muted-foreground", isMerge: false, tone: BranchGraphTone.MUTED },
-    { class: "fill-primary-text", isMerge: false, tone: BranchGraphTone.PRIMARY }
-  ],
+export const branchGraphStrokeVariants = cva(["stroke-current stroke-2"], {
   defaultVariants: {
-    isMerge: false,
-    tone: BranchGraphTone.PRIMARY
+    isDimmed: false
+  },
+  variants: {
+    isDimmed: {
+      false: "",
+      // A mix and not an opacity, so that a line does not show through a node or another line.
+      true: [
+        "text-[color-mix(in_oklab,currentColor_15%,var(--background))]",
+        "dark:text-[color-mix(in_oklab,currentColor_30%,var(--background))]"
+      ]
+    }
+  }
+});
+
+export const branchGraphDotVariants = cva("", {
+  defaultVariants: {
+    isMerge: false
   },
   variants: {
     isMerge: {
-      false: "",
+      false: "fill-current",
       true: "fill-background"
-    },
-    tone: STROKE_CLASSES
+    }
   }
 });
