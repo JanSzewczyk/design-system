@@ -7,6 +7,11 @@ describe("getBranchColor", () => {
     expect(color).toBe("var(--brand)");
   });
 
+  test("returns a colour set as a non-enumerable key", () => {
+    const branchColors = Object.defineProperty({}, "main", { value: "success" });
+    expect(getBranchColor({ branch: "main", tone: BranchGraphTone.MUTED }, branchColors)).toBe("success");
+  });
+
   test.each([undefined, "other"])("returns the tone of the line for the branch %s without a colour", (branch) => {
     expect(getBranchColor({ branch, tone: BranchGraphTone.MUTED }, { main: "success" })).toBe(BranchGraphTone.MUTED);
   });
