@@ -648,6 +648,10 @@ export const SelectableBranches = meta.story({
   render(args) {
     const [selectedBranch, setSelectedBranch] = React.useState(args.selectedBranch);
 
+    React.useEffect(() => {
+      setSelectedBranch(args.selectedBranch);
+    }, [args.selectedBranch]);
+
     return (
       <BranchGraph
         {...args}
