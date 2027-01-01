@@ -1,9 +1,10 @@
 import type * as React from "react";
-import { Badge, type BadgeProps } from "~/components/badge";
+import { type BadgeProps } from "~/components/badge";
 import { cn } from "~/utils";
 
 import { BRANCH_GRAPH_BRANCH_NAME } from "./branch-graph.constants";
 import { useBranchGraphContext } from "./branch-graph.context";
+import { BranchGraphLabel } from "./branch-graph-label";
 import { getBranchColor, getColorProps } from "./branch-graph-rail.utils";
 
 export type BranchGraphBranchProps = Omit<BadgeProps, "asChild"> & {
@@ -12,7 +13,8 @@ export type BranchGraphBranchProps = Omit<BadgeProps, "asChild"> & {
    */
   name: string;
   /**
-   * Colour of the label, one of the variants of `Badge`. The colour of the branch is on the dot before the name.
+   * Colour of the label, one of the variants of `Badge`. The label of the selected branch is always `secondary`. The
+   * colour of the branch is on the dot before the name.
    * @default "outline"
    */
   variant?: BadgeProps["variant"];
@@ -40,32 +42,25 @@ export function BranchGraphBranch({
       {children}
     </>
   );
-  const badgeProps = {
+  const labelProps = {
+    className,
     "data-selected": isSelected || undefined,
     "data-slot": "branch-graph-branch",
-    variant
-  };
+    variant: isSelected ? "secondary" : variant
+  } as const;
 
   if (!onBranchSelect) {
     return (
-      <Badge className={className} {...badgeProps} {...props}>
+      <BranchGraphLabel {...labelProps} {...props}>
         {content}
-      </Badge>
+      </BranchGraphLabel>
     );
   }
 
   const { onClick, ...buttonProps } = props as React.ComponentProps<"button">;
 
   return (
-    <Badge
-      asChild
-      className={cn(
-        "hover:bg-muted relative z-10 cursor-pointer outline-none",
-        "data-selected:border-foreground data-selected:bg-accent data-selected:text-accent-foreground",
-        className
-      )}
-      {...badgeProps}
-    >
+    <BranchGraphLabel asChild {...labelProps}>
       <button
         aria-pressed={isSelected}
         type="button"
@@ -77,6 +72,6 @@ export function BranchGraphBranch({
       >
         {content}
       </button>
-    </Badge>
+    </BranchGraphLabel>
   );
 }

@@ -35,7 +35,7 @@ export function BranchGraphGroupTrigger({ className, children, ...props }: Branc
       <CollapsibleTrigger
         aria-current={hasSelection ? "true" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 cursor-pointer items-center gap-1 py-2 text-start outline-none",
+          "flex min-w-0 flex-1 items-center gap-1 py-2 text-start outline-none",
           // The button covers the whole row, like the title of a selectable entry.
           "after:absolute after:inset-0 after:rounded",
           "focus-visible:after:ring-ring/50 focus-visible:after:ring-3 focus-visible:after:ring-inset",
