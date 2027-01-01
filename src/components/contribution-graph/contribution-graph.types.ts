@@ -10,7 +10,7 @@ export type ContributionGraphActivity = {
 export type ContributionGraphLabels = {
   /** Month names from January to December. */
   months?: Array<string>;
-  /** Weekday names from Sunday to Saturday. */
+  /** Weekday names from Sunday to Saturday. The graph does not show them yet. */
   weekdays?: Array<string>;
   /** Text of the total. `{{count}}` and `{{year}}` are replaced with the values. */
   totalCount?: string;
