@@ -69,7 +69,7 @@ const meta = preview.meta({
 });
 
 export const Playground = meta.story({
-  args: { blockMargin: 4, blockRadius: 2, blockSize: 12, fontSize: 14, maxLevel, weekStart: 0 },
+  args: { blockMargin: 4, blockRadius: 2, blockSize: 12, fontSize: 12, maxLevel, weekStart: 0 },
   render(args) {
     return (
       <ContributionGraph {...args}>
@@ -229,7 +229,7 @@ export const HighlightedBlocks = meta.story({
             <ContributionGraphBlock
               activity={activity}
               className={cn(
-                activity.level > 3 ? "stroke-success animate-pulse stroke-2" : null,
+                activity.level > 3 ? "stroke-foreground animate-pulse stroke-2" : null,
                 activity.level > 2 ? "brightness-120" : null,
                 activity.level === 0 ? "opacity-50" : null
               )}
@@ -260,7 +260,7 @@ export const CustomFooter = meta.story({
           <ContributionGraphTotalCount>
             {({ totalCount, year }) => (
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-sm">Year {year}:</span>
+                <span>Year {year}:</span>
                 <Badge variant="secondary">{totalCount.toLocaleString("en-US")} contributions</Badge>
               </div>
             )}
@@ -270,7 +270,7 @@ export const CustomFooter = meta.story({
               <div className="group relative flex h-3 w-3 items-center justify-center" data-level={level}>
                 <div
                   className={cn(
-                    "border-border h-full w-full rounded border",
+                    "h-full w-full rounded-[2px]",
                     level === 0 ? "bg-muted" : null,
                     level === 1 ? "bg-primary-text/30" : null,
                     level === 2 ? "bg-primary-text/50" : null,

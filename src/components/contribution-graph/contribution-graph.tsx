@@ -30,7 +30,7 @@ export type ContributionGraphProps = React.ComponentProps<"div"> & {
   blockSize?: number;
   /**
    * Font size of the labels, in pixels.
-   * @default 14
+   * @default 12
    */
   fontSize?: number;
   /**
@@ -67,7 +67,7 @@ export function ContributionGraph({
   blockMargin = 4,
   blockRadius = 2,
   blockSize = 12,
-  fontSize = 14,
+  fontSize = 12,
   labels: labelsProp = undefined,
   maxLevel: maxLevelProp = 4,
   style = {},
