@@ -45,7 +45,7 @@ export function DropdownMenuItem({ className, inset, variant = "default", ...pro
         "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded px-1.5 py-1 text-sm outline-hidden select-none data-inset:ps-7",
         "focus:bg-accent focus:text-accent-foreground not-data-[variant=error]:focus:**:text-accent-foreground",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
-        "data-[variant=error]:text-error data-[variant=error]:focus:bg-error/10 data-[variant=error]:focus:text-error dark:data-[variant=error]:focus:bg-error/20 data-[variant=error]:*:[svg]:text-error",
+        "data-[variant=error]:text-error-text data-[variant=error]:focus:bg-error/10 data-[variant=error]:focus:text-error-text dark:data-[variant=error]:focus:bg-error/20 data-[variant=error]:*:[svg]:text-error-text",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}

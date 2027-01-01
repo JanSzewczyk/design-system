@@ -18,7 +18,7 @@ export type QuestionnaireErrorProps = Omit<PrimitiveProps, "children" | "render"
 export function QuestionnaireError({ className, ...props }: QuestionnaireErrorProps) {
   return (
     <QuestionnairePrimitive.Error
-      className={cn("text-error mt-2 text-sm", className)}
+      className={cn("text-error-text mt-2 text-sm", className)}
       data-slot="questionnaire-error"
       {...props}
     />

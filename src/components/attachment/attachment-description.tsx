@@ -9,7 +9,7 @@ export function AttachmentDescription({ className, ...props }: AttachmentDescrip
     <span
       className={cn(
         "text-muted-foreground mt-0.5 block max-w-full min-w-0 truncate text-xs",
-        "group-data-[state=error]/attachment:text-error/80",
+        "group-data-[state=error]/attachment:text-error-text/80",
         className
       )}
       data-slot="attachment-description"

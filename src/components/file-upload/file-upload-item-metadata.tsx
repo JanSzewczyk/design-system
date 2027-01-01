@@ -60,7 +60,7 @@ export function FileUploadItemMetadata({
             {formatBytes(itemContext.fileState.file.size)}
           </span>
           {itemContext.fileState.error && (
-            <span className="text-error text-xs" id={itemContext.messageId}>
+            <span className="text-error-text text-xs" id={itemContext.messageId}>
               {itemContext.fileState.error}
             </span>
           )}

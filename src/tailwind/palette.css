@@ -28,6 +28,7 @@
 
   --error: oklch(0.577 0.245 27.325);
   --error-foreground: oklch(1 0 0);
+  --error-text: oklch(0.5 0.205 27.325);
 
   --border: oklch(0.922 0 0);
 
@@ -83,6 +84,7 @@
 
   --error: oklch(0.704 0.191 22.216);
   --error-foreground: oklch(0.15 0.06 22.216);
+  --error-text: oklch(0.704 0.191 22.216);
 
   --border: oklch(1 0 0 / 10%);
 
@@ -132,6 +134,7 @@
 
   --color-error: var(--error);
   --color-error-foreground: var(--error-foreground);
+  --color-error-text: var(--error-text);
 
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);

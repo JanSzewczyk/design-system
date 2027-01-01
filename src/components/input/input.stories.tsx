@@ -209,7 +209,7 @@ export const Required = meta.story({
   render: () => (
     <Field>
       <FieldLabel htmlFor="input-required">
-        Required Field <span className="text-error">*</span>
+        Required Field <span className="text-error-text">*</span>
       </FieldLabel>
       <Input id="input-required" placeholder="This field is required" required />
       <FieldDescription>This field must be filled out.</FieldDescription>

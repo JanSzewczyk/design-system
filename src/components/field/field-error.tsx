@@ -41,7 +41,12 @@ export function FieldError({ className, children, errors, ...props }: FieldError
   }
 
   return (
-    <div className={cn("text-error text-sm font-normal", className)} data-slot="field-error" role="alert" {...props}>
+    <div
+      className={cn("text-error-text text-sm font-normal", className)}
+      data-slot="field-error"
+      role="alert"
+      {...props}
+    >
       {content}
     </div>
   );

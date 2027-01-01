@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-export const fieldVariants = cva("group/field data-[invalid=true]:text-error flex w-full gap-2", {
+export const fieldVariants = cva("group/field data-[invalid=true]:text-error-text flex w-full gap-2", {
   defaultVariants: {
     orientation: "vertical"
   },

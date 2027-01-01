@@ -240,7 +240,7 @@ export const Destructive = meta.story({
         </AlertDialogTrigger>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogMedia className="bg-error/10 text-error dark:bg-error/20 dark:text-error">
+            <AlertDialogMedia className="bg-error/10 text-error-text dark:bg-error/20 dark:text-error-text">
               <Trash2Icon />
             </AlertDialogMedia>
             <AlertDialogTitle>Delete chat?</AlertDialogTitle>
