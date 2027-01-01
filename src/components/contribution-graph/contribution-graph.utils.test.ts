@@ -84,6 +84,18 @@ describe("getMonthLabels", () => {
     expect(getLabels("2026-01-25", "2026-04-08")).toEqual(["Feb", "Mar"]);
   });
 
+  test("keeps the label of a single month with at least three weeks", () => {
+    expect(getLabels("2026-01-01", "2026-01-31")).toEqual(["Jan"]);
+    expect(getLabels("2026-01-01", "2026-01-08")).toEqual([]);
+  });
+
+  test("labels neighbouring months that share a name", () => {
+    const weeks = groupByWeeks([createActivity("2026-06-01"), createActivity("2026-08-31")]);
+    const names = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+    expect(getMonthLabels(weeks, names).map(({ label }) => label)).toEqual(["J", "J", "A"]);
+  });
+
   test("uses the given month names and throws when one is missing", () => {
     const weeks = groupByWeeks([createActivity("2026-01-01"), createActivity("2026-02-28")]);
 
