@@ -1,4 +1,6 @@
-import { Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { Meta, Subtitle, Title, Unstyled } from "@storybook/addon-docs/blocks";
+
+import { ComponentList } from "../stories/component-list";
 
 <Meta title="Components" />
 
@@ -37,3 +39,11 @@ function App() {
   );
 }
 ```
+
+## All components
+
+Open a component to see its examples, props and when to use it.
+
+<Unstyled>
+  <ComponentList pages={import.meta.glob("./*/*.mdx", { eager: true, import: "default", query: "?raw" })} />
+</Unstyled>
