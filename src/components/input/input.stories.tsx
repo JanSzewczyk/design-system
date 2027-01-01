@@ -329,7 +329,7 @@ export const Form = meta.story({
             </Button>
             <Button type="submit">Submit</Button>
           </Field>
-          {savedName && <p role="status">Saved {savedName}.</p>}
+          {savedName ? <p role="status">Saved {savedName}.</p> : null}
         </FieldGroup>
       </form>
     );

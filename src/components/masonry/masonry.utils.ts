@@ -371,8 +371,8 @@ export function createIntervalTree(): MasonryIntervalTree {
   };
 }
 
-export function onDeepMemo<T extends unknown[], U>(
-  constructors: MasonryCacheConstructor[],
+export function onDeepMemo<T extends Array<unknown>, U>(
+  constructors: Array<MasonryCacheConstructor>,
   fn: (...args: T) => U
 ): (...args: T) => U {
   if (!constructors.length || !constructors[0]) {
@@ -410,7 +410,7 @@ export function onDeepMemo<T extends unknown[], U>(
   let i: number;
   const one = depth === 1;
 
-  function get(args: unknown[]): unknown {
+  function get(args: Array<unknown>): unknown {
     if (depth < 3) {
       const key = args[0] as MasonryCacheKey;
       base = baseCache.get(key) as MasonryCache | undefined;
@@ -426,7 +426,7 @@ export function onDeepMemo<T extends unknown[], U>(
     return node;
   }
 
-  function set(args: unknown[], value: unknown): unknown {
+  function set(args: Array<unknown>, value: unknown): unknown {
     if (depth < 3) {
       if (one) {
         baseCache.set(args[0] as MasonryCacheKey, value);
@@ -474,12 +474,12 @@ export function onDeepMemo<T extends unknown[], U>(
   };
 }
 
-export type OnRafScheduleReturn<T extends unknown[]> = {
+export type OnRafScheduleReturn<T extends Array<unknown>> = {
   (...args: T): void;
-  cancel: () => void;
+  cancel(): void;
 };
 
-export function onRafSchedule<T extends unknown[]>(callback: (...args: T) => void): OnRafScheduleReturn<T> {
+export function onRafSchedule<T extends Array<unknown>>(callback: (...args: T) => void): OnRafScheduleReturn<T> {
   let lastArgs: T = [] as unknown as T;
   let frameId: number | null = null;
 

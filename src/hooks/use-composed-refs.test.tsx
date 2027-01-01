@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { createRef, type Ref } from "react";
+import * as React from "react";
 import { describe, expect, test, vi } from "vitest";
 
 import { useComposedRefs } from "./use-composed-refs";
@@ -18,7 +18,7 @@ describe("useComposedRefs", () => {
   });
 
   test("should handle single object ref", () => {
-    const objectRef = createRef<HTMLDivElement>();
+    const objectRef = React.createRef<HTMLDivElement>();
     const node = document.createElement("div");
 
     const { result } = renderHook(() => useComposedRefs(objectRef));
@@ -47,9 +47,9 @@ describe("useComposedRefs", () => {
   });
 
   test("should handle multiple object refs", () => {
-    const objectRef1 = createRef<HTMLDivElement>();
-    const objectRef2 = createRef<HTMLDivElement>();
-    const objectRef3 = createRef<HTMLDivElement>();
+    const objectRef1 = React.createRef<HTMLDivElement>();
+    const objectRef2 = React.createRef<HTMLDivElement>();
+    const objectRef3 = React.createRef<HTMLDivElement>();
     const node = document.createElement("div");
 
     const { result } = renderHook(() => useComposedRefs(objectRef1, objectRef2, objectRef3));
@@ -63,7 +63,7 @@ describe("useComposedRefs", () => {
 
   test("should handle mixed callback and object refs", () => {
     const callbackRef = vi.fn();
-    const objectRef = createRef<HTMLDivElement>();
+    const objectRef = React.createRef<HTMLDivElement>();
     const node = document.createElement("div");
 
     const { result } = renderHook(() => useComposedRefs(callbackRef, objectRef));
@@ -88,7 +88,7 @@ describe("useComposedRefs", () => {
 
   test("should handle null node", () => {
     const callbackRef = vi.fn();
-    const objectRef = createRef<HTMLDivElement>();
+    const objectRef = React.createRef<HTMLDivElement>();
 
     const { result } = renderHook(() => useComposedRefs(callbackRef, objectRef));
 
@@ -108,7 +108,7 @@ describe("useComposedRefs", () => {
 
   test("should update refs when node changes", () => {
     const callbackRef = vi.fn();
-    const objectRef = createRef<HTMLDivElement>();
+    const objectRef = React.createRef<HTMLDivElement>();
     const node1 = document.createElement("div");
     const node2 = document.createElement("span");
 
@@ -152,7 +152,7 @@ describe("useComposedRefs", () => {
     const node = document.createElement("div");
 
     const { result, rerender } = renderHook(({ refs }) => useComposedRefs(...refs), {
-      initialProps: { refs: [callbackRef1] as Array<Ref<HTMLDivElement> | undefined> }
+      initialProps: { refs: [callbackRef1] as Array<React.Ref<HTMLDivElement> | undefined> }
     });
 
     result.current(node);
@@ -166,8 +166,8 @@ describe("useComposedRefs", () => {
   });
 
   test("should work with generic types", () => {
-    const buttonRef = createRef<HTMLButtonElement>();
-    const inputRef = createRef<HTMLInputElement>();
+    const buttonRef = React.createRef<HTMLButtonElement>();
+    const inputRef = React.createRef<HTMLInputElement>();
     const button = document.createElement("button");
     const input = document.createElement("input");
 
@@ -192,7 +192,7 @@ describe("useComposedRefs", () => {
 
   test("should cleanup refs when node is set to null", () => {
     const callbackRef = vi.fn();
-    const objectRef = createRef<HTMLDivElement>();
+    const objectRef = React.createRef<HTMLDivElement>();
     const node = document.createElement("div");
 
     const { result } = renderHook(() => useComposedRefs(callbackRef, objectRef));

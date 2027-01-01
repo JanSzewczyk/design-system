@@ -1,12 +1,28 @@
-import { Meta, Subtitle, Title } from "@storybook/addon-docs/blocks";
+import { Meta, Subtitle, Title, Unstyled } from "@storybook/addon-docs/blocks";
+
+import { ComponentList } from "../stories/component-list";
+import { ComponentShowcase } from "../stories/component-showcase";
 
 <Meta title="Components" />
 
-<Title>Design System Components</Title>
-<Subtitle>
-  Welcome to the `@szum-tech/design-system`, a collection of reusable React components that help maintain consistency
-  and efficiency across projects. Our components are built with accessibility, performance, and customization in mind.
-</Subtitle>
+<Title>Components</Title>
+<Subtitle>React components for building accessible, consistent interfaces.</Subtitle>
+
+Welcome to `@szum-tech/design-system`. Its components cover forms, navigation, overlays, data display and feedback. They
+share the same colours, spacing and corners, so a screen built from them looks like one product. Here are some of them
+working together:
+
+<Unstyled>
+  <ComponentShowcase />
+</Unstyled>
+
+## What to expect
+
+- **Accessibility.** Most interactive components are built on Radix UI, which handles the keyboard, focus and ARIA
+  attributes.
+- **Light and dark theme.** Colours come from tokens that change with the theme, so you do not style each theme yourself.
+- **Typed variants.** Props such as `variant` and `size` are checked by TypeScript.
+- **Your own elements.** Many components take `asChild`, which puts their styles on your element, such as a router link.
 
 ## Usage
 
@@ -37,3 +53,11 @@ function App() {
   );
 }
 ```
+
+## All components
+
+Open a component to see its examples, props and when to use it.
+
+<Unstyled>
+  <ComponentList pages={import.meta.glob("./*/*.mdx", { eager: true, import: "default", query: "?raw" })} />
+</Unstyled>

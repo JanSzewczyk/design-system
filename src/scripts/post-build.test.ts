@@ -351,8 +351,8 @@ export { Button } from "./button";`;
       // Arrange
       const filePaths = ["file1.js", "file2.js", "file3.js"];
       const mockContent = "export default {};";
-      const readOrder: string[] = [];
-      const writeOrder: string[] = [];
+      const readOrder: Array<string> = [];
+      const writeOrder: Array<string> = [];
 
       vi.mocked(fs.readFile).mockImplementation((path) => {
         readOrder.push(path as string);

@@ -31,7 +31,7 @@ export function FieldError({ className, children, errors, ...props }: FieldError
 
     return (
       <ul className="ms-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map((error) => error?.message && <li key={error.message}>{error.message}</li>)}
+        {uniqueErrors.map((error) => (error?.message ? <li key={error.message}>{error.message}</li> : null))}
       </ul>
     );
   }, [children, errors]);

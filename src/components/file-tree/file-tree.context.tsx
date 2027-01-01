@@ -4,9 +4,9 @@ const FILE_TREE_ROOT_NAME = "FileTree";
 
 export interface FileTreeContextValue {
   expandedPaths: Set<string>;
-  togglePath: (path: string) => void;
+  togglePath(path: string): void;
   selectedPath?: string;
-  onSelect?: (path: string) => void;
+  onSelect?(path: string): void;
 }
 
 export const FileTreeContext = React.createContext<FileTreeContextValue | null>(null);

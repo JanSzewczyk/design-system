@@ -19,7 +19,7 @@ export type ColorPickerHueSliderProps = Omit<
    */
   "aria-label"?: string;
   /** Called with the new value, `[0-360]`, when the user moves the thumb. */
-  onValueChange?: (value: number[]) => void;
+  onValueChange?(value: Array<number>): void;
 };
 
 export function ColorPickerHueSlider({
@@ -34,7 +34,7 @@ export function ColorPickerHueSlider({
   const hsv = useStore(store, selectors.hsv);
 
   const onValueChange = React.useCallback(
-    (values: number[]) => {
+    (values: Array<number>) => {
       const newHsv: HSVColorValue = {
         a: hsv?.a ?? 1,
         h: values[0] ?? 0,

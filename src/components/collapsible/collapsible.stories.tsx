@@ -280,11 +280,11 @@ SettingsPanel.test("The trigger adds the two remaining fields", async ({ canvas,
   await expect(canvas.getByRole("textbox", { name: "Bottom right" })).toBeVisible();
 });
 
-type FileTreeItem = { name: string } | { name: string; items: FileTreeItem[] };
+type FileTreeItem = { name: string } | { name: string; items: Array<FileTreeItem> };
 
 export const FileTree = meta.story({
   render() {
-    const fileTree: FileTreeItem[] = [
+    const fileTree: Array<FileTreeItem> = [
       {
         items: [
           {
@@ -328,7 +328,7 @@ export const FileTree = meta.story({
       { name: ".gitignore" }
     ];
 
-    const renderItem = (fileItem: FileTreeItem) => {
+    function renderItem(fileItem: FileTreeItem) {
       if ("items" in fileItem) {
         return (
           <Collapsible key={fileItem.name}>
@@ -355,7 +355,7 @@ export const FileTree = meta.story({
           <span>{fileItem.name}</span>
         </Button>
       );
-    };
+    }
 
     return (
       <Card className="mx-auto w-full max-w-[16rem] gap-2" size="sm">

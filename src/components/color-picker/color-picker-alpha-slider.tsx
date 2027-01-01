@@ -17,7 +17,7 @@ export type ColorPickerAlphaSliderProps = Omit<
    */
   "aria-label"?: string;
   /** Called with the new value, `[0-100]`, when the user moves the thumb. */
-  onValueChange?: (value: number[]) => void;
+  onValueChange?(value: Array<number>): void;
 };
 
 export function ColorPickerAlphaSlider({
@@ -33,7 +33,7 @@ export function ColorPickerAlphaSlider({
   const hsv = useStore(store, selectors.hsv);
 
   const onValueChange = React.useCallback(
-    (values: number[]) => {
+    (values: Array<number>) => {
       const alpha = (values[0] ?? 0) / 100;
       const newColor = { ...color, a: alpha };
       const newHsv = { ...hsv, a: alpha };

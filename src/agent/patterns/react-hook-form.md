@@ -187,7 +187,7 @@ export type BugReportValues = z.infer<typeof formSchema>;
 
 export interface BugReportFormProps {
   /** Receives the validated values. A rejected promise shows the error above the buttons. */
-  onSubmit: (values: BugReportValues) => void | Promise<void>;
+  onSubmit(values: BugReportValues): void | Promise<void>;
 }
 
 export function BugReportForm({ onSubmit }: BugReportFormProps) {
@@ -343,7 +343,7 @@ export type PreferencesValues = z.infer<typeof formSchema>;
 
 export interface PreferencesFormProps {
   /** Receives the validated values. */
-  onSubmit: (values: PreferencesValues) => void | Promise<void>;
+  onSubmit(values: PreferencesValues): void | Promise<void>;
 }
 
 export function PreferencesForm({ onSubmit }: PreferencesFormProps) {
@@ -557,7 +557,7 @@ export type EmailListValues = z.infer<typeof formSchema>;
 
 export interface EmailListFormProps {
   /** Receives the validated values. */
-  onSubmit: (values: EmailListValues) => void | Promise<void>;
+  onSubmit(values: EmailListValues): void | Promise<void>;
 }
 
 export function EmailListForm({ onSubmit }: EmailListFormProps) {

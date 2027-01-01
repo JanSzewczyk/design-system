@@ -35,7 +35,7 @@ export type QuestionnaireItemProps = Omit<
   /**
    * Called when the item becomes `"unanswered"`, `"answered"` or `"skipped"`.
    */
-  onStatusChange?: (status: QuestionnaireItemStatus) => void;
+  onStatusChange?(status: QuestionnaireItemStatus): void;
 };
 
 export function QuestionnaireItem({ className, ...props }: QuestionnaireItemProps) {

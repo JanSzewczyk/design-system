@@ -135,7 +135,7 @@ export function FileUploadDropzone({
       const items = event.clipboardData?.items;
       if (!items) return;
 
-      const files: File[] = [];
+      const files: Array<File> = [];
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
         if (item?.kind === "file") {

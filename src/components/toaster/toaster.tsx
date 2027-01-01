@@ -111,7 +111,7 @@ export interface ToasterProps extends SonnerProps {
  *
  * @summary Shows brief, non-blocking notifications about the result of an action.
  */
-export const Toaster = ({ theme = "system", style, ...props }: ToasterProps) => {
+export function Toaster({ theme = "system", style, ...props }: ToasterProps) {
   return (
     <Sonner
       className="toaster group"
@@ -141,6 +141,6 @@ export const Toaster = ({ theme = "system", style, ...props }: ToasterProps) => 
       {...props}
     />
   );
-};
+}
 
 export { toast };

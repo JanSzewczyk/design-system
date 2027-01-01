@@ -45,12 +45,14 @@ class ReactStore<State extends object> {
   }
 }
 
-export function useStore<State extends object, Value, Args extends unknown[]>(
+export function useStore<State extends object, Value, Args extends Array<unknown>>(
   store: ReactStore<State>,
   selector: (state: State, ...args: Args) => Value,
   ...args: Args
 ): Value {
-  const getSnapshot = () => selector(store.getSnapshot(), ...args);
+  function getSnapshot() {
+    return selector(store.getSnapshot(), ...args);
+  }
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 

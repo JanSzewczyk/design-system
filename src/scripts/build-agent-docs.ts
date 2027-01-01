@@ -13,13 +13,13 @@ type DocgenProp = {
   required?: boolean;
   description?: string;
   defaultValue?: { value: string } | null;
-  type?: { name: string; raw?: string; value?: { value: string }[] };
-  declarations?: { fileName: string }[];
+  type?: { name: string; raw?: string; value?: Array<{ value: string }> };
+  declarations?: Array<{ fileName: string }>;
 };
 
 type Docgen = {
   description?: string;
-  jsDocTags?: Record<string, string | string[]>;
+  jsDocTags?: Record<string, string | Array<string>>;
   reactComponentMeta?: { displayName?: string; description?: string; props?: Record<string, DocgenProp> };
 };
 
@@ -37,13 +37,15 @@ export type ComponentSource = {
   /** Component folder under `src/components`, e.g. `button`. */
   dir: string;
   docgen: Docgen | undefined;
-  stories: StorySnippet[];
+  stories: Array<StorySnippet>;
   mdx: string | undefined;
-  exports: { components: string[]; hooks: string[] };
+  exports: { components: Array<string>; hooks: Array<string> };
   inBarrel: boolean;
 };
 
-const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
 
 export function importPath(source: Pick<ComponentSource, "dir" | "inBarrel">) {
   return source.inBarrel ? PACKAGE_NAME : `${PACKAGE_NAME}/components/${source.dir}`;
@@ -54,7 +56,7 @@ export function cleanSnippet(snippet: string) {
 }
 
 /** Finds the story snippet for a story export name such as `WithIcon` (story id `...--with-icon`). */
-export function findStory(stories: StorySnippet[], exportName: string) {
+export function findStory(stories: Array<StorySnippet>, exportName: string) {
   const wanted = normalize(exportName);
   return stories.find((story) => normalize(story.id.split("--")[1] ?? "") === wanted);
 }
@@ -68,12 +70,13 @@ export function summaryOf(source: Pick<ComponentSource, "docgen" | "mdx">) {
   return description?.split("\n")[0]?.trim() ?? "";
 }
 
-const escapeCell = (value: string) =>
-  value
+function escapeCell(value: string) {
+  return value
     .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .replace(/\s*\n\s*/g, " ")
     .trim();
+}
 
 function typeOf(prop: DocgenProp) {
   const type = prop.type;
@@ -148,10 +151,10 @@ function codeBlock(code: string, language = "tsx") {
 
 /** Turns a component MDX page into plain Markdown: story canvases become their code, ArgTypes the props table. */
 export function mdxToMarkdown(mdx: string, source: ComponentSource, acceptExample: AcceptExample = acceptAll) {
-  const output: string[] = [];
+  const output: Array<string> = [];
   const lines = mdx.split("\n");
   let inFence = false;
-  let table: string[] | null = null;
+  let table: Array<string> | null = null;
 
   for (const line of lines) {
     if (line.trimStart().startsWith("```")) inFence = !inFence;
@@ -258,7 +261,7 @@ export function renderComponentDoc(
   return `${`${body.trim()}\n\n${footer}`.replace(/\n{3,}/g, "\n\n")}\n`;
 }
 
-export function renderIndex(sources: ComponentSource[]) {
+export function renderIndex(sources: Array<ComponentSource>) {
   const rows = sources.map(
     (source) =>
       `| [${source.name}](components/${source.dir}.md) | ${escapeCell(summaryOf(source)) || "—"} | \`${importPath(source)}\` |`
@@ -289,7 +292,7 @@ export function parseTypographyUtilities(css: string) {
   return [...new Set(names)];
 }
 
-export function renderFoundations(template: string, colors: string[], typography: string[]) {
+export function renderFoundations(template: string, colors: Array<string>, typography: Array<string>) {
   const colorList = colors.map((token) => `\`${token}\``).join(", ");
   const typographyList = typography.map((utility) => `\`${utility}\``).join(", ");
   return template
@@ -302,10 +305,10 @@ export async function collectExports(componentDir: string) {
   const index = await fs.readFile(path.join(componentDir, "index.tsx"), "utf8");
   const components = new Set<string>();
   const hooks = new Set<string>();
-  const add = (name: string) => {
+  function add(name: string) {
     if (/^use[A-Z]/.test(name)) hooks.add(name);
     else if (/^[A-Z]/.test(name)) components.add(name);
-  };
+  }
 
   for (const match of index.matchAll(/export\s*\{([^}]+)\}\s*from/g)) {
     for (const part of match[1].split(",")) {
@@ -326,7 +329,7 @@ export async function collectExports(componentDir: string) {
   return { components: [...components], hooks: [...hooks] };
 }
 
-async function readFirst(paths: string[]) {
+async function readFirst(paths: Array<string>) {
   for (const filePath of paths) {
     try {
       return await fs.readFile(filePath, "utf8");
@@ -341,12 +344,12 @@ async function readJson<T>(filePath: string): Promise<T> {
   return JSON.parse(await fs.readFile(filePath, "utf8")) as T;
 }
 
-async function loadSources(storybookDir: string): Promise<ComponentSource[]> {
+async function loadSources(storybookDir: string): Promise<Array<ComponentSource>> {
   const manifest = await readJson<{ components: Record<string, { id: string; name: string }> }>(
     path.join(storybookDir, "manifests/components.json")
   );
   const barrel = await fs.readFile("src/components/index.tsx", "utf8");
-  const sources: ComponentSource[] = [];
+  const sources: Array<ComponentSource> = [];
 
   for (const entry of Object.values(manifest.components)) {
     if (!entry.id.startsWith("components-")) continue;
@@ -405,7 +408,7 @@ async function main() {
   const { checkSource } = (await import(
     new URL("../cli/check.ts", import.meta.url).href
   )) as typeof import("../cli/check");
-  const leftOut: string[] = [];
+  const leftOut: Array<string> = [];
   const acceptExample: AcceptExample = (story) => {
     const violations = checkSource(`${story.id}.tsx`, cleanSnippet(story.snippet ?? ""));
     const passes = !violations.some((violation) => violation.severity === "error");

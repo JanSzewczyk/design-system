@@ -108,7 +108,7 @@ export type SliderProps = Omit<SliderRootProps, DocumentedRootProps> & {
    * Accessible name of each thumb, in thumb order (e.g. `["Minimum price", "Maximum price"]`). Required for every
    * slider: thumbs have no visible label.
    */
-  thumbLabels?: string[];
+  thumbLabels?: Array<string>;
 };
 
 /**

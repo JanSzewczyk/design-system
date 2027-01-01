@@ -1119,8 +1119,9 @@ RightToLeft.test("The shortcut and the check mark sit on the left", async ({ can
   const menu = await screen.findByRole("menu");
   await expect(menu).toHaveAttribute("dir", "rtl");
 
-  const gapOnTheLeft = (item: HTMLElement, element: Element) =>
-    element.getBoundingClientRect().left - item.getBoundingClientRect().left;
+  function gapOnTheLeft(item: HTMLElement, element: Element) {
+    return element.getBoundingClientRect().left - item.getBoundingClientRect().left;
+  }
   await expect(gapOnTheLeft(screen.getByRole("menuitem", { name: /فريق جديد/ }), screen.getByText("⌘+T"))).toBeLessThan(
     12
   );

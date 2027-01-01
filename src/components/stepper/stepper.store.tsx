@@ -56,12 +56,14 @@ class ReactStore<State extends object, Context extends object> {
   }
 }
 
-function useStore<State extends object, Value, Args extends unknown[]>(
+function useStore<State extends object, Value, Args extends Array<unknown>>(
   store: ReactStore<State, object>,
   selector: (state: State, ...args: Args) => Value,
   ...args: Args
 ): Value {
-  const getSnapshot = () => selector(store.getSnapshot(), ...args);
+  function getSnapshot() {
+    return selector(store.getSnapshot(), ...args);
+  }
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
@@ -84,11 +86,11 @@ interface StepperState {
 
 export interface StepperStoreContext {
   isValueControlled: boolean;
-  onValueChange: (value: string) => void;
-  onValueComplete: (value: string, completed: boolean) => void;
-  onValueAdd: (value: string) => void;
-  onValueRemove: (value: string) => void;
-  onValidate?: (value: string, direction: StepperNavigationDirection) => boolean | Promise<boolean>;
+  onValueChange(value: string): void;
+  onValueComplete(value: string, completed: boolean): void;
+  onValueAdd(value: string): void;
+  onValueRemove(value: string): void;
+  onValidate?(value: string, direction: StepperNavigationDirection): boolean | Promise<boolean>;
 }
 
 export const selectors = {

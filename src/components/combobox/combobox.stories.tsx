@@ -190,7 +190,7 @@ const languages = ["TypeScript", "JavaScript", "Python", "Rust", "Go", "Java"] a
 export const MultipleSelect = meta.story({
   name: "Multiple Select",
   render: () => {
-    const [value, setValue] = React.useState<string[]>([]);
+    const [value, setValue] = React.useState<Array<string>>([]);
     const anchor = useComboboxAnchor();
 
     return (
@@ -320,7 +320,7 @@ export const Groups = meta.story({
                     </ComboboxItem>
                   )}
                 </ComboboxCollection>
-                {index < timezones.length - 1 && <ComboboxSeparator />}
+                {index < timezones.length - 1 ? <ComboboxSeparator /> : null}
               </ComboboxGroup>
             )}
           </ComboboxList>
@@ -524,7 +524,7 @@ export const InvalidMultipleSelect = meta.story({
         <Combobox autoHighlight defaultValue={[languages[0]]} items={languages} multiple>
           <ComboboxChips ref={anchor}>
             <ComboboxValue>
-              {(values: string[]) => (
+              {(values: Array<string>) => (
                 <React.Fragment>
                   {values.map((value) => (
                     <ComboboxChip key={value}>{value}</ComboboxChip>
@@ -651,7 +651,7 @@ EmptyState.test("shows matching options when search has results", async ({ canva
 
 type Country = { continent: string; label: string; value: string };
 
-const countries: Country[] = [
+const countries: Array<Country> = [
   { continent: "Europe", label: "Poland", value: "pl" },
   { continent: "Europe", label: "Portugal", value: "pt" },
   { continent: "Asia", label: "Japan", value: "jp" },

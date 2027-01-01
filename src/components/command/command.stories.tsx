@@ -84,7 +84,7 @@ function MenuDialog({ children }: { children: React.ReactNode }) {
 
 type MenuEntry = { icon: LucideIcon; label: string; shortcut?: string };
 
-const manyGroups: { heading: string; items: MenuEntry[] }[] = [
+const manyGroups: Array<{ heading: string; items: Array<MenuEntry> }> = [
   {
     heading: "Navigation",
     items: [

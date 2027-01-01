@@ -56,12 +56,14 @@ class ReactStore<State extends object, Context extends object> {
   }
 }
 
-function useStore<State extends object, Value, Args extends unknown[]>(
+function useStore<State extends object, Value, Args extends Array<unknown>>(
   store: ReactStore<State, object>,
   selector: (state: State, ...args: Args) => Value,
   ...args: Args
 ): Value {
-  const getSnapshot = () => selector(store.getSnapshot(), ...args);
+  function getSnapshot() {
+    return selector(store.getSnapshot(), ...args);
+  }
   return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
@@ -73,7 +75,7 @@ export type FileUploadStoreState = {
 
 interface FileUploadStoreContext {
   isValueControlled: boolean;
-  onValueChange: (files: File[]) => void;
+  onValueChange(files: Array<File>): void;
 }
 
 export const selectors = {
@@ -96,11 +98,11 @@ export function createFileUploadStore(state: FileUploadStoreState, urlCache: Wea
     Object.assign(store.context, context);
   }
 
-  function setFiles(files: File[]) {
+  function setFiles(files: Array<File>) {
     store.set("files", getFileStates(files, store.state.files, urlCache));
   }
 
-  function commitFiles(files: File[]) {
+  function commitFiles(files: Array<File>) {
     store.context.onValueChange(files);
     if (!store.context.isValueControlled) setFiles(files);
   }

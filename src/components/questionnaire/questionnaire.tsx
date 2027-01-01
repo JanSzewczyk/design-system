@@ -15,7 +15,7 @@ export type QuestionnaireProps = Omit<
   /**
    * Item names and choices known up front, used for server rendering and item order.
    */
-  items?: readonly QuestionnaireItemDefinition[];
+  items?: ReadonlyArray<QuestionnaireItemDefinition>;
   /**
    * Name of the active item. Use with `onItemChange` to control navigation.
    */
@@ -27,7 +27,7 @@ export type QuestionnaireProps = Omit<
   /**
    * Called when navigation asks for another item.
    */
-  onItemChange?: (item: string) => void;
+  onItemChange?(item: string): void;
   /**
    * Assigns a letter or number key to each choice.
    */

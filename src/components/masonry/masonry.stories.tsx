@@ -315,7 +315,7 @@ export const ImageGallery = meta.story({
 export const ResizingItems = meta.story({
   args: { columnCount: 2, gap: 16 },
   render(args) {
-    const [openVersions, setOpenVersions] = React.useState<string[]>([]);
+    const [openVersions, setOpenVersions] = React.useState<Array<string>>([]);
 
     function toggle(version: string) {
       setOpenVersions((open) => (open.includes(version) ? open.filter((v) => v !== version) : [...open, version]));

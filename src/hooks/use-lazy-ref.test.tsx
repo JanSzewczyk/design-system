@@ -30,7 +30,9 @@ describe("useLazyRef", () => {
 
   test("should maintain the same reference across renders", () => {
     const initialValue = { count: 0 };
-    const initFn = () => initialValue;
+    function initFn() {
+      return initialValue;
+    }
 
     const { result, rerender } = renderHook(() => useLazyRef(initFn));
 
@@ -64,9 +66,15 @@ describe("useLazyRef", () => {
   });
 
   test("should work with primitive values", () => {
-    const numberInit = () => 42;
-    const stringInit = () => "hello";
-    const booleanInit = () => true;
+    function numberInit() {
+      return 42;
+    }
+    function stringInit() {
+      return "hello";
+    }
+    function booleanInit() {
+      return true;
+    }
 
     const { result: numberResult } = renderHook(() => useLazyRef(numberInit));
     const { result: stringResult } = renderHook(() => useLazyRef(stringInit));
@@ -79,14 +87,14 @@ describe("useLazyRef", () => {
 
   test("should handle expensive initialization only once", () => {
     let computationCount = 0;
-    const expensiveInit = () => {
+    function expensiveInit() {
       computationCount++;
       let sum = 0;
       for (let i = 0; i < 1000; i++) {
         sum += i;
       }
       return sum;
-    };
+    }
 
     const { result, rerender } = renderHook(() => useLazyRef(expensiveInit));
 
@@ -106,7 +114,9 @@ describe("useLazyRef", () => {
       value: number;
     }
 
-    const initFn = (): TestObject => ({ name: "test", value: 42 });
+    function initFn(): TestObject {
+      return { name: "test", value: 42 };
+    }
     const { result } = renderHook(() => useLazyRef(initFn));
 
     expect(result.current.current).toEqual({ name: "test", value: 42 });

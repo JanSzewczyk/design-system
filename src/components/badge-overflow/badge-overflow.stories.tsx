@@ -32,7 +32,7 @@ function getRoots(canvasElement: HTMLElement) {
 
 // The badges a root shows, without the overflow badge, and the number of lines they take.
 function readBadges(root: Element | undefined) {
-  const children = Array.from(root?.children ?? []) as HTMLElement[];
+  const children = Array.from(root?.children ?? []) as Array<HTMLElement>;
   const overflow = children.find((child) => child.textContent?.startsWith("+"));
   return {
     lines: new Set(children.map((child) => child.offsetTop)).size,
@@ -168,7 +168,7 @@ type Tag = {
 
 export const InteractiveTags = meta.story({
   render() {
-    const [tags, setTags] = React.useState<Tag[]>([
+    const [tags, setTags] = React.useState<Array<Tag>>([
       { label: "React", value: "react" },
       { label: "TypeScript", value: "typescript" },
       { label: "Next.js", value: "nextjs" },
@@ -272,7 +272,9 @@ InteractiveTags.test("Removing a badge shows the remaining tags", async ({ canva
 InteractiveTags.test(
   "Adding a tag that does not fit raises the hidden count",
   async ({ canvas, canvasElement, userEvent }) => {
-    const count = () => Number.parseInt(readBadges(getRoots(canvasElement)[0]).overflow?.textContent ?? "", 10);
+    function count() {
+      return Number.parseInt(readBadges(getRoots(canvasElement)[0]).overflow?.textContent ?? "", 10);
+    }
     const before = count();
     await userEvent.type(canvas.getByRole("textbox", { name: "New tag" }), "Redis{Enter}");
     await waitFor(() => expect(count()).toBe(before + 1));
@@ -285,7 +287,7 @@ type Invoice = {
   variant: BadgeVariant;
 };
 
-const invoices: Invoice[] = [
+const invoices: Array<Invoice> = [
   { id: "INV-1041", name: "INV-1041 paid", variant: "success" },
   { id: "INV-1042", name: "INV-1042 due", variant: "warning" },
   { id: "INV-1043", name: "INV-1043 overdue", variant: "error" },

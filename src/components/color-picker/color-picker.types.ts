@@ -22,7 +22,7 @@ export type HSVColorValue = {
  * @see https://gist.github.com/bkrmendy/f4582173f50fab209ddfef1377ab31e3
  */
 export type EyeDropper = {
-  open: (options?: { signal?: AbortSignal }) => Promise<{ sRGBHex: string }>;
+  open(options?: { signal?: AbortSignal }): Promise<{ sRGBHex: string }>;
 };
 
 declare global {

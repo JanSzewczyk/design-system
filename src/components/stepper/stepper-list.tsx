@@ -116,7 +116,7 @@ export function StepperList({
           const activeItem = items.find((item) => item.active);
           const currentItem = items.find((item) => item.id === tabStopId);
 
-          const candidateItems = [selectedItem, activeItem, currentItem, ...items].filter(Boolean) as ItemData[];
+          const candidateItems = [selectedItem, activeItem, currentItem, ...items].filter(Boolean) as Array<ItemData>;
           const candidateRefs = candidateItems.map((item) => item.ref);
           focusFirst(candidateRefs, false);
         }

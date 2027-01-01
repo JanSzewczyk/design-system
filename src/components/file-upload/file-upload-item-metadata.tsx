@@ -59,11 +59,11 @@ export function FileUploadItemMetadata({
           >
             {formatBytes(itemContext.fileState.file.size)}
           </span>
-          {itemContext.fileState.error && (
+          {itemContext.fileState.error ? (
             <span className="text-error-text text-xs" id={itemContext.messageId}>
               {itemContext.fileState.error}
             </span>
-          )}
+          ) : null}
         </>
       )}
     </ItemMetadataPrimitive>

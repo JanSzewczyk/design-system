@@ -201,12 +201,13 @@ Rtl.test("Reverses the stacking order for rtl and keeps vertical groups vertical
 
 Rtl.test("Stacking follows dir, not the surrounding text direction", async ({ canvasElement }) => {
   const groups = canvasElement.querySelectorAll('[data-slot="avatar-group"]');
-  const firstLeft = (group?: Element) =>
-    group?.querySelector('[data-slot="avatar-group-item"]')?.getBoundingClientRect().left ?? 0;
-  const lastLeft = (group?: Element) => {
+  function firstLeft(group?: Element) {
+    return group?.querySelector('[data-slot="avatar-group-item"]')?.getBoundingClientRect().left ?? 0;
+  }
+  function lastLeft(group?: Element) {
     const items = group?.querySelectorAll('[data-slot="avatar-group-item"]');
     return items?.[items.length - 1]?.getBoundingClientRect().left ?? 0;
-  };
+  }
   // rtl inside an rtl page: the first item is the rightmost one
   await expect(firstLeft(groups[4])).toBeGreaterThan(lastLeft(groups[4]));
   // ltr inside an rtl page: the first item is the leftmost one

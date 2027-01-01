@@ -50,14 +50,14 @@ export type CountingNumberProps = Omit<React.ComponentProps<"span">, "children" 
   /**
    * Called when the count reaches `to`
    */
-  onComplete?: () => void;
+  onComplete?(): void;
   /**
    * Turns the current value into the displayed text. It is called on every frame with an unrounded value. Without it,
    * the value is rounded to an integer
    * @example (value) => value.toFixed(2)
    * @example (value) => `$${value.toLocaleString()}`
    */
-  format?: (value: number) => string;
+  format?(value: number): string;
 };
 
 /**

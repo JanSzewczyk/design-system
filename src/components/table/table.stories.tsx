@@ -416,7 +416,7 @@ export const WithInput = meta.story({
 
 export const SelectableRows = meta.story({
   render: function SelectableInvoices() {
-    const [selected, setSelected] = React.useState<string[]>(["INV002"]);
+    const [selected, setSelected] = React.useState<Array<string>>(["INV002"]);
     const rows = invoices.slice(0, 4);
     const allSelected = selected.length === rows.length;
 
@@ -524,7 +524,7 @@ HorizontalScroll.test("A wide table scrolls inside its container", async ({ canv
 
 export const RightToLeft = meta.story({
   render: function ArabicInvoices() {
-    const [selected, setSelected] = React.useState<string[]>([]);
+    const [selected, setSelected] = React.useState<Array<string>>([]);
 
     return (
       <div dir="rtl" lang="ar">
@@ -575,11 +575,11 @@ export const RightToLeft = meta.story({
 });
 
 RightToLeft.test("Headers and cells of a column line up on the right", async ({ canvas }) => {
-  const textRight = (element: HTMLElement) => {
+  function textRight(element: HTMLElement) {
     const range = document.createRange();
     range.selectNodeContents(element);
     return Math.round(range.getBoundingClientRect().right);
-  };
+  }
   await expect(textRight(canvas.getByRole("columnheader", { name: "الطريقة" }))).toBe(
     textRight(canvas.getByRole("cell", { name: "بطاقة ائتمانية" }))
   );

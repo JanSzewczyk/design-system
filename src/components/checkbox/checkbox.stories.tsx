@@ -219,7 +219,7 @@ const channels = [
 
 export const Indeterminate = meta.story({
   render: function IndeterminateCheckbox() {
-    const [selected, setSelected] = React.useState<string[]>(["email"]);
+    const [selected, setSelected] = React.useState<Array<string>>(["email"]);
 
     const allSelected = selected.length === channels.length;
 
@@ -324,15 +324,15 @@ export const InTable = meta.story({
 
     const selectAll = selectedRows.size === members.length;
 
-    const handleSelectAll = (checked: boolean) => {
+    function handleSelectAll(checked: boolean) {
       if (checked) {
         setSelectedRows(new Set(members.map((row) => row.id)));
       } else {
         setSelectedRows(new Set());
       }
-    };
+    }
 
-    const handleSelectRow = (id: string, checked: boolean) => {
+    function handleSelectRow(id: string, checked: boolean) {
       const newSelected = new Set(selectedRows);
       if (checked) {
         newSelected.add(id);
@@ -340,7 +340,7 @@ export const InTable = meta.story({
         newSelected.delete(id);
       }
       setSelectedRows(newSelected);
-    };
+    }
 
     return (
       <Table>
@@ -421,7 +421,7 @@ export const InForm = meta.story({
             <FieldLabel htmlFor="form-terms">I agree to the terms and conditions</FieldLabel>
           </Field>
           <Button type="submit">Create account</Button>
-          {submitted && <FieldDescription role="status">Account created {submitted}.</FieldDescription>}
+          {submitted ? <FieldDescription role="status">Account created {submitted}.</FieldDescription> : null}
         </FieldGroup>
       </form>
     );
