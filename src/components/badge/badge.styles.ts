@@ -15,14 +15,16 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         error:
-          "bg-error text-error-foreground focus-visible:ring-error/20 dark:focus-visible:ring-error/40 [a]:hover:bg-error/90",
+          "bg-error text-error-foreground focus-visible:ring-error/20 dark:focus-visible:ring-error/40 [&:is(a,button)]:hover:bg-error/90",
         ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary-text underline-offset-4 hover:underline",
-        outline: "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        primary: "bg-primary text-primary-foreground [a]:hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/90",
-        success: "bg-success text-success-foreground focus-visible:ring-success/20 [a]:hover:bg-success/90",
-        warning: "bg-warning text-warning-foreground focus-visible:ring-warning/20 [a]:hover:bg-warning/90"
+        outline:
+          "border-border text-foreground [&:is(a,button)]:hover:bg-muted [&:is(a,button)]:hover:text-muted-foreground",
+        primary: "bg-primary text-primary-foreground [&:is(a,button)]:hover:bg-primary/90",
+        secondary: "bg-secondary text-secondary-foreground [&:is(a,button)]:hover:bg-secondary/90",
+        success:
+          "bg-success text-success-foreground focus-visible:ring-success/20 [&:is(a,button)]:hover:bg-success/90",
+        warning: "bg-warning text-warning-foreground focus-visible:ring-warning/20 [&:is(a,button)]:hover:bg-warning/90"
       }
     }
   }
